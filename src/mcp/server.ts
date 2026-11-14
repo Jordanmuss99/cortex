@@ -171,25 +171,39 @@ async function runHybridSearch(
         ORDER BY GREATEST(cosine_sim, text_match) DESC
         LIMIT 20
       ),
-      hop1 AS (
+      hop1_edges AS (
         SELECT
-          CASE WHEN ms.memory_a = s.id THEN ms.memory_b ELSE ms.memory_a END AS target_id,
-          MAX(0.3 * ms.connection_strength * s.seed_score) AS spread_score
+          s.id AS seed_id,
+          bn1.id AS target_id,
+          0.3 * ms.connection_strength * s.seed_score AS spread_score
         FROM seeds s
         JOIN memory_synapses ms
           ON (ms.memory_a = s.id OR ms.memory_b = s.id)
          AND ms.connection_strength >= 0.35
-        GROUP BY 1
+        JOIN base_nodes bn1
+          ON bn1.id = CASE WHEN ms.memory_a = s.id THEN ms.memory_b ELSE ms.memory_a END
+         AND bn1.id <> s.id
+      ),
+      hop1 AS (
+        SELECT
+          target_id,
+          MAX(spread_score) AS spread_score
+        FROM hop1_edges
+        GROUP BY target_id
       ),
       hop2 AS (
         SELECT
-          CASE WHEN ms.memory_a = h1.target_id THEN ms.memory_b ELSE ms.memory_a END AS target_id,
+          bn2.id AS target_id,
           MAX(0.225 * ms.connection_strength * h1.spread_score) AS spread_score
-        FROM hop1 h1
+        FROM hop1_edges h1
         JOIN memory_synapses ms
           ON (ms.memory_a = h1.target_id OR ms.memory_b = h1.target_id)
          AND ms.connection_strength >= 0.35
-        GROUP BY 1
+        JOIN base_nodes bn2
+          ON bn2.id = CASE WHEN ms.memory_a = h1.target_id THEN ms.memory_b ELSE ms.memory_a END
+         AND bn2.id <> h1.target_id
+         AND bn2.id <> h1.seed_id
+        GROUP BY bn2.id
       ),
       ca3_spread AS (
         SELECT target_id AS id, SUM(spread_score) AS ca3_score
@@ -476,7 +490,7 @@ server.tool(
 
     // Get system stats
     const memoryCountResult = await db.execute(sql`
-      SELECT COUNT(*) as count FROM memory_nodes WHERE agent_id = ${agentId} AND status = 'active'
+      SELECT COUNT(*) as count FROM memory_nodes WHERE agent_id = ${agentId} AND status = 'active' AND valid_until IS NULL
     `);
     const synapseCountResult = await db.execute(sql`
       SELECT COUNT(*) as count FROM memory_synapses
@@ -484,7 +498,7 @@ server.tool(
          OR memory_b IN (SELECT id FROM memory_nodes WHERE agent_id = ${agentId})
     `);
     const avgResonanceResult = await db.execute(sql`
-      SELECT COALESCE(AVG(resonance_score), 0) as avg FROM memory_nodes WHERE agent_id = ${agentId} AND status = 'active'
+      SELECT COALESCE(AVG(resonance_score), 0) as avg FROM memory_nodes WHERE agent_id = ${agentId} AND status = 'active' AND valid_until IS NULL
     `);
     const lastDreamResult = await db.execute(sql`
       SELECT cycle_type, stats, started_at, completed_at
@@ -496,7 +510,7 @@ server.tool(
     const topMemories = await db.execute(sql`
       SELECT id, content, source, resonance_score, priority, entities
       FROM memory_nodes
-      WHERE agent_id = ${agentId} AND status = 'active'
+      WHERE agent_id = ${agentId} AND status = 'active' AND valid_until IS NULL
       ORDER BY
         CASE priority WHEN 0 THEN 100 WHEN 1 THEN 50 ELSE 0 END
         + resonance_score
@@ -517,7 +531,7 @@ server.tool(
     const activeEntities = await db.execute(sql`
       SELECT unnest(entities) as entity, COUNT(*) as mentions
       FROM memory_nodes
-      WHERE agent_id = ${agentId} AND status = 'active' AND entities != '{}'
+      WHERE agent_id = ${agentId} AND status = 'active' AND valid_until IS NULL AND entities != '{}'
       GROUP BY entity ORDER BY mentions DESC LIMIT 15
     `);
 
@@ -749,7 +763,7 @@ server.tool(
     // Get final counts
     const [memCount] = (
       await db.execute(sql`
-        SELECT COUNT(*) as count FROM memory_nodes WHERE agent_id = ${agentId} AND status = 'active'
+        SELECT COUNT(*) as count FROM memory_nodes WHERE agent_id = ${agentId} AND status = 'active' AND valid_until IS NULL
       `)
     ).rows as Array<{ count: string }>;
 
@@ -815,7 +829,7 @@ server.tool(
 
     const [memCount] = (
       await db.execute(sql`
-        SELECT COUNT(*) as count FROM memory_nodes WHERE agent_id = ${agentId} AND status = 'active'
+        SELECT COUNT(*) as count FROM memory_nodes WHERE agent_id = ${agentId} AND status = 'active' AND valid_until IS NULL
       `)
     ).rows as Array<{ count: string }>;
 
@@ -829,16 +843,21 @@ server.tool(
 
     const [avgRes] = (
       await db.execute(sql`
-        SELECT COALESCE(AVG(resonance_score), 0) as avg FROM memory_nodes WHERE agent_id = ${agentId} AND status = 'active'
+        SELECT COALESCE(AVG(resonance_score), 0) as avg FROM memory_nodes WHERE agent_id = ${agentId} AND status = 'active' AND valid_until IS NULL
       `)
     ).rows as Array<{ avg: string }>;
 
     const statusBreakdown = await db.execute(sql`
-      SELECT status, COUNT(*) as count FROM memory_nodes WHERE agent_id = ${agentId} GROUP BY status
+      SELECT
+        CASE WHEN status = 'active' AND valid_until IS NOT NULL THEN 'superseded' ELSE status END as status,
+        COUNT(*) as count
+      FROM memory_nodes
+      WHERE agent_id = ${agentId}
+      GROUP BY 1
     `);
 
     const sourceBreakdown = await db.execute(sql`
-      SELECT source_type, COUNT(*) as count FROM memory_nodes WHERE agent_id = ${agentId} AND status = 'active' GROUP BY source_type
+      SELECT source_type, COUNT(*) as count FROM memory_nodes WHERE agent_id = ${agentId} AND status = 'active' AND valid_until IS NULL GROUP BY source_type
     `);
 
     const lastDream = await db.execute(sql`

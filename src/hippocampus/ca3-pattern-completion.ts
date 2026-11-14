@@ -78,7 +78,7 @@ export async function patternComplete(
 
   // Step 3: Load synapse graph for initial frontier and spread across 2 recurrent hops
   const memoryIds = initialActivation.map((m) => m.memoryId);
-  const synapseGraph = await loadSynapseGraph(memoryIds);
+  const synapseGraph = await loadSynapseGraph(agentId, memoryIds);
 
   let activationScores = new Map<number, number>();
   for (const m of initialActivation) {
@@ -90,7 +90,7 @@ export async function patternComplete(
 
   for (let iter = 0; iter < ITERATIONS; iter++) {
     if (iter > 0 && frontierIds.length > 0) {
-      const frontierGraph = await loadSynapseGraph(frontierIds);
+      const frontierGraph = await loadSynapseGraph(agentId, frontierIds);
       mergeSynapseGraphs(synapseGraph, frontierGraph);
     }
 
@@ -123,6 +123,7 @@ export async function patternComplete(
 
         if (!expandedIds.has(conn.neighborId)) {
           const neighborOverlap = await computeSingleOverlap(
+            agentId,
             conn.neighborId,
             querySparse
           );
@@ -225,13 +226,19 @@ async function findSparseOverlapMatches(
  * Used for pulling in neighbors during recurrent activation.
  */
 async function computeSingleOverlap(
+  agentId: number,
   memoryId: number,
   querySparse: SparseCode
 ): Promise<number> {
   const result = await db.execute(sql`
-    SELECT sparse_indices, sparse_values
-    FROM hippocampal_codes
-    WHERE memory_id = ${memoryId}
+    SELECT hc.sparse_indices, hc.sparse_values
+    FROM hippocampal_codes hc
+    JOIN memory_nodes mn ON mn.id = hc.memory_id
+    WHERE hc.memory_id = ${memoryId}
+      AND hc.agent_id = ${agentId}
+      AND mn.agent_id = ${agentId}
+      AND mn.status = 'active'
+      AND mn.valid_until IS NULL
     LIMIT 1
   `);
 
@@ -252,10 +259,13 @@ async function computeSingleOverlap(
 }
 
 /**
- * Load synapse graph for a set of memory IDs.
+ * Load synapse graph for a set of memory IDs, restricting both endpoints to active,
+ * non-superseded memories owned by `agentId` so superseded/archived/cross-agent nodes
+ * cannot leak into CA3 results or act as phantom 2-hop relays.
  * Returns adjacency list: memoryId → [{neighborId, strength}]
  */
 async function loadSynapseGraph(
+  agentId: number,
   memoryIds: number[]
 ): Promise<Map<number, Array<{ neighborId: number; strength: number }>>> {
   const graph = new Map<number, Array<{ neighborId: number; strength: number }>>();
@@ -267,10 +277,18 @@ async function loadSynapseGraph(
 
   const idsLiteral = `ARRAY[${safeIds.join(",")}]::int[]`;
   const result = await db.execute(sql`
-    SELECT memory_a, memory_b, connection_strength
-    FROM memory_synapses
-    WHERE (memory_a = ANY(${sql.raw(idsLiteral)}) OR memory_b = ANY(${sql.raw(idsLiteral)}))
-      AND connection_strength >= ${MIN_SYNAPSE_STRENGTH}
+    SELECT ms.memory_a, ms.memory_b, ms.connection_strength
+    FROM memory_synapses ms
+    JOIN memory_nodes mn_a ON mn_a.id = ms.memory_a
+    JOIN memory_nodes mn_b ON mn_b.id = ms.memory_b
+    WHERE (ms.memory_a = ANY(${sql.raw(idsLiteral)}) OR ms.memory_b = ANY(${sql.raw(idsLiteral)}))
+      AND ms.connection_strength >= ${MIN_SYNAPSE_STRENGTH}
+      AND mn_a.agent_id = ${agentId}
+      AND mn_a.status = 'active'
+      AND mn_a.valid_until IS NULL
+      AND mn_b.agent_id = ${agentId}
+      AND mn_b.status = 'active'
+      AND mn_b.valid_until IS NULL
   `);
 
   for (const row of result.rows as Array<{

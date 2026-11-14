@@ -126,7 +126,14 @@ function sqlRouter(query: unknown): { rows: unknown[]; rowCount: number } {
         : []
     );
     const rows = mockHippocampalCodes
-      .filter((hc) => hc.agent_id === agentId)
+      .filter((hc) => {
+        if (hc.agent_id !== agentId) return false;
+        if (!/JOIN memory_nodes/i.test(text)) return true;
+        const node = mockNodes.find((n) => n.id === hc.memory_id);
+        if (!node || node.agent_id !== agentId || node.status !== "active") return false;
+        if (/valid_until IS NULL/i.test(text) && node.valid_until !== null) return false;
+        return true;
+      })
       .map((hc) => {
         let score = 0;
         hc.sparse_indices.forEach((idx, i) => {
@@ -140,18 +147,61 @@ function sqlRouter(query: unknown): { rows: unknown[]; rowCount: number } {
   }
 
   // 2. CA3 single hippocampal_code lookup
-  if (/SELECT sparse_indices, sparse_values FROM hippocampal_codes WHERE memory_id = \?/i.test(text)) {
+  if (/SELECT (?:hc\.)?sparse_indices,\s*(?:hc\.)?sparse_values FROM hippocampal_codes/i.test(text)) {
     const memId = Number(params[0]);
-    const found = mockHippocampalCodes.find((hc) => hc.memory_id === memId);
+    const agentIdParam = /mn\.agent_id\s*=\s*\?/i.test(text) ? Number(params[1]) : undefined;
+    const joinsMemoryNodes = /JOIN memory_nodes/i.test(text);
+    const requiresValidUntilNull = /valid_until IS NULL/i.test(text);
+    const found = mockHippocampalCodes.find((hc) => {
+      if (hc.memory_id !== memId) return false;
+      if (!joinsMemoryNodes) return true;
+      const node = mockNodes.find((n) => n.id === hc.memory_id);
+      if (!node) return false;
+      if (agentIdParam !== undefined && (hc.agent_id !== agentIdParam || node.agent_id !== agentIdParam)) {
+        return false;
+      }
+      if (/status\s*=\s*'active'/i.test(text) && node.status !== "active") return false;
+      if (requiresValidUntilNull && node.valid_until !== null) return false;
+      return true;
+    });
     return found ? { rows: [found], rowCount: 1 } : { rows: [], rowCount: 0 };
   }
 
-  // 3. CA3 memory_synapses lookup
+  // 2b. COUNT(memory_synapses) stats query (cortex_init / cortex_status)
+  if (/SELECT COUNT\(\*\)\s+as\s+count\s+FROM memory_synapses/i.test(text)) {
+    const agentId = Number(params[0] ?? 42);
+    const agentNodeIds = new Set(mockNodes.filter((n) => n.agent_id === agentId).map((n) => n.id));
+    const count = mockSynapses.filter(
+      (s) => agentNodeIds.has(s.memory_a) || agentNodeIds.has(s.memory_b)
+    ).length;
+    return { rows: [{ count: String(count) }], rowCount: 1 };
+  }
+
+  // 3. CA3 memory_synapses graph lookup
   if (/FROM memory_synapses/i.test(text) && !/^INSERT/i.test(text) && !/^WITH/i.test(text)) {
     const ids = new Set(parseIntArrayFromSql(text));
-    const minStrength = Number(params[params.length - 1] ?? 0.15);
+    const numParams = params.filter((p): p is number => typeof p === "number");
+    const minStrength = numParams[0] ?? 0.15;
+    const joinsBothEndpoints = /JOIN memory_nodes mn_a/i.test(text) && /JOIN memory_nodes mn_b/i.test(text);
+    const endpointAgentId = joinsBothEndpoints ? numParams[1] : undefined;
+    const requiresValidUntilNull = /mn_a\.valid_until IS NULL/i.test(text) && /mn_b\.valid_until IS NULL/i.test(text);
+
+    const isEndpointAllowed = (nodeId: number): boolean => {
+      if (!joinsBothEndpoints) return true;
+      const node = mockNodes.find((n) => n.id === nodeId);
+      if (!node) return false;
+      if (endpointAgentId !== undefined && node.agent_id !== endpointAgentId) return false;
+      if (node.status !== "active") return false;
+      if (requiresValidUntilNull && node.valid_until !== null) return false;
+      return true;
+    };
+
     const rows = mockSynapses.filter(
-      (s) => (ids.has(s.memory_a) || ids.has(s.memory_b)) && s.connection_strength >= minStrength
+      (s) =>
+        (ids.has(s.memory_a) || ids.has(s.memory_b)) &&
+        s.connection_strength >= minStrength &&
+        isEndpointAllowed(s.memory_a) &&
+        isEndpointAllowed(s.memory_b)
     );
     return { rows, rowCount: rows.length };
   }
@@ -220,7 +270,7 @@ function sqlRouter(query: unknown): { rows: unknown[]; rowCount: number } {
       };
     });
 
-    // Assign dense_rank and fts_rank
+    // Assign dense_rank, fts_rank, and (when MCP ca3_spread CTE is present) 2-hop SQL CA3 spread
     const byDense = [...scored].sort((a, b) => b.cosine_sim - a.cosine_sim || a.id - b.id);
     const denseRankMap = new Map(byDense.map((r, i) => [r.id, i + 1]));
     const ftsPositive = scored
@@ -228,13 +278,83 @@ function sqlRouter(query: unknown): { rows: unknown[]; rowCount: number } {
       .sort((a, b) => b.text_match - a.text_match || a.id - b.id);
     const ftsRankMap = new Map(ftsPositive.map((r, i) => [r.id, i + 1]));
 
+    const ca3ScoreMap = new Map<number, number>();
+    if (/ca3_spread/i.test(text) && mockSynapses.length > 0) {
+      const baseNodeSet = new Set(scored.map((r) => r.id));
+      const restrictsHop1ToBaseNodes = /JOIN base_nodes bn1/i.test(text);
+      const restrictsHop2ToBaseNodes = /JOIN base_nodes bn2/i.test(text);
+      const preventsSelfBounce = /bn2\.id\s*<>\s*h1\.seed_id/i.test(text);
+
+      const seeds = [...scored]
+        .map((r) => ({ id: r.id, seedScore: Math.max(r.cosine_sim, r.text_match) }))
+        .sort((a, b) => b.seedScore - a.seedScore)
+        .slice(0, 20);
+
+      const hop1Edges: Array<{ seedId: number; targetId: number; spreadScore: number }> = [];
+      const hop1Max = new Map<number, number>();
+      for (const s of seeds) {
+        for (const syn of mockSynapses) {
+          if (syn.connection_strength < 0.35) continue;
+          if (syn.memory_a !== s.id && syn.memory_b !== s.id) continue;
+          const targetId = syn.memory_a === s.id ? syn.memory_b : syn.memory_a;
+          if (restrictsHop1ToBaseNodes && (!baseNodeSet.has(targetId) || targetId === s.id)) continue;
+          const spread = 0.3 * syn.connection_strength * s.seedScore;
+          hop1Edges.push({ seedId: s.id, targetId, spreadScore: spread });
+          hop1Max.set(targetId, Math.max(hop1Max.get(targetId) ?? 0, spread));
+        }
+      }
+
+      const hop2Max = new Map<number, number>();
+      if (preventsSelfBounce) {
+        for (const h1 of hop1Edges) {
+          for (const syn of mockSynapses) {
+            if (syn.connection_strength < 0.35) continue;
+            if (syn.memory_a !== h1.targetId && syn.memory_b !== h1.targetId) continue;
+            const targetId = syn.memory_a === h1.targetId ? syn.memory_b : syn.memory_a;
+            if (targetId === h1.targetId || targetId === h1.seedId) continue;
+            if (restrictsHop2ToBaseNodes && !baseNodeSet.has(targetId)) continue;
+            const spread = 0.225 * syn.connection_strength * h1.spreadScore;
+            hop2Max.set(targetId, Math.max(hop2Max.get(targetId) ?? 0, spread));
+          }
+        }
+      } else {
+        for (const [h1Target, h1Spread] of hop1Max) {
+          for (const syn of mockSynapses) {
+            if (syn.connection_strength < 0.35) continue;
+            if (syn.memory_a !== h1Target && syn.memory_b !== h1Target) continue;
+            const targetId = syn.memory_a === h1Target ? syn.memory_b : syn.memory_a;
+            if (restrictsHop2ToBaseNodes && (!baseNodeSet.has(targetId) || targetId === h1Target)) continue;
+            const spread = 0.225 * syn.connection_strength * h1Spread;
+            hop2Max.set(targetId, Math.max(hop2Max.get(targetId) ?? 0, spread));
+          }
+        }
+      }
+
+      for (const [id, v] of hop1Max) ca3ScoreMap.set(id, (ca3ScoreMap.get(id) ?? 0) + v);
+      for (const [id, v] of hop2Max) ca3ScoreMap.set(id, (ca3ScoreMap.get(id) ?? 0) + v);
+    }
+
+    const ca3Positive = scored
+      .filter((r) => (ca3ScoreMap.get(r.id) ?? 0) > 0)
+      .sort((a, b) => (ca3ScoreMap.get(b.id) ?? 0) - (ca3ScoreMap.get(a.id) ?? 0) || a.id - b.id);
+    const ca3RankMap = new Map(ca3Positive.map((r, i) => [r.id, i + 1]));
+
     const rows = scored.map((r) => {
       const dRank = denseRankMap.get(r.id) ?? 999;
       const fRank = ftsRankMap.get(r.id) ?? null;
+      const ca3Act = ca3ScoreMap.get(r.id) ?? 0;
+      const cRank = ca3RankMap.get(r.id) ?? null;
+      const denseGate = Math.min(Math.max(r.cosine_sim, 0) / 0.35, 1.0);
+      const ftsGate = Math.min(r.text_match / 0.15, 1.0);
+      const ca3Gate = Math.min(ca3Act / 0.35, 1.0);
       const hybridScore = usesFts
-        ? 0.3 * (61 / (60 + dRank) + (fRank ? 61 / (60 + fRank) : 0)) +
+        ? 0.3 *
+            (denseGate * (61 / (60 + dRank)) +
+              (fRank ? ftsGate * (61 / (60 + fRank)) : 0) +
+              (cRank ? ca3Gate * (61 / (60 + cRank)) : 0)) +
           0.25 * Math.max(r.cosine_sim, 0) +
           0.1 * Math.min(r.text_match, 1) +
+          0.1 * Math.min(ca3Act, 1) +
           0.1 * r.recency +
           0.08 * r.norm_resonance +
           0.04 * r.priority_boost +
@@ -249,8 +369,8 @@ function sqlRouter(query: unknown): { rows: unknown[]; rowCount: number } {
         ...r,
         dense_rank: dRank,
         fts_rank: fRank,
-        ca3_activation: 0,
-        ca3_rank: null,
+        ca3_activation: ca3Act,
+        ca3_rank: cRank,
         hybrid_score: hybridScore,
       };
     });
@@ -267,6 +387,85 @@ function sqlRouter(query: unknown): { rows: unknown[]; rowCount: number } {
     return { rows: sliced, rowCount: sliced.length };
   }
 
+  // 6. MCP cortex_init / cortex_status queries against memory_nodes & dream_cycle_logs
+  if (/FROM dream_cycle_logs/i.test(text)) {
+    return { rows: [], rowCount: 0 };
+  }
+
+  if (/FROM memory_nodes/i.test(text) && /^SELECT/i.test(text)) {
+    const agentId = Number(params.find((p) => typeof p === "number") ?? 42);
+    const requiresActive = /status\s*=\s*'active'/i.test(text);
+    const requiresValidUntilNull = /valid_until IS NULL/i.test(text);
+    const matching = mockNodes.filter(
+      (n) =>
+        n.agent_id === agentId &&
+        (!requiresActive || n.status === "active") &&
+        (!requiresValidUntilNull || n.valid_until === null)
+    );
+
+    if (/SELECT COUNT\(\*\)\s+as\s+count\s+FROM memory_nodes/i.test(text) && !/GROUP BY/i.test(text)) {
+      return { rows: [{ count: String(matching.length) }], rowCount: 1 };
+    }
+    if (/AVG\(resonance_score\)/i.test(text)) {
+      const avg =
+        matching.length === 0
+          ? 0
+          : matching.reduce((sum, n) => sum + n.resonance_score, 0) / matching.length;
+      return { rows: [{ avg: String(avg) }], rowCount: 1 };
+    }
+    if (/unnest\(entities\)/i.test(text)) {
+      const counts = new Map<string, number>();
+      for (const n of matching) {
+        for (const e of n.entities) {
+          counts.set(e, (counts.get(e) ?? 0) + 1);
+        }
+      }
+      const rows = [...counts.entries()]
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 15)
+        .map(([entity, mentions]) => ({ entity, mentions: String(mentions) }));
+      return { rows, rowCount: rows.length };
+    }
+    if (/GROUP BY source_type/i.test(text)) {
+      const counts = new Map<string, number>();
+      for (const n of matching) {
+        const st = n.source_type ?? "unknown";
+        counts.set(st, (counts.get(st) ?? 0) + 1);
+      }
+      const rows = [...counts.entries()].map(([source_type, count]) => ({
+        source_type,
+        count: String(count),
+      }));
+      return { rows, rowCount: rows.length };
+    }
+    if (/GROUP BY/i.test(text) && /as status/i.test(text)) {
+      const mapsSuperseded = /THEN 'superseded'/i.test(text);
+      const counts = new Map<string, number>();
+      for (const n of mockNodes.filter((m) => m.agent_id === agentId)) {
+        const label =
+          mapsSuperseded && n.status === "active" && n.valid_until !== null
+            ? "superseded"
+            : n.status;
+        counts.set(label, (counts.get(label) ?? 0) + 1);
+      }
+      const rows = [...counts.entries()].map(([status, count]) => ({
+        status,
+        count: String(count),
+      }));
+      return { rows, rowCount: rows.length };
+    }
+    if (/SELECT id, content, source, resonance_score, priority, entities/i.test(text)) {
+      const rows = [...matching]
+        .sort((a, b) => {
+          const scoreA = (a.priority === 0 ? 100 : a.priority === 1 ? 50 : 0) + a.resonance_score;
+          const scoreB = (b.priority === 0 ? 100 : b.priority === 1 ? 50 : 0) + b.resonance_score;
+          return scoreB - scoreA;
+        })
+        .slice(0, 20);
+      return { rows, rowCount: rows.length };
+    }
+  }
+
   return { rows: [], rowCount: 0 };
 }
 
@@ -280,8 +479,17 @@ jest.unstable_mockModule("../db/index.js", () => ({
   db: {
     execute: jest.fn(async (q: unknown) => sqlRouter(q)),
     select: () => ({
-      from: () => ({
-        where: async () => [{ id: 42, externalId: "arlo" }],
+      from: (table: unknown) => ({
+        where: () => {
+          if (table === schema.cognitiveArtifacts) {
+            return {
+              orderBy: () => ({
+                limit: async () => [],
+              }),
+            };
+          }
+          return Promise.resolve([{ id: 42, externalId: "arlo" }]);
+        },
       }),
     }),
     insert: () => ({
@@ -474,6 +682,77 @@ describe("Deliverable 1: CA3 Multi-Hop Graph-Bridge Recall", () => {
     expect(completedIds).toContain(20);
     expect(completedIds).toContain(30);
   });
+
+  it("blocks CA3 2-hop relay and slot crowding through superseded, archived, or foreign-agent bridges", async () => {
+    const queryEmb = make1024(42);
+    const querySparse = realDg.dgEncode(queryEmb);
+    const activeSet = new Set(querySparse.indices);
+    const disjointPool: number[] = [];
+    for (let idx = 0; idx < 4096 && disjointPool.length < 20; idx++) {
+      if (!activeSet.has(idx)) disjointPool.push(idx);
+    }
+
+    mockHippocampalCodes = [
+      // Active seed #10
+      {
+        memory_id: 10,
+        agent_id: 42,
+        sparse_indices: querySparse.indices.slice(0, 40),
+        sparse_values: querySparse.values.slice(0, 40),
+      },
+      // Superseded 1-hop bridge #20 (valid_until IS NOT NULL)
+      { memory_id: 20, agent_id: 42, sparse_indices: disjointPool.slice(0, 2), sparse_values: [0.7, 0.7] },
+      // Foreign-agent 1-hop bridge #21 (agent_id = 99)
+      { memory_id: 21, agent_id: 99, sparse_indices: disjointPool.slice(2, 4), sparse_values: [0.7, 0.7] },
+      // Archived 1-hop bridge #22 (status = 'archived')
+      { memory_id: 22, agent_id: 42, sparse_indices: disjointPool.slice(4, 6), sparse_values: [0.7, 0.7] },
+      // Active 2-hop targets reachable ONLY through invalid bridges #20, #21, #22
+      { memory_id: 30, agent_id: 42, sparse_indices: disjointPool.slice(6, 8), sparse_values: [0.7, 0.7] },
+      { memory_id: 31, agent_id: 42, sparse_indices: disjointPool.slice(8, 10), sparse_values: [0.7, 0.7] },
+      { memory_id: 32, agent_id: 42, sparse_indices: disjointPool.slice(10, 12), sparse_values: [0.7, 0.7] },
+      // Legitimate active 1-hop -> 2-hop chain (#10 -> #40 -> #50) with slightly lower synapse weight
+      { memory_id: 40, agent_id: 42, sparse_indices: disjointPool.slice(12, 14), sparse_values: [0.7, 0.7] },
+      { memory_id: 50, agent_id: 42, sparse_indices: disjointPool.slice(14, 16), sparse_values: [0.7, 0.7] },
+    ];
+
+    mockNodes = [
+      makeNode({ id: 10, content: "Active seed" }),
+      makeNode({
+        id: 20,
+        content: "Superseded bridge",
+        valid_until: "2026-11-10T00:00:00Z",
+        superseded_by: 25,
+      }),
+      makeNode({ id: 21, agent_id: 99, content: "Foreign tenant bridge" }),
+      makeNode({ id: 22, status: "archived", content: "Archived bridge" }),
+      makeNode({ id: 30, content: "Stale 2-hop target behind superseded #20" }),
+      makeNode({ id: 31, content: "Stale 2-hop target behind foreign #21" }),
+      makeNode({ id: 32, content: "Stale 2-hop target behind archived #22" }),
+      makeNode({ id: 40, content: "Valid active 1-hop bridge" }),
+      makeNode({ id: 50, content: "Valid active 2-hop target" }),
+    ];
+
+    mockSynapses = [
+      // High-strength invalid paths that would crowd limit=3 if traversed
+      { memory_a: 10, memory_b: 20, connection_strength: 0.95 },
+      { memory_a: 20, memory_b: 30, connection_strength: 0.95 },
+      { memory_a: 10, memory_b: 21, connection_strength: 0.95 },
+      { memory_a: 21, memory_b: 31, connection_strength: 0.95 },
+      { memory_a: 10, memory_b: 22, connection_strength: 0.95 },
+      { memory_a: 22, memory_b: 32, connection_strength: 0.95 },
+      // Moderate-strength valid active chain
+      { memory_a: 10, memory_b: 40, connection_strength: 0.6 },
+      { memory_a: 40, memory_b: 50, connection_strength: 0.6 },
+    ];
+
+    const completions = await realCa3.patternComplete(42, queryEmb, 3);
+    const completedIds = completions.map((c) => c.memoryId);
+
+    expect(completedIds).toEqual([10, 40, 50]);
+    for (const forbidden of [20, 21, 22, 30, 31, 32]) {
+      expect(completedIds).not.toContain(forbidden);
+    }
+  });
 });
 
 describe("Deliverable 2: Postgres FTS + RRF Lexical Lane", () => {
@@ -545,6 +824,108 @@ describe("Deliverable 2: Postgres FTS + RRF Lexical Lane", () => {
       // Restricted HTTP tool must NEVER update access_count or markLabile
       expect(calls.some((c) => /SET access_count/i.test(c.sql))).toBe(false);
       expect(markedLabileBatches).toHaveLength(0);
+    } finally {
+      await client.close();
+      await server.close();
+    }
+  });
+
+  it("blocks MCP cortex_search 2-hop SQL spread from relaying through superseded or foreign-agent bridges", async () => {
+    mockNodes = [
+      makeNode({ id: 10, content: "Primary incident alert on latency", cosine_sim: 0.90 }),
+      makeNode({
+        id: 20,
+        content: "Superseded intermediate bridge",
+        cosine_sim: 0.85,
+        valid_until: "2026-11-10T00:00:00Z",
+        superseded_by: 25,
+      }),
+      makeNode({ id: 21, agent_id: 99, content: "Foreign intermediate bridge", cosine_sim: 0.85 }),
+      // Active node #30 has weak cosine (0.18) and is connected ONLY via invalid #20 / #21
+      makeNode({ id: 30, content: "Unrelated note behind invalid 1-hop bridge", cosine_sim: 0.18 }),
+      // Active node #40 has higher cosine (0.20) and beats #30 only when invalid 2-hop relay is blocked
+      makeNode({ id: 40, content: "Legitimate secondary engineering note", cosine_sim: 0.20 }),
+    ];
+    mockSynapses = [
+      { memory_a: 10, memory_b: 20, connection_strength: 0.95 },
+      { memory_a: 20, memory_b: 30, connection_strength: 0.95 },
+      { memory_a: 10, memory_b: 21, connection_strength: 0.95 },
+      { memory_a: 21, memory_b: 30, connection_strength: 0.95 },
+    ];
+
+    const server = createServer();
+    registerTools(server, { only: new Set(["cortex_search"]) });
+    const client = new Client({ name: "mcp-relay-test", version: "1" });
+    const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
+    await server.connect(serverTransport);
+    await client.connect(clientTransport);
+
+    try {
+      const res = await client.callTool({
+        name: "cortex_search",
+        arguments: { query: "incident latency", agent_id: "arlo", limit: 2 },
+      });
+      const text = (res.content as Array<{ text: string }>)[0]?.text ?? "";
+      expect(text).toContain("Memory #10");
+      expect(text).toContain("Memory #40");
+      expect(text).not.toContain("Memory #30");
+      expect(text).not.toContain("Memory #20");
+    } finally {
+      await client.close();
+      await server.close();
+    }
+  });
+
+  it("excludes superseded (valid_until IS NOT NULL) nodes from MCP cortex_init and cortex_status", async () => {
+    mockNodes = [
+      makeNode({
+        id: 100,
+        content: "SUPERSEDED_PREDECESSOR_BELIEF: deploy target is us-west-1",
+        priority: 0,
+        resonance_score: 9.8,
+        entities: ["StaleWestRegion"],
+        source_type: "markdown",
+        valid_until: "2026-11-12T00:00:00Z",
+        superseded_by: 101,
+      }),
+      makeNode({
+        id: 101,
+        content: "CURRENT_SUCCESSOR_BELIEF: deploy target is us-east-2",
+        priority: 0,
+        resonance_score: 8.0,
+        entities: ["ActiveEastRegion"],
+        source_type: "markdown",
+        valid_until: null,
+      }),
+    ];
+
+    const server = createServer();
+    registerTools(server);
+    const client = new Client({ name: "mcp-init-status-test", version: "1" });
+    const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
+    await server.connect(serverTransport);
+    await client.connect(clientTransport);
+
+    try {
+      const initRes = await client.callTool({
+        name: "cortex_init",
+        arguments: { agent_id: "arlo" },
+      });
+      const initText = (initRes.content as Array<{ text: string }>)[0]?.text ?? "";
+      expect(initText).toContain("Active Memories: 1");
+      expect(initText).toContain("CURRENT_SUCCESSOR_BELIEF");
+      expect(initText).toContain("ActiveEastRegion");
+      expect(initText).not.toContain("SUPERSEDED_PREDECESSOR_BELIEF");
+      expect(initText).not.toContain("StaleWestRegion");
+
+      const statusRes = await client.callTool({
+        name: "cortex_status",
+        arguments: { agent_id: "arlo" },
+      });
+      const statusText = (statusRes.content as Array<{ text: string }>)[0]?.text ?? "";
+      expect(statusText).toContain("Active Memories: 1");
+      expect(statusText).toContain("Avg Resonance: 8.00");
+      expect(statusText).toContain("- markdown: 1");
     } finally {
       await client.close();
       await server.close();
