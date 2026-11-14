@@ -7,14 +7,8 @@
  *
  * Unlike cosine similarity search (nearest neighbor in vector space), CA3:
  *   1. Activates memories via sparse overlap (DG codes)
- *   2. Spreads activation through the synapse graph (recurrent connections)
+ *   2. Spreads activation through the synapse graph across 2 hops (recurrent connections)
  *   3. Converges on a coherent recalled pattern in 2 iterations
- *
- * Example: A query "that meeting about the roof thing with Ron" might not
- * be close in dense vector space to the detailed memory. But CA3 traverses:
- *   "Ron" entity → Ron-related memories
- *   "roof" → Best Roof memories
- *   Recurrent connections between those nodes → the specific meeting memory
  *
  * References:
  *   - Ramsauer et al. (2020) "Hopfield Networks is All You Need"
@@ -27,15 +21,39 @@ import { dgEncode, sparseOverlap } from "./dentate-gyrus.js";
 import type { SparseCode, CompletionResult } from "./types.js";
 
 const RECURRENT_BETA = 0.3; // Synapse influence weight
-const ITERATIONS = 2; // Convergence iterations (biological CA3 converges fast)
+const ITERATIONS = 2; // Convergence iterations (2-hop associative spread)
 const INITIAL_TOP_N = 20; // Initial activation set size
-const MIN_SYNAPSE_STRENGTH = 0.15; // Minimum synapse to propagate through
+const MIN_SYNAPSE_STRENGTH = 0.15; // Minimum synapse to load
+const EXPAND_SYNAPSE_STRENGTH = 0.35; // Minimum synapse strength to pull in unactivated bridge neighbor
+
+function mergeSynapseGraphs(
+  target: Map<number, Array<{ neighborId: number; strength: number }>>,
+  addition: Map<number, Array<{ neighborId: number; strength: number }>>
+): void {
+  for (const [nodeId, edges] of addition) {
+    const existing = target.get(nodeId);
+    if (!existing) {
+      target.set(nodeId, [...edges]);
+      continue;
+    }
+    const seen = new Map(existing.map((e) => [e.neighborId, e]));
+    for (const edge of edges) {
+      const prev = seen.get(edge.neighborId);
+      if (!prev) {
+        existing.push(edge);
+        seen.set(edge.neighborId, edge);
+      } else if (edge.strength > prev.strength) {
+        prev.strength = edge.strength;
+      }
+    }
+  }
+}
 
 /**
  * Run CA3 pattern completion given a query.
  *
  * @param agentId - Agent whose memory graph to search
- * @param queryEmbedding - Dense 1024-dim embedding of the query
+ * @param queryEmbedding - Dense embedding of the query (768d, 1024d, or 1536d)
  * @param limit - Max results to return
  * @returns Ranked memories by CA3 activation score
  */
@@ -58,68 +76,85 @@ export async function patternComplete(
     return [];
   }
 
-  // Step 3: Load synapse graph for activated memories
+  // Step 3: Load synapse graph for initial frontier and spread across 2 recurrent hops
   const memoryIds = initialActivation.map((m) => m.memoryId);
   const synapseGraph = await loadSynapseGraph(memoryIds);
 
-  // Step 4: Recurrent activation spreading (2 iterations)
   let activationScores = new Map<number, number>();
   for (const m of initialActivation) {
     activationScores.set(m.memoryId, m.overlapScore);
   }
 
+  const expandedIds = new Set<number>(memoryIds);
+  let frontierIds = [...memoryIds];
+
   for (let iter = 0; iter < ITERATIONS; iter++) {
+    if (iter > 0 && frontierIds.length > 0) {
+      const frontierGraph = await loadSynapseGraph(frontierIds);
+      mergeSynapseGraphs(synapseGraph, frontierGraph);
+    }
+
     const newScores = new Map<number, number>();
 
+    // Recurrent synaptic input among already-activated memories
     for (const [memId, score] of activationScores) {
-      // Base activation from sparse overlap
       let activation = score;
-
-      // Add recurrent synaptic input
       const connections = synapseGraph.get(memId) || [];
       for (const conn of connections) {
         const neighborScore = activationScores.get(conn.neighborId) || 0;
         activation += RECURRENT_BETA * conn.strength * neighborScore;
       }
-
       newScores.set(memId, activation);
     }
 
-    // Check for new memories pulled in through strong synapses
-    // (memories not in initial set but strongly connected to activated ones)
-    if (iter === 0) {
-      const expandedIds = new Set(memoryIds);
-      for (const [memId] of activationScores) {
-        const connections = synapseGraph.get(memId) || [];
-        for (const conn of connections) {
-          if (!expandedIds.has(conn.neighborId) && conn.strength > 0.5) {
-            // Pull in strongly connected neighbor
-            const neighborOverlap = await computeSingleOverlap(
-              conn.neighborId,
-              querySparse
-            );
-            newScores.set(
-              conn.neighborId,
-              neighborOverlap + RECURRENT_BETA * conn.strength * (activationScores.get(memId) || 0)
-            );
-            expandedIds.add(conn.neighborId);
-          }
+    // Expand frontier one associative hop outward per iteration (enables 2-hop graph bridges)
+    const nextFrontier: number[] = [];
+    const hopAttenuation = iter === 0 ? 1.0 : 0.75;
+    for (const memId of frontierIds) {
+      const sourceScore = activationScores.get(memId) || 0;
+      if (sourceScore <= 0) continue;
+
+      const connections = synapseGraph.get(memId) || [];
+      for (const conn of connections) {
+        if (conn.strength < EXPAND_SYNAPSE_STRENGTH) continue;
+
+        const spreadContribution =
+          RECURRENT_BETA * hopAttenuation * conn.strength * sourceScore;
+
+        if (!expandedIds.has(conn.neighborId)) {
+          const neighborOverlap = await computeSingleOverlap(
+            conn.neighborId,
+            querySparse
+          );
+          newScores.set(conn.neighborId, neighborOverlap + spreadContribution);
+          expandedIds.add(conn.neighborId);
+          nextFrontier.push(conn.neighborId);
+        } else if (nextFrontier.includes(conn.neighborId)) {
+          // Multi-path convergence onto the same newly discovered bridge node
+          newScores.set(
+            conn.neighborId,
+            (newScores.get(conn.neighborId) || 0) + spreadContribution
+          );
         }
       }
     }
 
     activationScores = newScores;
+    frontierIds = nextFrontier;
   }
 
   // Step 5: Rank by final activation score
+  const initialMap = new Map(
+    initialActivation.map((m) => [m.memoryId, m.overlapScore])
+  );
   const results: CompletionResult[] = [];
   for (const [memId, score] of activationScores) {
-    const initial = initialActivation.find((m) => m.memoryId === memId);
+    const baseOverlap = initialMap.get(memId) || 0;
     results.push({
       memoryId: memId,
       activationScore: score,
-      sparseOverlap: initial?.overlapScore || 0,
-      synapticBoost: score - (initial?.overlapScore || 0),
+      sparseOverlap: baseOverlap,
+      synapticBoost: score - baseOverlap,
     });
   }
 
@@ -135,31 +170,8 @@ async function findSparseOverlapMatches(
   querySparse: SparseCode,
   topN: number
 ): Promise<Array<{ memoryId: number; overlapScore: number }>> {
-  // Use GIN index on sparse_indices for fast pre-filtering,
-  // then compute overlap score in SQL
-  //
-  // NOTE (2026-04-10): Two defects were fixed in this block:
-  //
-  //   1. The CTE was originally named `overlaps`, which collides with
-  //      PostgreSQL's OVERLAPS temporal predicate and triggered a parser
-  //      error ("syntax error at or near overlaps") on some Postgres
-  //      versions. Renamed to `overlap_scores`.
-  //
-  //   2. The `${queryIndices}::int[]` and `${queryValues}::real[]` template
-  //      interpolations used drizzle-orm's sql tag on raw JS arrays, which
-  //      get serialized as composite ROW(...) types and fail the ::int[]/
-  //      ::real[] cast ("cannot cast type record to integer[]"). Both are
-  //      now built as explicit PostgreSQL ARRAY literals and interpolated
-  //      via sql.raw(), matching the pattern used in markLabile() and
-  //      loadSynapseGraph(). Sparse indices/values are plain number arrays
-  //      from the caller's SparseCode, no injection surface.
-  //
-  // The combination of these two defects silently disabled the entire CA3
-  // pattern completion path (patternComplete() caught the thrown errors in
-  // its outer try/catch and returned an empty result set), which masked the
-  // fact that the "hippocampal pattern completion boost" had not been
-  // contributing to hybrid search scores. With both defects fixed, CA3
-  // recurrent activation spread is live again.
+  if (querySparse.indices.length === 0) return [];
+
   const queryIndicesLiteral = `ARRAY[${querySparse.indices.join(",")}]::int[]`;
   const queryValuesLiteral = `ARRAY[${querySparse.values.join(",")}]::real[]`;
 
@@ -172,7 +184,11 @@ async function findSparseOverlapMatches(
     candidates AS (
       SELECT hc.memory_id, hc.sparse_indices, hc.sparse_values
       FROM hippocampal_codes hc
+      JOIN memory_nodes mn ON mn.id = hc.memory_id
       WHERE hc.agent_id = ${agentId}
+        AND mn.agent_id = ${agentId}
+        AND mn.status = 'active'
+        AND mn.valid_until IS NULL
         AND hc.sparse_indices && ${sql.raw(queryIndicesLiteral)}
     ),
     expanded AS (
@@ -244,16 +260,12 @@ async function loadSynapseGraph(
 ): Promise<Map<number, Array<{ neighborId: number; strength: number }>>> {
   const graph = new Map<number, Array<{ neighborId: number; strength: number }>>();
 
-  if (memoryIds.length === 0) return graph;
+  const safeIds = memoryIds.filter(
+    (id) => typeof id === "number" && Number.isFinite(id) && Number.isInteger(id)
+  );
+  if (safeIds.length === 0) return graph;
 
-  // NOTE (2026-04-10): sql.raw with an explicit ARRAY literal bypasses
-  // drizzle-orm's composite-ROW serialization of JS number arrays, which
-  // Postgres refuses to cast to int[]. Before this fix, loadSynapseGraph
-  // threw on every patternComplete() call, CA3's recurrent activation spread
-  // was disabled, and the "hippocampal pattern completion boost" advertised
-  // in the README was dead. memoryIds are typed as number[] from the caller,
-  // no injection risk.
-  const idsLiteral = `ARRAY[${memoryIds.join(",")}]::int[]`;
+  const idsLiteral = `ARRAY[${safeIds.join(",")}]::int[]`;
   const result = await db.execute(sql`
     SELECT memory_a, memory_b, connection_strength
     FROM memory_synapses

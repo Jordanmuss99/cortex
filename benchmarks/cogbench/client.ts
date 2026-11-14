@@ -13,6 +13,7 @@ import { extractEntitiesSync, extractSemanticTags } from "../../src/ingestion/en
 import { hippocampalEncode, dgEncode, computeNovelty, sparseOverlap } from "../../src/hippocampus/index.js";
 import { formSynapses } from "../../src/ingestion/synapse-formation.js";
 import { markLabile, reconsolidate, isLabile } from "../../src/reconsolidation/index.js";
+import { hybridSearch } from "../../src/api/search.js";
 import { storeProcedural, retrieveProcedural, recordExecution } from "../../src/procedural/index.js";
 import { analyzeValence } from "../../src/valence/analyzer.js";
 import { runDreamCycle } from "../../src/dream/dream-cycle.js";
@@ -205,67 +206,26 @@ export async function ingestScenario(
 // ─── Search ────────────────────────────────────────────
 
 /**
- * Hybrid search with full scoring (same as production).
+ * Hybrid search with full production scoring (Dense + FTS + CA3 RRF, read-only).
  */
 export async function search(
   agentId: number,
   query: string,
   topK: number = 10
 ): Promise<SearchResult[]> {
-  const queryEmbedding = await embedQuery(query);
-  const embeddingStr = `[${queryEmbedding.join(",")}]`;
-
-  const results = await db.execute(sql`
-    WITH vector_scores AS (
-      SELECT
-        mn.id,
-        mn.content,
-        mn.source,
-        mn.resonance_score,
-        1 - (mn.embedding <=> ${embeddingStr}::vector) AS cosine_sim,
-        CASE WHEN mn.content ILIKE ${"%" + query + "%"} THEN 1.0 ELSE 0.0 END AS text_match,
-        EXP(-0.023 * EXTRACT(EPOCH FROM (NOW() - mn.created_at)) / 86400) AS recency,
-        LEAST(mn.resonance_score / 10.0, 1.0) AS norm_resonance,
-        CASE mn.priority
-          WHEN 0 THEN 1.0 WHEN 1 THEN 0.8 WHEN 2 THEN 0.5 WHEN 3 THEN 0.3 WHEN 4 THEN 0.1
-          ELSE 0.5
-        END AS priority_boost,
-        COALESCE(ev.recall_boost, 0.0) AS emotional_boost
-      FROM memory_nodes mn
-      LEFT JOIN emotional_valence ev ON ev.memory_id = mn.id
-      WHERE mn.agent_id = ${agentId}
-        AND mn.status = 'active'
-        AND mn.embedding IS NOT NULL
-    )
-    SELECT id, content, source, resonance_score,
-      (0.45 * cosine_sim
-     + 0.18 * text_match
-     + 0.12 * recency
-     + 0.10 * norm_resonance
-     + 0.05 * priority_boost
-     + 0.10 * emotional_boost) AS hybrid_score
-    FROM vector_scores
-    ORDER BY hybrid_score DESC
-    LIMIT ${topK}
-  `);
-
-  return (results.rows as Array<{
-    id: number;
-    content: string;
-    source: string | null;
-    resonance_score: number;
-    hybrid_score: number;
-  }>).map((r) => ({
+  const results = await hybridSearch(agentId, query, topK, { trackAccess: false });
+  return results.map((r) => ({
     id: r.id,
     content: r.content,
     source: r.source,
-    score: Number(r.hybrid_score),
-    resonanceScore: Number(r.resonance_score),
+    score: Number(r.score),
+    resonanceScore: r.resonanceScore !== null ? Number(r.resonanceScore) : undefined,
   }));
 }
 
 /**
- * Temporal-aware search: only returns memories valid at the given timestamp.
+ * Temporal-aware search: only returns memories valid at the given timestamp,
+ * using PostgreSQL FTS (websearch_to_tsquery + ts_rank_cd) + RRF (K=60).
  */
 export async function temporalSearch(
   agentId: number,
@@ -278,15 +238,35 @@ export async function temporalSearch(
   const ts = new Date(atTimestamp).toISOString();
 
   const results = await db.execute(sql`
-    WITH vector_scores AS (
+    WITH scored AS (
       SELECT
         mn.id,
         mn.content,
         mn.source,
         mn.resonance_score,
         1 - (mn.embedding <=> ${embeddingStr}::vector) AS cosine_sim,
-        CASE WHEN mn.content ILIKE ${"%" + query + "%"} THEN 1.0 ELSE 0.0 END AS text_match,
-        LEAST(mn.resonance_score / 10.0, 1.0) AS norm_resonance,
+        (
+          0.65 * COALESCE(
+            ts_rank_cd(
+              to_tsvector('english', mn.content),
+              websearch_to_tsquery('english', ${query}),
+              32
+            ),
+            0.0
+          )
+          + 0.35 * CASE
+            WHEN plainto_tsquery('english', ${query})::text = '' THEN 0.0
+            ELSE COALESCE(
+              ts_rank_cd(
+                to_tsvector('english', mn.content),
+                replace(plainto_tsquery('english', ${query})::text, ' & ', ' | ')::tsquery,
+                32
+              ),
+              0.0
+            )
+          END
+        ) AS text_match,
+        LEAST(COALESCE(mn.resonance_score, 5.0) / 10.0, 1.0) AS norm_resonance,
         COALESCE(ev.recall_boost, 0.0) AS emotional_boost
       FROM memory_nodes mn
       LEFT JOIN emotional_valence ev ON ev.memory_id = mn.id
@@ -295,13 +275,26 @@ export async function temporalSearch(
         AND mn.embedding IS NOT NULL
         AND (mn.valid_from IS NULL OR mn.valid_from <= ${ts}::timestamptz)
         AND (mn.valid_until IS NULL OR mn.valid_until >= ${ts}::timestamptz)
+    ),
+    ranked AS (
+      SELECT
+        s.*,
+        ROW_NUMBER() OVER (ORDER BY s.cosine_sim DESC, s.id ASC) AS dense_rank,
+        CASE
+          WHEN s.text_match > 0 THEN ROW_NUMBER() OVER (
+            ORDER BY (CASE WHEN s.text_match > 0 THEN 0 ELSE 1 END) ASC, s.text_match DESC, s.id ASC
+          )
+          ELSE NULL
+        END AS fts_rank
+      FROM scored s
     )
     SELECT id, content, source, resonance_score,
-      (0.50 * cosine_sim
-     + 0.18 * text_match
-     + 0.12 * norm_resonance
+      (0.30 * ((61.0 / (60.0 + dense_rank)) + COALESCE(61.0 / (60.0 + fts_rank), 0.0))
+     + 0.35 * GREATEST(cosine_sim, 0.0)
+     + 0.15 * LEAST(text_match, 1.0)
+     + 0.10 * norm_resonance
      + 0.10 * emotional_boost) AS hybrid_score
-    FROM vector_scores
+    FROM ranked
     ORDER BY hybrid_score DESC
     LIMIT ${topK}
   `);
@@ -391,6 +384,7 @@ export async function getNodeIds(agentId: number, fixtureId: string): Promise<nu
     WHERE agent_id = ${agentId}
       AND source LIKE ${`%/${fixtureId}`}
       AND status = 'active'
+      AND valid_until IS NULL
     ORDER BY id
   `);
   return (results.rows as Array<{ id: number }>).map((r) => r.id);

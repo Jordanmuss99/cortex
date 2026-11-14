@@ -1,67 +1,134 @@
 /**
- * Memory Reconsolidation
+ * Memory Reconsolidation (Append-Only Lineage)
  *
  * When a memory is retrieved, it enters a labile (malleable) state where
- * it can be updated with new information. This is how beliefs get corrected,
- * knowledge evolves, and outdated information gets replaced.
+ * it can be updated with new information. Rather than mutating content in place
+ * and erasing point-in-time history, reconsolidation appends an immutable
+ * successor node (`valid_from = NOW()`), retires the prior node in the same
+ * transaction (`valid_until = NOW(), superseded_by = successorId`), carries
+ * active synapses forward, and preserves `(project, agent, provenance)`.
  *
  * Biological basis:
  *   - Nader et al. (2000): Retrieved memories require protein synthesis
  *     to restabilize. During this window, they can be modified.
  *   - Lee (2009): Reconsolidation is triggered by prediction error at
  *     recall. The memory must be activated AND new information present.
- *
- * Implementation:
- *   1. On recall, mark memories as "labile" with a timestamp
- *   2. During the labile window (~1 hour), the memory can be updated
- *   3. Update re-embeds, re-encodes through DG, and adjusts synapses
- *   4. The original content is preserved as a cognitive artifact (audit trail)
- *   5. After the window closes, the memory restabilizes
- *
- * This replaces the old model where memories were write-once/read-only.
  */
 
 import { db, schema } from "../db/index.js";
-import { eq, sql, and, gt } from "drizzle-orm";
+import { sql } from "drizzle-orm";
 import { embedTexts } from "../ingestion/embeddings.js";
-import { extractEntitiesSync as extractEntities, extractSemanticTags } from "../ingestion/entities.js";
+import {
+  extractEntitiesSync as extractEntities,
+  extractSemanticTags,
+} from "../ingestion/entities.js";
 import { hippocampalEncode } from "../hippocampus/index.js";
 
 /** How long a recalled memory remains labile (modifiable) */
 const LABILE_WINDOW_MS = 60 * 60 * 1000; // 1 hour
 
+/** Structured identity/provenance tag prefixes preserved verbatim across supersession */
+const PROVENANCE_TAG_PREFIX = /^(project|agent|provenance|worktree|session|prompt):/i;
+
 export interface ReconsolidationResult {
   memoryId: number;
+  successorMemoryId?: number;
+  supersededBy?: number;
   status: "reconsolidated" | "window_closed" | "not_found" | "not_labile";
   previousContent?: string;
   newContent?: string;
   artifactId?: number;
   resonanceBoost: number;
+  synapsesCarriedForward?: number;
+}
+
+interface SqlExecResult {
+  rows: Record<string, unknown>[];
+  rowCount: number;
+}
+
+interface TxRunner {
+  execute: (query: ReturnType<typeof sql>) => Promise<SqlExecResult>;
+  insert: typeof db.insert;
+}
+
+function normalizeRows(res: unknown): Record<string, unknown>[] {
+  if (Array.isArray(res)) return res as Record<string, unknown>[];
+  if (
+    res &&
+    typeof res === "object" &&
+    "rows" in res &&
+    Array.isArray((res as { rows: unknown }).rows)
+  ) {
+    return (res as { rows: Record<string, unknown>[] }).rows;
+  }
+  return [];
+}
+
+/**
+ * Execute work inside a single atomic database transaction.
+ * Uses Drizzle's native `db.transaction` (normalizing raw postgres-js RowList outputs)
+ * when available, and falls back to explicit `BEGIN` / `COMMIT` / `ROLLBACK` on
+ * lightweight unit-test stubs that expose only `db.execute` + `db.insert`.
+ */
+async function withTransaction<T>(fn: (tx: TxRunner) => Promise<T>): Promise<T> {
+  const maybeTx = (
+    db as unknown as {
+      transaction?: (cb: (tx: any) => Promise<T>) => Promise<T>;
+    }
+  ).transaction;
+
+  if (typeof maybeTx === "function") {
+    return maybeTx.call(db, async (tx: any) => {
+      const execute = async (query: ReturnType<typeof sql>): Promise<SqlExecResult> => {
+        const raw = await tx.execute(query);
+        const rows = normalizeRows(raw);
+        return { rows, rowCount: rows.length };
+      };
+      return fn({ execute, insert: tx.insert.bind(tx) });
+    });
+  }
+
+  await db.execute(sql`BEGIN`);
+  try {
+    const result = await fn({
+      execute: async (query) => {
+        const raw = await db.execute(query);
+        const rows = normalizeRows(raw);
+        return { rows, rowCount: rows.length };
+      },
+      insert: db.insert.bind(db),
+    });
+    await db.execute(sql`COMMIT`);
+    return result;
+  } catch (err) {
+    await db.execute(sql`ROLLBACK`);
+    throw err;
+  }
+}
+
+function formatPgTextArray(items: string[]): string {
+  return `{${items.map((item) => `"${item.replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`).join(",")}}`;
 }
 
 /**
  * Mark memories as labile after recall.
- * Called automatically when memories are retrieved via search/recall.
- *
- * Uses the existing `last_recalled_at` column (added in Build 3 migration).
- *
- * NOTE (2026-04-10): Standardized on sql.raw with an explicit PostgreSQL
- * ARRAY literal (matches cortex-v2 pattern). Previously used a text-array
- * literal workaround `{1,2,3}::int[]` that relied on drizzle's string-parameter
- * binding, which worked in practice but was brittle. The sql.raw ARRAY[]
- * constructor is the canonical fix for drizzle-orm's composite-ROW serialization
- * of JS number arrays that Postgres refuses to cast to int[] ("cannot cast
- * type record to integer[]"). memoryIds are typed as number[] from upstream
- * SELECT results, so there is no injection risk from the string join.
+ * Called automatically when memories are delivered via search/recall.
  */
 export async function markLabile(memoryIds: number[]): Promise<void> {
   if (memoryIds.length === 0) return;
 
-  const idsLiteral = `ARRAY[${memoryIds.join(",")}]::int[]`;
+  const safeIds = memoryIds.filter(
+    (id) => typeof id === "number" && Number.isFinite(id) && Number.isInteger(id)
+  );
+  if (safeIds.length === 0) return;
+
+  const idsLiteral = `ARRAY[${safeIds.join(",")}]::int[]`;
   await db.execute(sql`
     UPDATE memory_nodes
     SET last_recalled_at = NOW()
     WHERE id = ANY(${sql.raw(idsLiteral)})
+      AND valid_until IS NULL
   `);
 }
 
@@ -74,6 +141,8 @@ export async function isLabile(memoryId: number): Promise<boolean> {
     FROM memory_nodes
     WHERE id = ${memoryId}
       AND status = 'active'
+      AND valid_until IS NULL
+      AND superseded_by IS NULL
       AND last_recalled_at IS NOT NULL
       AND last_recalled_at > NOW() - INTERVAL '1 hour'
     LIMIT 1
@@ -83,19 +152,18 @@ export async function isLabile(memoryId: number): Promise<boolean> {
 }
 
 /**
- * Reconsolidate a memory: update its content while preserving the original.
+ * Reconsolidate a memory via append-only supersession lineage.
  *
- * The memory must have been recalled within the labile window.
- * The original content is stored as a cognitive artifact for audit.
- *
- * @param memoryId - ID of the memory to reconsolidate
- * @param newContent - Updated content (can be a correction, expansion, or refinement)
- * @param reason - Why the memory is being updated (for audit trail)
- * @param agentId - Optional owning-agent scope. When provided, a memory belonging
- *   to a different agent is reported as not_found rather than mutated — callers
- *   that resolve an agent namespace must pass it so cross-tenant updates are
- *   impossible even when the numeric memory id is known.
- * @returns ReconsolidationResult
+ * The memory must be active, non-superseded, and recalled within the 1-hour labile window.
+ * Within a single transaction:
+ *   1. Creates an immutable successor node (`valid_from = NOW()`, `valid_until = NULL`)
+ *      preserving `(project, agent, provenance)` (`agent_id`, `source`, `source_type`,
+ *      `chunk_index`, `summary`, and structured namespace/provenance `semantic_tags`).
+ *   2. Marks the prior node superseded (`valid_until = NOW()`, `superseded_by = successorId`,
+ *      `last_recalled_at = NULL`) without mutating its historical `content` or `embedding`.
+ *   3. Carries active synapses forward to `successorId`.
+ *   4. Writes the successor's DG `hippocampal_codes` row (keeping prior codes intact).
+ *   5. Stores a `correction` `cognitive_artifacts` record referencing both IDs.
  */
 export async function reconsolidate(
   memoryId: number,
@@ -103,12 +171,28 @@ export async function reconsolidate(
   reason: string = "belief_update",
   agentId?: number
 ): Promise<ReconsolidationResult> {
-  // Step 1: Verify memory exists (within the caller's agent namespace) and is labile
+  // Step 1: Verify memory exists, is current (non-superseded), and is within the caller's agent namespace
   const memResult = await db.execute(sql`
-    SELECT id, agent_id, content, source, priority, resonance_score, last_recalled_at
+    SELECT
+      id,
+      agent_id,
+      content,
+      summary,
+      source,
+      source_type,
+      chunk_index,
+      entities,
+      semantic_tags,
+      priority,
+      resonance_score,
+      last_recalled_at,
+      valid_until,
+      superseded_by
     FROM memory_nodes
     WHERE id = ${memoryId}
       AND status = 'active'
+      AND valid_until IS NULL
+      AND superseded_by IS NULL
       ${agentId !== undefined ? sql`AND agent_id = ${agentId}` : sql``}
     LIMIT 1
   `);
@@ -117,10 +201,17 @@ export async function reconsolidate(
     id: number;
     agent_id: number;
     content: string;
+    summary?: string | null;
     source: string | null;
+    source_type?: string | null;
+    chunk_index?: number | null;
+    entities?: string[] | null;
+    semantic_tags?: string[] | null;
     priority: number;
     resonance_score: number;
-    last_recalled_at: Date | null;
+    last_recalled_at: Date | string | null;
+    valid_until?: Date | string | null;
+    superseded_by?: number | null;
   }>;
 
   if (rows.length === 0) {
@@ -128,6 +219,9 @@ export async function reconsolidate(
   }
 
   const memory = rows[0];
+  if (memory.valid_until || memory.superseded_by) {
+    return { memoryId, status: "not_found", resonanceBoost: 0 };
+  }
 
   // Check labile window
   if (!memory.last_recalled_at) {
@@ -140,100 +234,206 @@ export async function reconsolidate(
     return { memoryId, status: "window_closed", resonanceBoost: 0 };
   }
 
-  // Step 2: Store original content as a cognitive artifact (audit trail).
-  // Temporal semantics: this update is in-place — the row's valid_from is restamped
-  // below and valid_until returns to NULL (still-current). There is no superseded-row
-  // chain; superseded_by is never written by this path (see docs and the wiki's
-  // Temporal Validity page). The previous text survives only in this artifact.
-  const [artifact] = await db
-    .insert(schema.cognitiveArtifacts)
-    .values({
-      agentId: memory.agent_id,
-      artifactType: "correction",
-      content: {
-        memoryId: memory.id,
-        originalContent: memory.content,
-        newContent,
-        reason,
-        reconsolidatedAt: new Date().toISOString(),
-      },
-      resonanceScore: 3.0,
-    })
-    .returning({ id: schema.cognitiveArtifacts.id });
-
-  // Step 3: Re-embed the new content
+  // Step 2: Re-embed and encode through DG + CA1 before opening the DB write transaction
   const [newEmbedding] = await embedTexts([newContent]);
-
-  // Step 4: Run through hippocampal encoding (DG + CA1)
   const { sparseCode, noveltyResult } = await hippocampalEncode(
     memory.agent_id,
     newEmbedding,
     memory.priority
   );
 
-  // Step 5: Update the memory node (agent predicate re-applied as defense-in-depth)
-  // Reconsolidated memories get a resonance boost (they've been validated/corrected)
   const resonanceBoost = 1.5;
   const newResonance = Math.min(
-    (memory.resonance_score || 5) + resonanceBoost,
+    (Number(memory.resonance_score) || 5) + resonanceBoost,
     10
   );
 
+  // Preserve structured (project, agent, provenance, worktree, session, prompt) tags
+  const preservedProvenanceTags = (memory.semantic_tags || []).filter((t) =>
+    PROVENANCE_TAG_PREFIX.test(t)
+  );
+  const extractedTags = extractSemanticTags(newContent);
+  const mergedTags = [...new Set([...preservedProvenanceTags, ...extractedTags])];
   const newEntities = extractEntities(newContent);
-  const newTags = extractSemanticTags(newContent);
-  const entitiesLiteral = `{${newEntities.map((e) => `"${e.replace(/"/g, '\\"')}"`).join(",")}}`;
-  const tagsLiteral = `{${newTags.map((t) => `"${t.replace(/"/g, '\\"')}"`).join(",")}}`;
 
-  await db.execute(sql`
-    UPDATE memory_nodes
-    SET content = ${newContent},
-        embedding = ${`[${newEmbedding.join(",")}]`}::vector,
-        resonance_score = ${newResonance},
-        novelty_score = ${noveltyResult.noveltyScore},
-        entities = ${entitiesLiteral}::text[],
-        semantic_tags = ${tagsLiteral}::text[],
-        valid_from = NOW(),
-        valid_until = NULL,
-        updated_at = NOW(),
-        last_recalled_at = NULL
-    WHERE id = ${memoryId}
-      AND agent_id = ${memory.agent_id}
-  `);
+  const entitiesLiteral = formatPgTextArray(newEntities);
+  const tagsLiteral = formatPgTextArray(mergedTags);
+  const embeddingLiteral = `[${newEmbedding.join(",")}]`;
+  const preservedSource = memory.source ?? null;
+  const preservedSourceType = memory.source_type ?? "api";
+  const preservedChunkIndex = memory.chunk_index ?? 0;
+  const preservedSummary = memory.summary ?? null;
 
-  // Step 6: Update hippocampal code
-  await db.execute(sql`
-    DELETE FROM hippocampal_codes WHERE memory_id = ${memoryId}
-  `);
+  // Step 3: Atomically append successor, retire predecessor, carry active synapses, and log artifact
+  const { successorId, artifactId, synapsesCarried } = await withTransaction(
+    async (tx) => {
+      // 3a. Insert immutable successor node (valid_from = NOW(), valid_until = NULL)
+      const insertedRes = await tx.execute(sql`
+        INSERT INTO memory_nodes (
+          agent_id,
+          content,
+          summary,
+          source,
+          source_type,
+          chunk_index,
+          embedding,
+          entities,
+          semantic_tags,
+          priority,
+          resonance_score,
+          novelty_score,
+          status,
+          valid_from,
+          valid_until,
+          superseded_by,
+          last_recalled_at,
+          created_at,
+          updated_at
+        ) VALUES (
+          ${memory.agent_id},
+          ${newContent},
+          ${preservedSummary},
+          ${preservedSource},
+          ${preservedSourceType},
+          ${preservedChunkIndex},
+          ${embeddingLiteral}::vector,
+          ${entitiesLiteral}::text[],
+          ${tagsLiteral}::text[],
+          ${memory.priority},
+          ${newResonance},
+          ${noveltyResult.noveltyScore},
+          'active',
+          NOW(),
+          NULL,
+          NULL,
+          NULL,
+          NOW(),
+          NOW()
+        )
+        RETURNING id
+      `);
 
-  await db.insert(schema.hippocampalCodes).values({
-    memoryId,
-    agentId: memory.agent_id,
-    sparseIndices: sparseCode.indices,
-    sparseValues: sparseCode.values,
-    sparseDim: sparseCode.dim,
-    noveltyScore: noveltyResult.noveltyScore,
-  });
+      const insertedId = Number(insertedRes.rows[0]?.id);
+      if (!Number.isInteger(insertedId) || insertedId <= 0) {
+        throw new Error(
+          `reconsolidate: failed to obtain successor id for memory #${memoryId}`
+        );
+      }
 
-  // Step 7: Clear labile state (memory has restabilized with new content)
-  // Already done above by setting last_recalled_at = NULL
+      // 3b. Retire prior node immutably (content & embedding untouched; owner & concurrency guarded)
+      const retiredRes = await tx.execute(sql`
+        UPDATE memory_nodes
+        SET valid_until = NOW(),
+            superseded_by = ${insertedId},
+            last_recalled_at = NULL,
+            updated_at = NOW()
+        WHERE id = ${memoryId}
+          AND agent_id = ${memory.agent_id}
+          AND valid_until IS NULL
+          AND superseded_by IS NULL
+        RETURNING id
+      `);
+
+      if (retiredRes.rows.length === 0) {
+        throw new Error(
+          `reconsolidate: concurrent supersession conflict for memory #${memoryId}`
+        );
+      }
+
+      // 3c. Carry active synapses forward from prior node to successor node
+      const synapseRes = await tx.execute(sql`
+        INSERT INTO memory_synapses (
+          memory_a,
+          memory_b,
+          connection_type,
+          connection_strength,
+          activation_count,
+          decay_rate,
+          last_activated_at,
+          created_at
+        )
+        SELECT
+          LEAST(${insertedId}, CASE WHEN ms.memory_a = ${memoryId} THEN ms.memory_b ELSE ms.memory_a END) AS memory_a,
+          GREATEST(${insertedId}, CASE WHEN ms.memory_a = ${memoryId} THEN ms.memory_b ELSE ms.memory_a END) AS memory_b,
+          ms.connection_type,
+          ms.connection_strength,
+          ms.activation_count,
+          ms.decay_rate,
+          NOW(),
+          NOW()
+        FROM memory_synapses ms
+        JOIN memory_nodes other
+          ON other.id = (CASE WHEN ms.memory_a = ${memoryId} THEN ms.memory_b ELSE ms.memory_a END)
+        WHERE (ms.memory_a = ${memoryId} OR ms.memory_b = ${memoryId})
+          AND other.id != ${insertedId}
+          AND other.agent_id = ${memory.agent_id}
+          AND other.status = 'active'
+          AND other.valid_until IS NULL
+        ON CONFLICT (memory_a, memory_b, connection_type) DO UPDATE
+        SET connection_strength = GREATEST(memory_synapses.connection_strength, EXCLUDED.connection_strength),
+            last_activated_at = NOW()
+        RETURNING id
+      `);
+
+      // 3d. Store hippocampal sparse code for the successor node (prior code remains intact)
+      await tx.insert(schema.hippocampalCodes).values({
+        memoryId: insertedId,
+        agentId: memory.agent_id,
+        sparseIndices: sparseCode.indices,
+        sparseValues: sparseCode.values,
+        sparseDim: sparseCode.dim,
+        noveltyScore: noveltyResult.noveltyScore,
+      });
+
+      // 3e. Record correction cognitive artifact linking predecessor -> successor with provenance
+      const [artifact] = await tx
+        .insert(schema.cognitiveArtifacts)
+        .values({
+          agentId: memory.agent_id,
+          artifactType: "correction",
+          content: {
+            memoryId: memory.id,
+            successorMemoryId: insertedId,
+            agentId: memory.agent_id,
+            source: preservedSource,
+            sourceType: preservedSourceType,
+            provenance: preservedProvenanceTags,
+            originalContent: memory.content,
+            newContent,
+            reason,
+            reconsolidatedAt: new Date().toISOString(),
+          },
+          resonanceScore: 3.0,
+        })
+        .returning({ id: schema.cognitiveArtifacts.id });
+
+      return {
+        successorId: insertedId,
+        artifactId: artifact.id,
+        synapsesCarried: synapseRes.rowCount,
+      };
+    }
+  );
 
   console.log(
-    `[reconsolidation] Memory #${memoryId} reconsolidated. Reason: ${reason}. Resonance: ${memory.resonance_score?.toFixed(1)} → ${newResonance.toFixed(1)}`
+    `[reconsolidation] Memory #${memoryId} superseded by #${successorId}. Reason: ${reason}. Resonance: ${Number(memory.resonance_score ?? 5).toFixed(1)} → ${newResonance.toFixed(1)}`
   );
 
   return {
     memoryId,
+    successorMemoryId: successorId,
+    supersededBy: successorId,
     status: "reconsolidated",
     previousContent: memory.content,
     newContent,
-    artifactId: artifact.id,
+    artifactId,
     resonanceBoost,
+    synapsesCarriedForward: synapsesCarried,
   };
 }
 
 /**
- * Get all currently labile memories for an agent.
- * Useful for agents to know what they can update.
+ * Get all currently labile (active, non-superseded) memories for an agent.
  */
 export async function getLabileMemories(
   agentId: number
@@ -243,6 +443,8 @@ export async function getLabileMemories(
     FROM memory_nodes
     WHERE agent_id = ${agentId}
       AND status = 'active'
+      AND valid_until IS NULL
+      AND superseded_by IS NULL
       AND last_recalled_at IS NOT NULL
       AND last_recalled_at > NOW() - INTERVAL '1 hour'
     ORDER BY last_recalled_at DESC

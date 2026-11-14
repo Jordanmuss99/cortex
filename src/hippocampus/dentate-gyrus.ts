@@ -3,13 +3,13 @@
  *
  * Implements the computational equivalent of DG granule cell expansion:
  *
- *   1. Random projection: 1024-dim dense → 4096-dim expanded (4x expansion
- *      ratio, matching biological ~5x DG granule cell expansion from EC).
+ *   1. Random projection: D-dim dense (768d / 1024d / 1536d) → 4096-dim expanded
+ *      (~4-5x biological DG granule cell expansion from entorhinal cortex).
  *
  *   2. ReLU nonlinearity: enforce non-negative activations (biological firing
  *      rates are non-negative).
  *
- *   3. k-Winners-Take-All: keep only top 5% of activations (~204 out of 4096),
+ *   3. k-Winners-Take-All: keep only top 5% of activations (204 out of 4096),
  *      matching biological DG sparsity (~2-5% activation).
  *
  *   4. L2-normalize: so dot product = cosine similarity for downstream use.
@@ -29,6 +29,8 @@
 import type { SparseCode } from "./types.js";
 
 const INPUT_DIM = 1024;
+export const SUPPORTED_INPUT_DIMS = [768, 1024, 1536] as const;
+const SUPPORTED_DIM_SET = new Set<number>(SUPPORTED_INPUT_DIMS);
 const EXPANDED_DIM = 4096;
 const SPARSITY_RATIO = 0.05; // ~5% activation, biological DG sparsity
 const K = Math.floor(SPARSITY_RATIO * EXPANDED_DIM); // 204 active neurons
@@ -37,7 +39,7 @@ const DG_SEED = 314159265; // deterministic projection — pi digits
 /**
  * Seeded pseudo-random number generator (Mulberry32).
  * Deterministic: same seed always produces the same sequence.
- * This ensures all memories use the identical projection matrix.
+ * This ensures all memories of a given input dimension use the identical projection matrix.
  */
 function mulberry32(seed: number): () => number {
   let s = seed | 0;
@@ -50,16 +52,26 @@ function mulberry32(seed: number): () => number {
 }
 
 /**
- * Generate a deterministic projection matrix W of shape (INPUT_DIM, EXPANDED_DIM).
- * Values drawn from N(0, 1/INPUT_DIM) for variance preservation.
+ * Derive a deterministic seed per embedding dimensionality.
+ * 1024d retains the exact legacy DG_SEED so existing 1024d hippocampal_codes
+ * remain bit-for-bit compatible.
+ */
+function seedForDim(inputDim: number): number {
+  if (inputDim === INPUT_DIM) return DG_SEED;
+  return (DG_SEED ^ Math.imul(inputDim, 0x9e3779b1)) >>> 0;
+}
+
+/**
+ * Generate a deterministic projection matrix W of shape (inputDim, EXPANDED_DIM).
+ * Values drawn from N(0, 1/inputDim) for variance preservation.
  *
  * Stored as a flat Float32Array for cache-friendly access during matrix multiply.
- * Total size: 1024 * 4096 * 4 bytes = 16MB. Computed once, cached.
+ * Computed lazily once per dimension and cached for process lifetime.
  */
-function generateProjectionMatrix(): Float32Array {
-  const rng = mulberry32(DG_SEED);
-  const matrix = new Float32Array(INPUT_DIM * EXPANDED_DIM);
-  const scale = 1.0 / Math.sqrt(INPUT_DIM);
+function generateProjectionMatrix(inputDim: number): Float32Array {
+  const rng = mulberry32(seedForDim(inputDim));
+  const matrix = new Float32Array(inputDim * EXPANDED_DIM);
+  const scale = 1.0 / Math.sqrt(inputDim);
 
   // Box-Muller transform for Gaussian distribution
   for (let i = 0; i < matrix.length; i += 2) {
@@ -76,39 +88,53 @@ function generateProjectionMatrix(): Float32Array {
   return matrix;
 }
 
-// Lazy singleton — computed on first use, cached for process lifetime
-let _projectionMatrix: Float32Array | null = null;
+// Per-dimension lazy projection cache (768d, 1024d, 1536d)
+const _projectionCache = new Map<number, Float32Array>();
 
-function getProjectionMatrix(): Float32Array {
-  if (!_projectionMatrix) {
-    _projectionMatrix = generateProjectionMatrix();
+function getProjectionMatrix(inputDim: number): Float32Array {
+  let matrix = _projectionCache.get(inputDim);
+  if (!matrix) {
+    matrix = generateProjectionMatrix(inputDim);
+    _projectionCache.set(inputDim, matrix);
   }
-  return _projectionMatrix;
+  return matrix;
 }
 
 /**
- * Encode a dense 1024-dim embedding into a sparse 4096-dim DG representation.
+ * Encode a dense embedding (768d, 1024d, or 1536d) into a sparse 4096-dim DG representation.
  *
  * Performance: ~1-5ms on modern hardware (pure math, no I/O).
  *
- * @param denseEmbedding - 1024-dim Voyage-3 embedding
+ * @param denseEmbedding - Dense embedding (768d Gemini/Nomic, 1024d Voyage/Ollama, or 1536d)
+ * @param expectedInputDim - Optional explicit dimension assertion
  * @returns SparseCode with ~204 active indices and L2-normalized values
  */
-export function dgEncode(denseEmbedding: number[]): SparseCode {
-  if (denseEmbedding.length !== INPUT_DIM) {
+export function dgEncode(
+  denseEmbedding: number[],
+  expectedInputDim?: number
+): SparseCode {
+  const inputDim = denseEmbedding.length;
+
+  if (expectedInputDim !== undefined && inputDim !== expectedInputDim) {
     throw new Error(
-      `DG encode: expected ${INPUT_DIM}-dim input, got ${denseEmbedding.length}`
+      `DG encode: expected ${expectedInputDim}-dim input, got ${inputDim}`
     );
   }
 
-  const W = getProjectionMatrix();
+  if (!SUPPORTED_DIM_SET.has(inputDim)) {
+    throw new Error(
+      `DG encode: expected 1024-dim (or supported 768/1536-dim) input, got ${inputDim}`
+    );
+  }
+
+  const W = getProjectionMatrix(inputDim);
 
   // Step 1: Random projection — z = W^T * x
   const z = new Float32Array(EXPANDED_DIM);
   for (let j = 0; j < EXPANDED_DIM; j++) {
     let sum = 0;
     const offset = j; // column-major: W[i][j] = W[i * EXPANDED_DIM + j]
-    for (let i = 0; i < INPUT_DIM; i++) {
+    for (let i = 0; i < inputDim; i++) {
       sum += denseEmbedding[i] * W[i * EXPANDED_DIM + offset];
     }
     z[j] = sum;
@@ -120,7 +146,6 @@ export function dgEncode(denseEmbedding: number[]): SparseCode {
   }
 
   // Step 3: k-Winners-Take-All — find the K-th largest value
-  // Use a partial sort (selection algorithm) for efficiency
   const activations: Array<{ idx: number; val: number }> = [];
   for (let j = 0; j < EXPANDED_DIM; j++) {
     if (z[j] > 0) {
@@ -201,6 +226,7 @@ export function sparseJaccard(a: SparseCode, b: SparseCode): number {
 // Export constants for testing and configuration
 export const DG_CONFIG = {
   INPUT_DIM,
+  SUPPORTED_INPUT_DIMS,
   EXPANDED_DIM,
   SPARSITY_RATIO,
   K,

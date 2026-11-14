@@ -58,6 +58,7 @@ export async function computeNovelty(
     FROM memory_nodes
     WHERE agent_id = ${agentId}
       AND status = 'active'
+      AND valid_until IS NULL
       AND embedding IS NOT NULL
     ORDER BY embedding <=> ${embeddingStr}::vector ASC
     LIMIT 5
@@ -69,8 +70,19 @@ export async function computeNovelty(
     similarity: number;
   }>;
 
-  // No existing memories — everything is novel
-  if (neighbors.length === 0) {
+  // Parse and retain only neighbors matching the incoming embedding's dimension
+  const compatibleNeighbors = neighbors
+    .map((n) => {
+      const emb = String(n.embedding ?? "");
+      const parsed = emb.startsWith("[")
+        ? emb.slice(1, -1).split(",").map(Number)
+        : [];
+      return { parsed, sim: Math.max(Number(n.similarity), 0) };
+    })
+    .filter((n) => n.parsed.length === denseEmbedding.length);
+
+  // No existing compatible memories — everything is novel
+  if (compatibleNeighbors.length === 0) {
     return {
       noveltyScore: 0.8,
       resonanceScore: BASE_RESONANCE * 1.3,
@@ -82,25 +94,14 @@ export async function computeNovelty(
 
   // ── Dense-space prediction ──
   // Compute weighted centroid of neighbor embeddings = what the network "expects"
-  const totalSim = neighbors.reduce(
-    (sum, n) => sum + Math.max(Number(n.similarity), 0),
-    0
-  );
+  const totalSim = compatibleNeighbors.reduce((sum, n) => sum + n.sim, 0);
 
   const predictedEmbedding = new Float64Array(denseEmbedding.length);
-  for (const neighbor of neighbors) {
-    const sim = Math.max(Number(neighbor.similarity), 0);
-    const weight = totalSim > 0 ? sim / totalSim : 1.0 / neighbors.length;
-
-    // Parse the embedding from pg format [x,y,z,...]
-    const emb = neighbor.embedding as unknown as string;
-    const parsed = emb
-      .slice(1, -1)
-      .split(",")
-      .map(Number);
-
-    for (let i = 0; i < parsed.length; i++) {
-      predictedEmbedding[i] += parsed[i] * weight;
+  for (const neighbor of compatibleNeighbors) {
+    const weight =
+      totalSim > 0 ? neighbor.sim / totalSim : 1.0 / compatibleNeighbors.length;
+    for (let i = 0; i < neighbor.parsed.length; i++) {
+      predictedEmbedding[i] += neighbor.parsed[i] * weight;
     }
   }
 
