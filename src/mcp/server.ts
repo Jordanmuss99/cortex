@@ -34,6 +34,7 @@ import { runWeeklyAudit, formatAuditResult } from "../metacognition/audit.js";
 import { writeInnerMonologue, getRecentMonologue, formatMonologue } from "../metacognition/inner-monologue.js";
 import { markLabile, reconsolidate, getLabileMemories } from "../reconsolidation/index.js";
 import { storeProcedural, retrieveProcedural, recordExecution, refineProcedural } from "../procedural/index.js";
+import { registerOverseerBridgeTools } from "./tools.js";
 import { eq, sql, desc, and } from "drizzle-orm";
 import "dotenv/config";
 import { PACKAGE_VERSION } from "../lib/version.js";
@@ -1354,6 +1355,8 @@ server.tool(
     return { content: [{ type: "text" as const, text: `Procedural memory #${procedural_id} refined → v${newVersion}` }] };
   }
 );
+
+registerOverseerBridgeTools(server);
 }
 
 // ─── Start Server ───────────────────────────────────────
