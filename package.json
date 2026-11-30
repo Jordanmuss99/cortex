@@ -23,7 +23,11 @@
     "typecheck": "tsc --noEmit",
     "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js --passWithNoTests",
     "test:watch": "node --experimental-vm-modules node_modules/jest/bin/jest.js --watch",
-    "dashboard": "node dashboard/server.mjs"
+    "dashboard": "node dashboard/server.mjs",
+    "dashboard:alt": "node dashboard/server.mjs --port 3200",
+    "dashboard:daemon": "node dashboard/server.mjs --daemon",
+    "dashboard:status": "node dashboard/server.mjs --status",
+    "dashboard:stop": "node dashboard/server.mjs --stop"
   },
   "keywords": [
     "ai",

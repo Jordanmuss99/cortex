@@ -178,6 +178,89 @@ npx tsx src/index.ts
 
 Every `/api/v1/*` route requires the same credentials as `POST /mcp`: an OAuth access token or the static `CORTEX_MCP_TOKEN`, sent as `Authorization: Bearer <token>`. With neither configured, the API answers 401 (fail closed).
 
+### Run the 3D Hippocampal Dashboard
+
+The dashboard ([dashboard/server.mjs](dashboard/server.mjs)) is a dependency-free Node server
+that visualizes the live OmO memory graph. It reads `~/.omo/memory/agents/*` directly and has no
+API or database dependency — it needs no `.env`, no `npm install`, and no running Cortex server.
+
+```bash
+npm run dashboard          # foreground, http://127.0.0.1:3100
+npm run dashboard:daemon   # singleton background daemon
+npm run dashboard:status   # { "running": true, "pid": ..., "url": ... }
+npm run dashboard:stop     # stop the daemon
+npm run dashboard:alt      # foreground on 3200, if 3100 is taken
+node dashboard/server.mjs --api http://127.0.0.1:4000   # enable dream + procedural tests
+```
+
+It also loads the OmO engine from `~/.omo/agent/extensions/cortex-memory.js` at startup, so it
+requires that file plus at least one agent memory directory. Inside OmO, the `cortex-dashboard`
+command does the same thing.
+
+The 3D canvas renders the highest-priority engrams up to a cap you set with the **Render Cap** HUD
+control (1500 default, 5000 for the whole brain; `?limit=` also accepts it). When the cap hides
+anything, the **Neurons** KPI reads `rendered / total` and the Vitals panel names each workspace with
+nothing rendered, alongside a **Filter by workspace** action that loads one workspace in full. The
+build string in the header comes from `/api/v1/health`, which reports the server's single `VERSION`
+constant; `src/lib/version.ts` does the same job for the API, where the root descriptor, health,
+status, and MCP server identity all read `package.json` so a release bump cannot leave an endpoint
+advertising an old version.
+
+### Dashboard Testing Guide
+
+The dashboard doubles as a playground: a **Test Harness** tab and a **Quick Actions** bar drive every
+memory mechanism against the live store, and each run is written to
+`.omo/evidence/dashboard-harness-runs.json` and summarised in the Vitals panel.
+
+| Action | What it proves | Success looks like |
+|---|---|---|
+| **Ingest Sample** (`ingest_proof`) | DG encoding + CA1 novelty gate + recall path | A new engram id, then three checks: indexed, rendered in the graph payload, and recalled by its unique nonce with a real DG/BM25 score. A near-duplicate instead returns `refused_duplicate` — that is the gate passing, not failing. Result panel offers **Undo**. |
+| **Search breakdown** (`search_breakdown`) | 6-factor hybrid recall | Ranked hits with cosine/DG/BM25/recency/emotional/phase factors broken out. With a Cortex API wired up, the PostgreSQL 7-factor table (incl. priority boost and CA3 activation) is shown beside it. |
+| **Reconsolidate** (`reconsolidate_before_after`) | Belief update instead of append | Successor id replaces the target; table reports resonance, priority, degree, emotional boost, provenance and domain before vs after, plus whether the engram was inside the 1-hour labile window. The superseded text stays reachable on the time slider. |
+| **Trigger Dream** (`dream_mini_cycle`) | SWS/REM consolidation | Phase stats from the API: resonance updated, deleted/archived/pruned, clusters, strengthened, novel synapses, duration. **Requires the API** — reported as `unavailable` with setup instructions, never faked. |
+| **Procedural recall** (`procedural_recall`) | Skill retrieval for a task context | Matches with `matchType` (trigger/domain/semantic), relevance, proficiency, execution count, success rate. **Requires the API.** |
+| **Temporal scrub** (`temporal_scrub`) | valid_from/valid_until reconstruction | Node and edge counts change across recorded checkpoints, and superseded engrams reappear at timestamps before their supersession. |
+| **Run Vitals Check** (`vitals_check`) | Self-diagnostics | Health verdict plus the warning and ok-check lists, including harness and recall-budget summaries. |
+
+Writes are gated twice over: mutating tests refuse until the **Allow writes to the live memory store**
+checkbox is set (Quick Actions ask once via a dialog), and every write is tagged
+`dashboard-harness` so **Undo** can remove exactly those engrams and their supersession records.
+
+The **Time Travel** slider rebuilds the graph as of any instant between the oldest engram and now,
+with jump markers taken from real consolidation receipts, OmO dream runs, and reconsolidation
+records. SWS/REM *phase* markers only appear once a dream cycle has actually been captured through
+the API — the file store records consolidation runs, not phases, and the UI says so.
+
+Session notes persist to `.omo/evidence/dashboard-notes.json` (autosaved, restorable, with an
+**Append Last Result** button), and **Export Graph Snapshot** writes graph + vitals + timeline +
+capabilities to `.omo/evidence/snapshots/` and hands you the same JSON as a download. Evidence
+screenshots from development runs live in [`.omo/evidence/`](.omo/evidence) as
+`dashboard-render-check-1.png`, `dashboard-workspace-lens.png`, and `dashboard-search-spotlight.png`.
+
+Harness and playground endpoints: `GET /api/v1/capabilities`, `GET|POST /api/v1/harness`,
+`POST /api/v1/harness/run`, `POST /api/v1/harness/cleanup`, `GET /api/v1/timeline`,
+`GET|POST /api/v1/notes`, `POST /api/v1/snapshot`. `GET /api/v1/graph` accepts `?at=<ISO|epoch ms>`.
+
+
+If the engine file is missing or unreadable the dashboard still serves its UI: `/api/v1/health`
+reports `engine_unavailable` with the path and reason, memory routes answer 503 with the same
+diagnostic, and the canvas shows what to fix instead of a blank screen. Point
+`--engine <path>` (or `CORTEX_DASHBOARD_ENGINE`) at an alternate build to exercise that path.
+
+### Ports (API + dashboard coexistence)
+
+| Service | Default | Override |
+|---|---|---|
+| REST API ([src/index.ts](src/index.ts)) | **4000** | `CORTEX_API_PORT` (generic `PORT` also honored, and wins over the default) |
+| 3D dashboard ([dashboard/server.mjs](dashboard/server.mjs)) | **3100** | `CORTEX_DASHBOARD_PORT` or `--port` (`PORT` is a fallback too) |
+
+The two no longer collide: `npm run dev` and `npm run dashboard` can run at the same time. If you
+export a generic `PORT`, both servers read it as a fallback and will land on the same port — pin the
+dashboard with `CORTEX_DASHBOARD_PORT` (or `--port`) in that case. OmO's `cortex-dashboard` command
+launches the dashboard with no port flag and links to `http://127.0.0.1:3100`, so prefer moving the
+API rather than the dashboard default. If a port is busy anyway, each server exits with an
+`EADDRINUSE` message naming the variable to change instead of a stack trace.
+
 ---
 
 ## MCP Tools (20+)

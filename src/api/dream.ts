@@ -5,11 +5,22 @@ import { runDreamCycle } from "../dream/dream-cycle.js";
 
 const router = Router();
 
+// Mirror of the cycle types runDreamCycle actually interprets; anything else used
+// to be accepted unvalidated and silently degraded into a partial cycle.
+const DREAM_CYCLE_TYPES = [
+  "full",
+  "sws_only",
+  "rem_only",
+  "resonance_only",
+  "pruning_only",
+  "consolidation_only",
+] as const;
+
 /**
  * POST /api/v1/dream
  * Trigger a dream cycle for an agent.
  *
- * Body: { agentId: string, cycleType?: "full" | "sws_only" | "rem_only" }
+ * Body: { agentId: string, cycleType?: DreamCycleType }
  */
 router.post("/", async (req: Request, res: Response) => {
   try {
@@ -17,6 +28,13 @@ router.post("/", async (req: Request, res: Response) => {
 
     if (!agentId) {
       res.status(400).json({ error: "agentId is required" });
+      return;
+    }
+
+    if (!DREAM_CYCLE_TYPES.includes(cycleType)) {
+      res.status(400).json({
+        error: `invalid cycleType '${cycleType}'; expected one of: ${DREAM_CYCLE_TYPES.join(", ")}`,
+      });
       return;
     }
 

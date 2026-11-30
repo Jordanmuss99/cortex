@@ -5,25 +5,47 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CORTEX v2.6 — 3D Hippocampal Memory Visualizer (OmO Native)</title>
   <style>
+    /*
+      Design system: the graph is a specimen under a fluorescence microscope.
+      - Colour is data. Every hue on screen belongs to a memory, a link or a status.
+        The instrument itself is monochrome: bone on ink.
+      - The instrument speaks in Bahnschrift (a DIN face); a memory's own words are
+        set in a reading serif, so stored text is never mistaken for interface.
+      - Overlays are opaque rather than blurred: a backdrop blur over a moving WebGL
+        canvas is recomputed every frame.
+    */
     :root {
-      --bg-void: #050811;
-      --bg-panel: rgba(11, 16, 30, 0.86);
-      --bg-card: rgba(17, 24, 44, 0.78);
-      --bg-card-hover: rgba(25, 35, 62, 0.92);
-      --bg-input: rgba(8, 12, 24, 0.9);
-      --border-subtle: rgba(148, 163, 184, 0.14);
-      --border-strong: rgba(56, 189, 248, 0.38);
-      --text-primary: #f1f5f9;
-      --text-secondary: #94a3b8;
-      --text-muted: #64748b;
-      --accent-cyan: #38bdf8;
-      --accent-violet: #a855f7;
-      --accent-gold: #facc15;
-      --accent-emerald: #10b981;
-      --accent-amber: #f59e0b;
-      --accent-rose: #f43f5e;
-      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      --font-mono: "JetBrains Mono", "Cascadia Code", "Fira Code", Consolas, monospace;
+      --field: #06060b;
+      --field-glow: #131022;
+      --ink: #0d0c12;
+      --ink-raised: #16151d;
+      --ink-well: #08080c;
+      --line: rgba(236, 232, 225, 0.1);
+      --line-strong: rgba(236, 232, 225, 0.26);
+      --bone: #ece8e1;
+      --ash: #a8a3b0;
+      --smoke: #807b8a;
+
+      --ok: #5fd0a0;
+      --warn: #e8b04a;
+      --bad: #f0718a;
+      --past: #b48cf2;
+
+      --font-ui: "Bahnschrift", "DIN Alternate", "Roboto Condensed", "Segoe UI", sans-serif;
+      --font-read: "Sitka Text", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+      --font-mono: "Cascadia Code", "Cascadia Mono", Consolas, monospace;
+
+      --side-w: 430px;
+      --r: 3px;
+
+      /* Aliases kept for templates rendered from script. */
+      --bg-void: var(--field);
+      --bg-input: var(--ink-well);
+      --border-subtle: var(--line);
+      --text-primary: var(--bone);
+      --text-secondary: var(--ash);
+      --text-muted: var(--smoke);
+      --font-sans: var(--font-ui);
     }
 
     * {
@@ -36,11 +58,33 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: var(--bg-void);
-      color: var(--text-primary);
-      font-family: var(--font-sans);
+      background: var(--field);
+      color: var(--bone);
+      font-family: var(--font-ui);
       font-size: 13px;
+      line-height: 1.4;
+      font-variant-numeric: tabular-nums;
       -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--bone);
+      outline-offset: 2px;
+    }
+
+    ::selection {
+      background: var(--bone);
+      color: var(--ink);
+    }
+
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: rgba(236, 232, 225, 0.2) transparent;
     }
 
     .app-shell {
@@ -50,16 +94,19 @@
       height: 100vh;
     }
 
-    /* ─── Top Command Bar ─── */
+    /* Past-mode is the persistent reminder that the canvas is not showing live state. */
+    .app-shell.past-mode {
+      outline: 2px solid var(--past);
+      outline-offset: -2px;
+    }
+
+    /* ─── Header: wordmark, recall, readouts ─── */
     .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      padding: 10px 16px;
-      background: rgba(8, 12, 23, 0.94);
-      border-bottom: 1px solid var(--border-subtle);
-      backdrop-filter: blur(16px);
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) var(--side-w);
+      align-items: stretch;
+      background: var(--ink);
+      border-bottom: 1px solid var(--line);
       z-index: 30;
       flex-shrink: 0;
     }
@@ -68,101 +115,81 @@
       display: flex;
       align-items: center;
       gap: 12px;
+      padding: 0 20px 0 16px;
       min-width: 0;
     }
 
+    /* The mark is a soma inside a reticle ring. */
     .brand-orb {
-      width: 32px;
-      height: 32px;
-      border-radius: 9px;
-      background: radial-gradient(circle at 32% 30%, #38bdf8, #6366f1 58%, #0f172a 100%);
-      box-shadow: 0 0 18px rgba(56, 189, 248, 0.45);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: var(--font-mono);
-      font-weight: 800;
-      font-size: 13px;
-      color: #ffffff;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 1.5px solid var(--bone);
+      position: relative;
       flex-shrink: 0;
     }
 
-    .brand-title {
-      display: flex;
-      flex-direction: column;
-      gap: 1px;
+    .brand-orb::after {
+      content: "";
+      position: absolute;
+      inset: 6px;
+      border-radius: 50%;
+      background: var(--bone);
     }
 
     .brand-title h1 {
-      font-size: 14px;
-      font-weight: 700;
-      letter-spacing: 0.04em;
+      font-size: 19px;
+      font-weight: 600;
+      font-stretch: 80%;
+      letter-spacing: 0.01em;
+      line-height: 1;
       display: flex;
-      align-items: center;
-      gap: 8px;
+      align-items: baseline;
+      gap: 7px;
       white-space: nowrap;
     }
 
-    .badge-3d {
-      font-family: var(--font-mono);
-      font-size: 10px;
-      font-weight: 700;
-      padding: 2px 6px;
-      border-radius: 4px;
-      background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(168, 85, 247, 0.25));
-      border: 1px solid rgba(56, 189, 248, 0.45);
-      color: #7dd3fc;
-    }
-
-    .brand-sub {
-      font-size: 11px;
-      color: var(--text-muted);
-      font-family: var(--font-mono);
-      white-space: nowrap;
+    .brand-title h1 span {
+      font-size: 12px;
+      font-weight: 400;
+      font-stretch: 100%;
+      color: var(--smoke);
     }
 
     .health-pill {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 600;
-      border: 1px solid rgba(16, 185, 129, 0.35);
-      background: rgba(16, 185, 129, 0.12);
-      color: #34d399;
+      font-size: 12px;
+      color: var(--ok);
       white-space: nowrap;
     }
 
-    .health-pill.degraded {
-      border-color: rgba(245, 158, 11, 0.4);
-      background: rgba(245, 158, 11, 0.12);
-      color: #fbbf24;
-    }
-
-    .health-pill.critical {
-      border-color: rgba(244, 63, 94, 0.45);
-      background: rgba(244, 63, 94, 0.14);
-      color: #fb7185;
-    }
+    .health-pill.degraded { color: var(--warn); }
+    .health-pill.critical { color: var(--bad); }
 
     .health-dot {
-      width: 7px;
-      height: 7px;
+      width: 6px;
+      height: 6px;
       border-radius: 50%;
       background: currentColor;
-      box-shadow: 0 0 8px currentColor;
+    }
+
+    #healthText {
+      display: inline-block;
+      text-transform: lowercase;
+    }
+
+    #healthText::first-letter {
+      text-transform: uppercase;
     }
 
     .top-controls {
       display: flex;
       align-items: center;
-      gap: 10px;
-      flex: 1;
-      justify-content: center;
-      max-width: 760px;
+      gap: 8px;
+      padding: 10px 16px 10px 0;
+      min-width: 0;
     }
 
     .select-wrap, .search-wrap {
@@ -170,119 +197,168 @@
       align-items: center;
     }
 
-    select.agent-select {
-      background: var(--bg-input);
-      color: var(--text-primary);
-      border: 1px solid var(--border-subtle);
-      border-radius: 7px;
-      padding: 7px 11px;
-      font-size: 12px;
-      font-weight: 500;
-      outline: none;
+    select.agent-select,
+    select.hud-select,
+    .play-select {
+      background: var(--ink-well);
+      color: var(--bone);
+      color-scheme: dark;
+      border: 1px solid var(--line);
+      border-radius: var(--r);
       cursor: pointer;
-      min-width: 245px;
-      transition: border-color 0.15s ease;
+      outline-offset: 1px;
+      transition: border-color 0.12s ease;
     }
 
-    select.agent-select:hover, select.agent-select:focus {
-      border-color: var(--accent-cyan);
+    select.agent-select {
+      padding: 7px 10px;
+      font-size: 13px;
+      width: 300px;
+      max-width: 30vw;
+    }
+
+    select.agent-select:hover,
+    select.hud-select:hover,
+    .play-select:hover {
+      border-color: var(--line-strong);
     }
 
     .search-wrap {
       position: relative;
       flex: 1;
-      min-width: 220px;
+      min-width: 160px;
     }
 
     .search-input {
       width: 100%;
-      background: var(--bg-input);
-      color: var(--text-primary);
-      border: 1px solid var(--border-subtle);
-      border-radius: 7px;
-      padding: 7px 78px 7px 12px;
-      font-size: 12px;
-      outline: none;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      background: var(--ink-well);
+      color: var(--bone);
+      border: 1px solid var(--line);
+      border-radius: var(--r);
+      padding: 7px 76px 7px 11px;
+      font-size: 13px;
+      transition: border-color 0.12s ease;
     }
 
-    .search-input:focus {
-      border-color: var(--accent-cyan);
-      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.15);
+    .search-input::placeholder,
+    .form-textarea::placeholder,
+    .form-input::placeholder,
+    .play-input::placeholder,
+    .play-textarea::placeholder {
+      color: var(--smoke);
     }
+
+    .search-input:hover { border-color: var(--line-strong); }
+    .search-input:focus { border-color: var(--bone); outline: none; }
 
     .search-btn {
       position: absolute;
-      right: 4px;
-      top: 4px;
-      bottom: 4px;
-      padding: 0 11px;
-      background: linear-gradient(135deg, #0284c7, #4f46e5);
-      color: #fff;
+      right: 3px;
+      top: 3px;
+      bottom: 3px;
+      padding: 0 13px;
+      background: var(--bone);
+      color: var(--ink);
       border: none;
-      border-radius: 5px;
-      font-size: 11px;
+      border-radius: 2px;
+      font-size: 12.5px;
       font-weight: 600;
       cursor: pointer;
-      transition: opacity 0.15s;
     }
 
-    .search-btn:hover {
-      opacity: 0.92;
-    }
+    .search-btn:hover { background: #ffffff; }
 
     .btn-ghost {
-      background: rgba(30, 41, 59, 0.65);
-      color: var(--text-secondary);
-      border: 1px solid var(--border-subtle);
-      border-radius: 7px;
-      padding: 6px 11px;
-      font-size: 11.5px;
-      font-weight: 500;
+      background: transparent;
+      color: var(--ash);
+      border: 1px solid var(--line);
+      border-radius: var(--r);
+      padding: 7px 12px;
+      font-size: 12.5px;
       cursor: pointer;
       white-space: nowrap;
-      transition: all 0.15s ease;
+      transition: color 0.12s ease, border-color 0.12s ease;
     }
 
     .btn-ghost:hover {
-      color: var(--text-primary);
-      border-color: rgba(148, 163, 184, 0.35);
-      background: rgba(51, 65, 85, 0.72);
+      color: var(--bone);
+      border-color: var(--line-strong);
     }
 
+    /* Readouts sit directly above the sidebar they summarise. */
     .kpi-strip {
-      display: flex;
+      display: grid;
+      grid-template-columns: 2.1fr repeat(5, 1fr);
       align-items: center;
-      gap: 14px;
+      gap: 0 10px;
+      padding: 9px 18px;
+      border-left: 1px solid var(--line);
     }
 
     .kpi-item {
       display: flex;
       flex-direction: column;
-      align-items: flex-end;
-      line-height: 1.15;
+      gap: 1px;
+      min-width: 0;
     }
 
-    .kpi-val {
-      font-family: var(--font-mono);
-      font-size: 13.5px;
-      font-weight: 700;
-      color: var(--text-primary);
+    .kpi-val,
+    .kpi-val.cyan,
+    .kpi-val.gold,
+    .kpi-val.violet,
+    .kpi-val.amber {
+      font-size: 19px;
+      font-weight: 500;
+      font-stretch: 80%;
+      line-height: 1.1;
+      white-space: nowrap;
+      color: var(--bone);
     }
-
-    .kpi-val.cyan { color: var(--accent-cyan); }
-    .kpi-val.gold { color: var(--accent-gold); }
-    .kpi-val.violet { color: #c084fc; }
-    .kpi-val.amber { color: #fb923c; }
 
     .kpi-lbl {
-      font-size: 10px;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--text-muted);
+      font-size: 11px;
+      color: var(--smoke);
+      white-space: nowrap;
     }
 
-    /* ─── Main Workspace Split ─── */
+    /* ─── Actions row ─── */
+    .quickbar {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+      padding: 0 10px;
+      min-height: 34px;
+      background: var(--ink);
+      border-bottom: 1px solid var(--line);
+      flex-shrink: 0;
+    }
+
+    .quickbar .pill-btn {
+      border-color: transparent;
+      background: transparent;
+    }
+
+    .quickbar .pill-btn:hover {
+      border-color: var(--line-strong);
+    }
+
+    .timeslider-status {
+      font-size: 12px;
+      color: var(--ash);
+      white-space: nowrap;
+    }
+
+    .quickbar .timeslider-status {
+      margin-left: auto;
+      padding-right: 8px;
+    }
+
+    .past-mode .timeslider-status {
+      color: var(--past);
+    }
+
+    /* ─── Workspace ─── */
     .workspace {
       display: flex;
       flex: 1;
@@ -290,206 +366,304 @@
       position: relative;
     }
 
-    /* ─── 3D WebGL Viewport ─── */
+    /* The specimen field. The canvas is transparent; the field and its graticule
+       sit behind it and a vignette sits in front, so overlays stay legible. */
     .viewport-3d {
       position: relative;
       flex: 1;
       min-width: 0;
       height: 100%;
-      background: radial-gradient(circle at 50% 48%, #0a1126 0%, #050811 72%);
+      background: radial-gradient(circle at 50% 50%, var(--field-glow) 0%, var(--field) 68%);
       overflow: hidden;
     }
 
+    .viewport-3d::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: repeating-radial-gradient(
+        circle at 50% 50%,
+        transparent 0 139px,
+        rgba(236, 232, 225, 0.05) 139px 140px
+      );
+      -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 0%, #000 30%, transparent 78%);
+      mask-image: radial-gradient(circle at 50% 50%, #000 0%, #000 30%, transparent 78%);
+      pointer-events: none;
+    }
+
+    .viewport-3d::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at 50% 50%, transparent 52%, rgba(6, 6, 11, 0.82) 100%);
+      pointer-events: none;
+      z-index: 2;
+    }
+
     #graph {
+      position: relative;
+      z-index: 1;
       width: 100%;
       height: 100%;
     }
 
-    /* HUD Overlays inside 3D Viewport */
-    .hud-top-left {
+    /* ─── Stage overlays ─── */
+    .hud-top-left,
+    .hud-top-right,
+    .hud-bottom-left,
+    .hud-bottom-right {
       position: absolute;
-      top: 14px;
-      left: 14px;
+      z-index: 15;
+    }
+
+    .hud-top-left { top: 12px; left: 12px; width: 268px; }
+    .hud-top-right { top: 12px; right: 12px; display: flex; gap: 4px; }
+    .hud-bottom-left { bottom: 12px; left: 12px; max-width: 400px; }
+    .hud-bottom-right { bottom: 12px; right: 12px; max-width: 420px; }
+
+    .stage-panel,
+    .hud-bottom-left .hud-card,
+    .hud-bottom-right .hud-card {
+      background: rgba(13, 12, 18, 0.92);
+      border: 1px solid var(--line);
+      border-radius: var(--r);
+    }
+
+    .stage-panel > summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 11px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .stage-panel > summary::-webkit-details-marker { display: none; }
+
+    .stage-panel > summary::after {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-right: 1.5px solid var(--ash);
+      border-bottom: 1.5px solid var(--ash);
+      transform: translateY(-2px) rotate(45deg);
+    }
+
+    .stage-panel[open] > summary::after {
+      transform: translateY(2px) rotate(-135deg);
+    }
+
+    .stage-panel .hud-card {
+      padding: 10px 11px 11px;
+      border-top: 1px solid var(--line);
       display: flex;
       flex-direction: column;
       gap: 8px;
-      z-index: 15;
-      pointer-events: none;
     }
 
-    .hud-card {
-      pointer-events: auto;
-      background: var(--bg-panel);
-      border: 1px solid var(--border-subtle);
-      border-radius: 10px;
-      padding: 8px 11px;
-      backdrop-filter: blur(14px);
-      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+    .hud-bottom-left .hud-card,
+    .hud-bottom-right .hud-card {
+      padding: 9px 11px 10px;
     }
 
     .hud-row {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 4px;
       flex-wrap: wrap;
     }
 
     .hud-label {
-      font-family: var(--font-mono);
-      font-size: 10px;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--text-muted);
-      margin-right: 4px;
+      font-size: 11.5px;
+      color: var(--smoke);
+    }
+
+    .stage-panel .hud-row > .hud-label {
+      flex-basis: 100%;
+      margin-bottom: 2px;
     }
 
     .pill-btn {
-      background: rgba(15, 23, 42, 0.78);
-      color: var(--text-secondary);
-      border: 1px solid var(--border-subtle);
-      border-radius: 6px;
+      background: var(--ink-raised);
+      color: var(--ash);
+      border: 1px solid var(--line);
+      border-radius: var(--r);
       padding: 4px 9px;
-      font-size: 11px;
-      font-weight: 500;
+      font-size: 12px;
       cursor: pointer;
-      transition: all 0.14s ease;
+      white-space: nowrap;
+      transition: color 0.12s ease, border-color 0.12s ease, background-color 0.12s ease;
     }
 
     .pill-btn:hover {
-      color: var(--text-primary);
-      border-color: rgba(148, 163, 184, 0.35);
+      color: var(--bone);
+      border-color: var(--line-strong);
     }
 
     .pill-btn.active {
-      background: rgba(56, 189, 248, 0.18);
-      color: #7dd3fc;
-      border-color: rgba(56, 189, 248, 0.52);
-      box-shadow: 0 0 12px rgba(56, 189, 248, 0.16);
+      background: var(--bone);
+      color: var(--ink);
+      border-color: var(--bone);
+      font-weight: 600;
+    }
+
+    .pill-btn:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+
+    .hud-top-right .pill-btn {
+      background: rgba(13, 12, 18, 0.92);
+      padding: 5px 10px;
+    }
+
+    .hud-top-right .pill-btn.active {
+      background: var(--bone);
     }
 
     .slider-group {
-      display: flex;
+      display: grid;
+      grid-template-columns: 1fr auto;
       align-items: center;
-      gap: 8px;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      color: var(--text-secondary);
+      gap: 3px 10px;
+      width: 100%;
+      font-size: 12px;
+      color: var(--ash);
+    }
+
+    .slider-group .hud-label {
+      grid-column: 1 / -1;
+    }
+
+    select.hud-select {
+      padding: 4px 6px;
+      font-size: 12px;
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .slider-group select.hud-select {
+      grid-column: 1 / -1;
+    }
+
+    /* The time-travel readout can be a full timestamp and event name, so it gets its own
+       line under the slider rather than squeezing the slider. */
+    .slider-group .timeslider-status {
+      grid-column: 1 / -1;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+
+    .hud-row > select.hud-select {
+      flex: 1;
     }
 
     input[type="range"] {
-      accent-color: var(--accent-cyan);
-      width: 96px;
+      accent-color: var(--bone);
+      width: 100%;
       cursor: pointer;
     }
 
-    .hud-top-right {
-      position: absolute;
-      top: 14px;
-      right: 14px;
-      z-index: 15;
-      display: flex;
-      gap: 6px;
-    }
-
-    .hud-bottom-left {
-      position: absolute;
-      bottom: 14px;
-      left: 14px;
-      z-index: 15;
-      max-width: 390px;
+    input[type="range"]:disabled {
+      opacity: 0.4;
+      cursor: default;
     }
 
     .legend-grid {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px 12px;
-      margin-top: 5px;
+      gap: 5px 14px;
+      margin-top: 6px;
     }
 
     .legend-item {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      font-size: 11px;
-      color: var(--text-secondary);
+      font-size: 12px;
+      color: var(--ash);
       cursor: pointer;
       user-select: none;
     }
 
-    .legend-item:hover {
-      color: var(--text-primary);
+    .legend-item:hover { color: var(--bone); }
+
+    .legend-item.active {
+      color: var(--bone);
+      font-weight: 600;
+    }
+
+    .legend-grid:has(.active) .legend-item:not(.active):not(:hover) {
+      opacity: 0.45;
     }
 
     .legend-swatch {
-      width: 9px;
-      height: 9px;
+      width: 8px;
+      height: 8px;
       border-radius: 50%;
-      box-shadow: 0 0 7px currentColor;
-    }
-
-    .hud-bottom-right {
-      position: absolute;
-      bottom: 14px;
-      right: 14px;
-      z-index: 15;
-      max-width: 440px;
+      box-shadow: 0 0 6px currentColor;
     }
 
     .entity-bar {
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
       flex-wrap: wrap;
+      margin-top: 6px;
     }
 
     .entity-chip {
-      font-family: var(--font-mono);
-      font-size: 10.5px;
+      font-size: 12px;
       padding: 2px 7px;
-      border-radius: 5px;
-      background: rgba(30, 41, 59, 0.8);
-      border: 1px solid rgba(148, 163, 184, 0.18);
-      color: #cbd5e1;
+      border-radius: var(--r);
+      border: 1px solid var(--line);
+      color: var(--ash);
       cursor: pointer;
-      transition: all 0.14s ease;
+      transition: color 0.12s ease, border-color 0.12s ease;
     }
 
     .entity-chip:hover {
-      border-color: var(--accent-cyan);
-      color: #7dd3fc;
-      background: rgba(56, 189, 248, 0.14);
+      color: var(--bone);
+      border-color: var(--line-strong);
     }
 
     .spotlight-banner {
       position: absolute;
-      top: 14px;
+      top: 12px;
       left: 50%;
       transform: translateX(-50%);
       z-index: 16;
-      background: rgba(14, 22, 43, 0.92);
-      border: 1px solid rgba(56, 189, 248, 0.48);
-      border-radius: 999px;
-      padding: 6px 14px;
+      background: rgba(13, 12, 18, 0.95);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--r);
+      padding: 5px 6px 5px 12px;
       display: none;
       align-items: center;
       gap: 10px;
+      font-size: 12.5px;
+      max-width: calc(100% - 620px);
+    }
+
+    .spotlight-banner.visible { display: inline-flex; }
+
+    .budget-chip {
       font-size: 11.5px;
-      color: #e0f2fe;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
-      backdrop-filter: blur(12px);
+      color: var(--ash);
+      white-space: nowrap;
     }
 
-    .spotlight-banner.visible {
-      display: inline-flex;
-    }
+    .budget-chip:empty { display: none; }
 
-    /* ─── Right Cognitive Sidebar ─── */
+    /* ─── Sidebar ─── */
     .sidebar {
-      width: 430px;
+      width: var(--side-w);
       flex-shrink: 0;
       height: 100%;
-      background: rgba(9, 13, 25, 0.96);
-      border-left: 1px solid var(--border-subtle);
+      background: var(--ink);
+      border-left: 1px solid var(--line);
       display: flex;
       flex-direction: column;
       z-index: 20;
@@ -497,183 +671,167 @@
 
     .tabs {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      border-bottom: 1px solid var(--border-subtle);
-      background: rgba(6, 9, 19, 0.9);
+      grid-template-columns: repeat(4, 1fr);
+      border-bottom: 1px solid var(--line);
       flex-shrink: 0;
     }
 
     .tab-btn {
-      padding: 11px 8px;
+      padding: 11px 6px 9px;
       background: transparent;
       border: none;
       border-bottom: 2px solid transparent;
-      color: var(--text-muted);
-      font-size: 11.5px;
-      font-weight: 600;
+      color: var(--smoke);
+      font-size: 13px;
       cursor: pointer;
-      transition: all 0.15s ease;
+      transition: color 0.12s ease;
     }
 
-    .tab-btn:hover {
-      color: var(--text-secondary);
-    }
+    .tab-btn:hover { color: var(--ash); }
 
     .tab-btn.active {
-      color: var(--accent-cyan);
-      border-bottom-color: var(--accent-cyan);
-      background: rgba(56, 189, 248, 0.06);
+      color: var(--bone);
+      font-weight: 600;
+      border-bottom-color: var(--bone);
     }
+
+    .tab-btn:focus-visible { outline-offset: -3px; }
 
     .tab-pane {
       display: none;
       flex: 1;
       overflow-y: auto;
-      padding: 14px;
-      gap: 12px;
+      padding: 0 18px 24px;
       flex-direction: column;
     }
 
-    .tab-pane.active {
-      display: flex;
-    }
+    .tab-pane.active { display: flex; }
 
-    .tab-pane::-webkit-scrollbar {
-      width: 6px;
-    }
-    .tab-pane::-webkit-scrollbar-thumb {
-      background: rgba(148, 163, 184, 0.22);
-      border-radius: 3px;
-    }
-
+    /* Sections are separated by rules, not boxed. */
     .panel-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: 10px;
-      padding: 12px;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--line);
       display: flex;
       flex-direction: column;
-      gap: 9px;
+      gap: 10px;
+    }
+
+    .tab-pane > .panel-card:last-child,
+    #inspectorDetail > .panel-card:last-child {
+      border-bottom: none;
+    }
+
+    #inspectorDetail {
+      gap: 0 !important;
     }
 
     .panel-title {
-      font-size: 11px;
-      font-family: var(--font-mono);
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--bone);
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 10px;
+    }
+
+    .panel-title > span + span,
+    .panel-aside {
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--smoke);
+      white-space: nowrap;
     }
 
     .meta-tags {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
+      gap: 5px;
     }
 
     .tag {
+      font-size: 11.5px;
+      padding: 1px 7px;
+      border-radius: var(--r);
+      border: 1px solid var(--line);
+      color: var(--ash);
+    }
+
+    .tag.p1 { border-color: rgba(250, 204, 21, 0.5); color: #fde047; }
+    .tag.p2 { border-color: rgba(125, 211, 252, 0.45); color: #7dd3fc; }
+    .tag.p3 { border-color: var(--line); color: var(--smoke); }
+    .tag.labile { border-color: rgba(249, 115, 22, 0.55); color: #fdba74; }
+
+    .insp-source {
       font-family: var(--font-mono);
-      font-size: 10.5px;
-      padding: 2px 7px;
-      border-radius: 4px;
-      background: rgba(30, 41, 59, 0.9);
-      border: 1px solid rgba(148, 163, 184, 0.2);
-      color: #cbd5e1;
+      font-size: 11px;
+      color: var(--smoke);
+      word-break: break-all;
     }
 
-    .tag.p1 {
-      background: rgba(250, 204, 21, 0.14);
-      border-color: rgba(250, 204, 21, 0.42);
-      color: #fde047;
-    }
-
-    .tag.p2 {
-      background: rgba(56, 189, 248, 0.14);
-      border-color: rgba(56, 189, 248, 0.38);
-      color: #7dd3fc;
-    }
-
-    .tag.p3 {
-      background: rgba(100, 116, 139, 0.2);
-      border-color: rgba(100, 116, 139, 0.4);
-      color: #94a3b8;
-    }
-
-    .tag.labile {
-      background: rgba(249, 115, 22, 0.18);
-      border-color: rgba(249, 115, 22, 0.5);
-      color: #fdba74;
-    }
-
+    /* A memory's own words. */
     .neuron-content {
-      font-size: 12.5px;
-      line-height: 1.55;
-      color: #e2e8f0;
+      font-family: var(--font-read);
+      font-size: 14px;
+      line-height: 1.62;
+      color: var(--bone);
       white-space: pre-wrap;
       word-break: break-word;
-      background: rgba(6, 10, 20, 0.72);
-      border: 1px solid rgba(148, 163, 184, 0.12);
-      border-radius: 7px;
-      padding: 10px;
-      max-height: 250px;
+      padding-left: 12px;
+      border-left: 1px solid var(--line-strong);
+      max-height: 280px;
       overflow-y: auto;
-      font-family: var(--font-sans);
     }
 
     .bars-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 7px 12px;
+      gap: 9px 18px;
     }
 
     .bar-row {
       display: flex;
       flex-direction: column;
-      gap: 3px;
+      gap: 4px;
     }
 
     .bar-head {
       display: flex;
       justify-content: space-between;
-      font-family: var(--font-mono);
-      font-size: 10.5px;
-      color: var(--text-secondary);
+      font-size: 11.5px;
+      color: var(--ash);
     }
 
     .bar-track {
-      height: 5px;
-      background: rgba(30, 41, 59, 0.9);
-      border-radius: 3px;
+      height: 3px;
+      background: rgba(236, 232, 225, 0.1);
       overflow: hidden;
     }
 
     .bar-fill {
       height: 100%;
-      border-radius: 3px;
-      background: linear-gradient(90deg, #38bdf8, #818cf8);
+      background: var(--bone);
       transition: width 0.25s ease;
     }
 
     .synapse-list, .result-list, .feed-list {
       display: flex;
       flex-direction: column;
-      gap: 7px;
     }
 
     .synapse-item, .result-card {
-      background: rgba(11, 17, 32, 0.84);
-      border: 1px solid var(--border-subtle);
-      border-radius: 8px;
-      padding: 8px 10px;
+      padding: 9px 8px;
+      margin: 0 -8px;
+      border-top: 1px solid var(--line);
+      border-radius: var(--r);
       cursor: pointer;
-      transition: all 0.14s ease;
+      transition: background-color 0.12s ease;
     }
 
+    .synapse-item:first-child, .result-card:first-child { border-top-color: transparent; }
+
     .synapse-item:hover, .result-card:hover {
-      border-color: var(--border-strong);
-      background: var(--bg-card-hover);
+      background: var(--ink-raised);
     }
 
     .synapse-top, .result-top {
@@ -681,15 +839,16 @@
       align-items: center;
       justify-content: space-between;
       gap: 6px;
-      margin-bottom: 4px;
-      font-family: var(--font-mono);
-      font-size: 10.5px;
+      margin-bottom: 3px;
+      font-size: 11.5px;
+      color: var(--ash);
     }
 
     .synapse-preview, .result-preview {
-      font-size: 11.5px;
-      color: #cbd5e1;
-      line-height: 1.42;
+      font-family: var(--font-read);
+      font-size: 12.5px;
+      color: #d6d1ca;
+      line-height: 1.5;
       display: -webkit-box;
       -webkit-line-clamp: 3;
       -webkit-box-orient: vertical;
@@ -699,320 +858,492 @@
     .score-chips {
       display: flex;
       flex-wrap: wrap;
-      gap: 5px;
+      gap: 4px 10px;
       margin-top: 6px;
     }
 
     .score-chip {
-      font-family: var(--font-mono);
-      font-size: 10px;
-      padding: 1px 6px;
-      border-radius: 4px;
-      background: rgba(15, 23, 42, 0.92);
-      color: var(--text-secondary);
-      border: 1px solid rgba(148, 163, 184, 0.14);
+      font-size: 11px;
+      color: var(--smoke);
     }
 
-    .score-chip.qualified {
-      color: #34d399;
-      border-color: rgba(16, 185, 129, 0.4);
-      background: rgba(16, 185, 129, 0.1);
-    }
+    .score-chip.qualified { color: var(--ok); }
 
-    textarea.form-textarea, input.form-input {
+    textarea.form-textarea,
+    input.form-input,
+    .play-input,
+    .play-textarea {
       width: 100%;
-      background: var(--bg-input);
-      color: var(--text-primary);
-      border: 1px solid var(--border-subtle);
-      border-radius: 7px;
+      background: var(--ink-well);
+      color: var(--bone);
+      border: 1px solid var(--line);
+      border-radius: var(--r);
       padding: 8px 10px;
-      font-size: 12px;
-      font-family: var(--font-sans);
+      font-size: 13px;
+      transition: border-color 0.12s ease;
+    }
+
+    textarea.form-textarea,
+    .play-textarea {
+      font-family: var(--font-read);
+      font-size: 13.5px;
+      line-height: 1.55;
       resize: vertical;
+    }
+
+    .play-textarea { min-height: 120px; }
+
+    .play-select {
+      width: 100%;
+      padding: 7px 9px;
+      font-size: 13px;
+    }
+
+    textarea.form-textarea:hover,
+    input.form-input:hover,
+    .play-input:hover,
+    .play-textarea:hover {
+      border-color: var(--line-strong);
+    }
+
+    textarea.form-textarea:focus,
+    input.form-input:focus,
+    .play-input:focus,
+    .play-textarea:focus {
+      border-color: var(--bone);
       outline: none;
     }
 
-    textarea.form-textarea:focus, input.form-input:focus {
-      border-color: var(--accent-cyan);
-    }
-
     .btn-primary {
-      background: linear-gradient(135deg, #0284c7, #6366f1);
-      color: #ffffff;
+      align-self: flex-start;
+      background: var(--bone);
+      color: var(--ink);
       border: none;
-      border-radius: 7px;
-      padding: 8px 12px;
-      font-size: 12px;
+      border-radius: var(--r);
+      padding: 8px 14px;
+      font-size: 13px;
       font-weight: 600;
       cursor: pointer;
-      transition: opacity 0.15s ease;
     }
 
-    .btn-primary:hover {
-      opacity: 0.92;
-    }
+    .btn-primary:hover { background: #ffffff; }
+    .btn-primary:disabled { opacity: 0.5; cursor: default; }
 
     .status-msg {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      padding: 7px 9px;
-      border-radius: 6px;
+      font-size: 12px;
+      padding: 7px 10px;
+      border-left: 2px solid var(--ash);
+      background: var(--ink-raised);
+      color: var(--ash);
       display: none;
-      line-height: 1.4;
+      line-height: 1.45;
     }
 
-    .status-msg.ok {
-      display: block;
-      background: rgba(16, 185, 129, 0.13);
-      border: 1px solid rgba(16, 185, 129, 0.38);
-      color: #6ee7b7;
-    }
-
-    .status-msg.warn {
-      display: block;
-      background: rgba(245, 158, 11, 0.14);
-      border: 1px solid rgba(245, 158, 11, 0.4);
-      color: #fcd34d;
-    }
-
-    .status-msg.err {
-      display: block;
-      background: rgba(244, 63, 94, 0.14);
-      border: 1px solid rgba(244, 63, 94, 0.4);
-      color: #fda4af;
-    }
+    .status-msg.ok { display: block; border-left-color: var(--ok); color: #a9e6cb; }
+    .status-msg.warn { display: block; border-left-color: var(--warn); color: #f1d08f; }
+    .status-msg.err { display: block; border-left-color: var(--bad); color: #f7aebd; }
 
     .check-row {
       display: flex;
       align-items: flex-start;
-      gap: 8px;
-      font-size: 11.8px;
+      gap: 9px;
+      font-size: 12.5px;
       line-height: 1.45;
-      color: #cbd5e1;
-      padding: 6px 8px;
-      border-radius: 6px;
-      background: rgba(15, 23, 42, 0.6);
-      border: 1px solid rgba(148, 163, 184, 0.1);
+      color: var(--bone);
+      padding: 8px 0;
+      border-top: 1px solid var(--line);
     }
+
+    .check-row:first-child { border-top: none; }
 
     .check-icon {
-      font-family: var(--font-mono);
       font-weight: 700;
-      color: #34d399;
+      color: var(--ok);
       flex-shrink: 0;
+      width: 12px;
+      text-align: center;
     }
 
-    .check-row.warn {
-      border-color: rgba(245, 158, 11, 0.35);
-      background: rgba(245, 158, 11, 0.08);
+    .check-row.warn .check-icon { color: var(--warn); }
+    .check-row.info .check-icon { color: var(--ash); }
+    .check-row.critical .check-icon { color: var(--bad); }
+
+    /* ─── Tests ─── */
+    .verdict {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 1px 7px;
+      border-radius: var(--r);
+      border: 1px solid;
+      white-space: nowrap;
     }
 
-    .check-row.warn .check-icon {
-      color: #fbbf24;
+    .verdict.pass { color: var(--ok); }
+    .verdict.fail { color: var(--bad); }
+    .verdict.unavailable { color: var(--smoke); }
+    .verdict.refused { color: var(--warn); }
+    .verdict.running { color: var(--bone); }
+
+    .harness-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 11px 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .harness-row:first-child { border-top: none; padding-top: 0; }
+
+    .harness-row h4 {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--bone);
+    }
+
+    .harness-meta {
+      font-size: 11.5px;
+      color: var(--smoke);
+      line-height: 1.45;
+    }
+
+    .harness-actions {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .detail-json {
+      margin: 6px 0 0;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      line-height: 1.45;
+      color: var(--ash);
+      background: var(--ink-well);
+      border: 1px solid var(--line);
+      border-radius: var(--r);
+      padding: 9px;
+      max-height: 260px;
+      overflow: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .field-label {
+      font-size: 11.5px;
+      color: var(--smoke);
+      display: block;
+      margin: 4px 0 -5px;
     }
 
     .feed-item {
-      padding: 8px 9px;
-      border-radius: 7px;
-      background: rgba(12, 18, 34, 0.78);
-      border: 1px solid rgba(148, 163, 184, 0.12);
-      font-size: 11.5px;
-      line-height: 1.42;
+      padding: 9px 0;
+      border-top: 1px solid var(--line);
+      font-family: var(--font-read);
+      font-size: 12.5px;
+      line-height: 1.5;
     }
+
+    .feed-item:first-child { border-top: none; }
 
     .feed-head {
       display: flex;
       justify-content: space-between;
-      font-family: var(--font-mono);
-      font-size: 10px;
-      color: var(--text-muted);
-      margin-bottom: 3px;
+      gap: 8px;
+      font-family: var(--font-ui);
+      font-size: 11.5px;
+      color: var(--smoke);
+      margin-bottom: 2px;
     }
 
     .empty-hint {
-      color: var(--text-muted);
-      font-size: 12px;
-      line-height: 1.5;
-      text-align: center;
-      padding: 20px 10px;
+      color: var(--ash);
+      font-size: 13px;
+      line-height: 1.55;
+      max-width: 44ch;
     }
 
-    /* 3D Node Hover Tooltip */
+    /* ─── Hover card for a neuron ─── */
     .node-tooltip {
-      background: rgba(8, 13, 26, 0.95);
-      border: 1px solid rgba(56, 189, 248, 0.45);
-      border-radius: 8px;
-      padding: 8px 10px;
-      max-width: 320px;
-      color: #f1f5f9;
-      font-family: var(--font-sans);
-      font-size: 11.5px;
-      line-height: 1.4;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.65);
+      background: var(--ink);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--r);
+      padding: 9px 11px;
+      max-width: 330px;
+      color: var(--bone);
+      font-family: var(--font-read);
+      font-size: 12.5px;
+      line-height: 1.5;
     }
 
     .node-tooltip-head {
-      font-family: var(--font-mono);
-      font-size: 10px;
-      color: #7dd3fc;
+      font-family: var(--font-ui);
+      font-size: 11.5px;
+      color: var(--ash);
       margin-bottom: 4px;
       display: flex;
       justify-content: space-between;
-      gap: 8px;
+      gap: 10px;
     }
 
+    /* ─── Loading: the one unprompted motion on the page ─── */
     .loading-overlay {
       position: absolute;
       inset: 0;
-      background: rgba(5, 8, 17, 0.82);
+      background: rgba(6, 6, 11, 0.86);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 10px;
+      gap: 16px;
+      padding: 24px;
       z-index: 25;
-      font-family: var(--font-mono);
-      color: #7dd3fc;
-      transition: opacity 0.25s ease;
+      font-size: 13px;
+      color: var(--ash);
+      transition: opacity 0.3s ease;
     }
 
     .loading-overlay.hidden {
       opacity: 0;
       pointer-events: none;
     }
+
+    .loading-ring {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1.5px solid var(--bone);
+      animation: focus-pull 1.6s ease-in-out infinite;
+    }
+
+    .loading-overlay.hidden .loading-ring { animation: none; }
+
+    @keyframes focus-pull {
+      0%, 100% { transform: scale(0.55); opacity: 0.35; }
+      50% { transform: scale(1); opacity: 1; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        transition-duration: 0.01ms !important;
+        animation: none !important;
+      }
+    }
+
+    /* ─── Narrower windows ─── */
+    @media (max-width: 1280px) {
+      :root { --side-w: 360px; }
+      .kpi-strip { grid-template-columns: repeat(3, 1fr); gap: 6px 10px; }
+      .hud-bottom-right { display: none; }
+      select.agent-select { width: 210px; }
+    }
+
+    @media (max-width: 900px) {
+      html, body { overflow: auto; }
+      .app-shell { width: 100%; height: auto; min-height: 100vh; }
+      .topbar { grid-template-columns: 1fr; }
+      .brand-group { padding: 10px 14px 0; }
+      .top-controls { padding: 10px 14px; flex-wrap: wrap; }
+      select.agent-select { width: 100%; max-width: none; }
+      .select-wrap { flex-basis: 100%; }
+      .kpi-strip { border-left: none; border-top: 1px solid var(--line); padding: 9px 14px; }
+      .workspace { flex-direction: column; }
+      .viewport-3d { height: 70vh; flex: none; }
+      .sidebar { width: 100%; height: auto; border-left: none; border-top: 1px solid var(--line); }
+      .tab-pane { overflow: visible; }
+      .hud-top-left { width: 232px; }
+      .hud-bottom-left { max-width: calc(100% - 24px); }
+      .spotlight-banner { max-width: calc(100% - 24px); top: auto; bottom: 12px; }
+    }
   </style>
 </head>
 <body>
   <div class="app-shell">
-    <!-- Top Command Bar -->
+    <!-- Header: wordmark, recall, readouts -->
     <header class="topbar">
       <div class="brand-group">
-        <div class="brand-orb">CX</div>
+        <div class="brand-orb" aria-hidden="true"></div>
         <div class="brand-title">
-          <h1>CORTEX v2.6 <span class="badge-3d">3D WebGL</span></h1>
-          <div class="brand-sub">4096-dim DG k-WTA &bull; Kuramoto Upgrade-K &bull; Lyapunov P1 Floor &bull; Federated</div>
+          <h1>Cortex <span id="brandVersion">v2.6</span></h1>
         </div>
-        <div id="healthPill" class="health-pill">
+        <div id="healthPill" class="health-pill" title="Overall memory health, from the Vitals tab">
           <span class="health-dot"></span>
-          <span id="healthText">HEALTHY</span>
+          <span id="healthText">Healthy</span>
         </div>
       </div>
 
       <div class="top-controls">
         <div class="select-wrap">
-          <select id="agentSelect" class="agent-select" autocomplete="off" title="Select OmO Memory Workspace">
+          <select id="agentSelect" class="agent-select" autocomplete="off" title="Choose which workspace's memories to show" aria-label="Workspace">
             <option value="all">Loading workspaces...</option>
           </select>
         </div>
-        <form id="searchForm" class="search-wrap">
+        <form id="searchForm" class="search-wrap" role="search">
           <input
             id="searchInput"
             class="search-input"
             type="text"
-            placeholder="6-factor hybrid recall (e.g. SacsRecorder boundary, Lyapunov, cache-keepalive)..."
+            placeholder="Recall memories about..."
+            aria-label="Recall memories"
+            title="6-factor hybrid recall. Matching memories light up in the graph."
             autocomplete="off"
+            list="queryPresets"
           />
-          <button type="submit" class="search-btn">Recall 3D</button>
+          <datalist id="queryPresets">
+            <option value="cortex architecture"></option>
+            <option value="decision about port conflicts"></option>
+            <option value="relationship with Arlo"></option>
+            <option value="CA1 novelty gate"></option>
+            <option value="dream cycle pruning"></option>
+            <option value="render cap truncation"></option>
+            <option value="Kuramoto phase mask"></option>
+            <option value="procedural skill"></option>
+          </datalist>
+          <button type="submit" class="search-btn">Recall</button>
         </form>
-        <button id="resetBtn" type="button" class="btn-ghost" title="Clear spotlight and fit full 3D brain">Reset View</button>
+        <button id="resetBtn" type="button" class="btn-ghost" title="Clear the spotlight and fit the whole graph">Reset view</button>
       </div>
 
       <div class="kpi-strip">
-        <div class="kpi-item">
+        <div class="kpi-item" title="Neurons drawn, out of all active memories">
           <span id="kpiNeurons" class="kpi-val cyan">0</span>
-          <span class="kpi-lbl">Neurons</span>
+          <span class="kpi-lbl">Neurons shown</span>
         </div>
-        <div class="kpi-item">
+        <div class="kpi-item" title="Dentate gyrus synapses above the link threshold">
           <span id="kpiSynapses" class="kpi-val">0</span>
-          <span class="kpi-lbl">DG Synapses</span>
+          <span class="kpi-lbl">Synapses</span>
         </div>
-        <div class="kpi-item">
+        <div class="kpi-item" title="Synapses that connect two different workspaces">
           <span id="kpiBridges" class="kpi-val violet">0</span>
-          <span class="kpi-lbl">Cross-Agent</span>
+          <span class="kpi-lbl">Bridges</span>
         </div>
-        <div class="kpi-item">
+        <div class="kpi-item" title="Priority 1 user rulings">
           <span id="kpiRulings" class="kpi-val gold">0</span>
-          <span class="kpi-lbl">P1 Rulings</span>
+          <span class="kpi-lbl">Rulings</span>
         </div>
-        <div class="kpi-item">
+        <div class="kpi-item" title="Memories recalled in the last hour, still open to rewriting">
           <span id="kpiLabile" class="kpi-val amber">0</span>
-          <span class="kpi-lbl">Labile (1h)</span>
+          <span class="kpi-lbl">Labile</span>
         </div>
-        <div class="kpi-item">
+        <div class="kpi-item" title="Average resonance score">
           <span id="kpiResonance" class="kpi-val">0.0</span>
-          <span class="kpi-lbl">Avg Res</span>
+          <span class="kpi-lbl">Resonance</span>
         </div>
       </div>
     </header>
 
-    <!-- Main Split: 3D WebGL Brain + Cognitive Control Sidebar -->
+    <!-- The four operations used most often -->
+    <div class="quickbar">
+      <button id="qaIngestBtn" type="button" class="pill-btn" title="Ingest a tagged sample engram, then prove it is indexed, rendered and recallable (writes to the live store)">Ingest a sample</button>
+      <button id="qaDreamBtn" type="button" class="pill-btn" title="Run a mini dream cycle (SWS only) through the Cortex API">Run a dream cycle</button>
+      <button id="qaVitalsBtn" type="button" class="pill-btn" title="Recompute hippocampal vitals including harness outcomes">Check vitals</button>
+      <button id="qaSnapshotBtn" type="button" class="pill-btn" title="Write graph + vitals + timeline + capabilities to .omo/evidence/snapshots and download it">Export snapshot</button>
+      <span id="quickActionStatus" class="timeslider-status" role="status"></span>
+    </div>
+
+    <!-- Specimen field + sidebar -->
     <div class="workspace">
       <div class="viewport-3d" id="viewport3d">
         <div id="graph"></div>
 
         <div id="loadingOverlay" class="loading-overlay">
-          <div>Synthesizing 3D Dentate Gyrus Sparse Projections...</div>
+          <div class="loading-ring" aria-hidden="true"></div>
+          <div>Loading the memory graph</div>
         </div>
 
         <div id="spotlightBanner" class="spotlight-banner">
-          <span id="spotlightText">Active Ensembles Highlighted</span>
+          <span id="spotlightText">Spotlight on</span>
+          <span id="recallBudget" class="budget-chip" title="CA1 novelty gate: how much of this recall was injected versus suppressed as already-in-context"></span>
           <button id="clearSpotlightBtn" type="button" class="pill-btn">Clear</button>
         </div>
 
-        <!-- Top-Left 3D Lens & Synapse Controls -->
+        <!-- View controls -->
         <div class="hud-top-left">
-          <div class="hud-card">
-            <div class="hud-row">
-              <span class="hud-label">3D Color Lens</span>
-              <button type="button" class="pill-btn active" data-lens="category">Category</button>
-              <button type="button" class="pill-btn" data-lens="provenance">Provenance</button>
-              <button type="button" class="pill-btn" data-lens="workspace">Workspace</button>
-              <button type="button" class="pill-btn" data-lens="valence">Valence / Labile</button>
-              <button type="button" class="pill-btn" data-lens="kuramoto">Kuramoto Phase</button>
-            </div>
-          </div>
+          <details class="stage-panel" open>
+            <summary>View</summary>
 
-          <div class="hud-card">
-            <div class="hud-row">
-              <span class="hud-label">Tier Filter</span>
-              <button type="button" class="pill-btn active" data-tier="all">All</button>
-              <button type="button" class="pill-btn" data-tier="p1">P1 Only</button>
-              <button type="button" class="pill-btn" data-tier="p1p2">P1 + P2</button>
-              <button type="button" class="pill-btn" data-tier="labile">Labile</button>
-              <button type="button" class="pill-btn" data-tier="bridges">Bridges</button>
-            </div>
-          </div>
-
-          <div class="hud-card">
-            <div class="hud-row">
-              <div class="slider-group">
-                <span class="hud-label">Min DG Cosine</span>
-                <input id="synapseSlider" type="range" min="0.16" max="0.52" step="0.02" value="0.22" />
-                <span id="synapseVal">0.22</span>
+            <div class="hud-card">
+              <div class="hud-row">
+                <span class="hud-label">Colour by</span>
+                <button type="button" class="pill-btn active" data-lens="category">Category</button>
+                <button type="button" class="pill-btn" data-lens="domain">Domain</button>
+                <button type="button" class="pill-btn" data-lens="provenance">Provenance</button>
+                <button type="button" class="pill-btn" data-lens="workspace">Workspace</button>
+                <button type="button" class="pill-btn" data-lens="valence" title="Amygdala salience and the one-hour labile window">Valence</button>
+                <button type="button" class="pill-btn" data-lens="kuramoto" title="Kuramoto phase quadrant">Phase</button>
               </div>
             </div>
-          </div>
+
+            <div class="hud-card">
+              <div class="hud-row">
+                <span class="hud-label">Show</span>
+                <button type="button" class="pill-btn active" data-tier="all">All</button>
+                <button type="button" class="pill-btn" data-tier="p1" title="Priority 1 only">P1</button>
+                <button type="button" class="pill-btn" data-tier="p1p2" title="Priority 1 and 2">P1 + P2</button>
+                <button type="button" class="pill-btn" data-tier="labile">Labile</button>
+                <button type="button" class="pill-btn" data-tier="bridges">Bridges</button>
+              </div>
+            </div>
+
+            <div class="hud-card">
+              <div class="hud-row">
+                <div class="slider-group" title="Minimum dentate gyrus cosine similarity for a synapse to be drawn">
+                  <label class="hud-label" for="synapseSlider">Link threshold</label>
+                  <input id="synapseSlider" type="range" min="0.16" max="0.52" step="0.02" value="0.22" />
+                  <span id="synapseVal">0.22</span>
+                </div>
+              </div>
+              <div class="hud-row">
+                <div class="slider-group">
+                  <label class="hud-label" for="renderCapSelect">Neurons drawn</label>
+                  <select id="renderCapSelect" class="hud-select" title="How many active engrams the 3D canvas renders, highest-priority first. The Neurons readout and Vitals report whatever this cap hides.">
+                    <option value="1500" selected>1500 (fast)</option>
+                    <option value="2500">2500</option>
+                    <option value="4000">4000</option>
+                    <option value="5000">5000 (full brain)</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="hud-card">
+              <div class="hud-row">
+                <div class="slider-group">
+                  <label class="hud-label" for="timeSlider">Time travel</label>
+                  <input id="timeSlider" type="range" min="0" max="1000" step="1" value="1000" disabled />
+                  <span id="timeSliderVal" class="timeslider-status">Live</span>
+                </div>
+              </div>
+              <div class="hud-row">
+                <button id="timeLiveBtn" type="button" class="pill-btn active" title="Return to the live state">Live</button>
+                <select id="timeMarkerSelect" class="hud-select" title="Jump to a recorded consolidation or reconsolidation event" aria-label="Jump to a recorded event" disabled>
+                  <option value="">Loading timeline...</option>
+                </select>
+              </div>
+            </div>
+          </details>
         </div>
 
-        <!-- Top-Right 3D Camera & Particle Controls -->
+        <!-- Camera and particles -->
         <div class="hud-top-right">
-          <button id="orbitBtn" type="button" class="pill-btn active" title="Toggle continuous 3D camera orbit">Auto-Orbit 3D</button>
-          <button id="pulsesBtn" type="button" class="pill-btn active" title="Toggle directional synaptic pulse particles">Synaptic Pulses</button>
-          <button id="fitBtn" type="button" class="pill-btn" title="Zoom 3D camera to fit all visible neurons">Fit 3D</button>
+          <button id="orbitBtn" type="button" class="pill-btn active" title="Slowly orbit the camera around the graph">Orbit</button>
+          <button id="pulsesBtn" type="button" class="pill-btn active" title="Show pulses travelling along strong and new synapses">Pulses</button>
+          <button id="fitBtn" type="button" class="pill-btn" title="Zoom to fit every visible neuron">Fit</button>
         </div>
 
-        <!-- Bottom-Left Dynamic Color Legend -->
+        <!-- Colour legend -->
         <div class="hud-bottom-left">
           <div class="hud-card">
-            <div class="hud-label" id="legendTitle">Active Lens: Semantic Category</div>
+            <div class="hud-label" id="legendTitle">Category</div>
             <div id="legendGrid" class="legend-grid"></div>
           </div>
         </div>
 
-        <!-- Bottom-Right Top Entities Quick Recall -->
+        <!-- Frequent terms -->
         <div class="hud-bottom-right">
           <div class="hud-card">
-            <div class="hud-label" style="margin-bottom:5px;">High-Frequency Engram Symbols (Click to 3D Recall)</div>
+            <div class="hud-label">Frequent terms. Select one to recall it.</div>
             <div id="entityBar" class="entity-bar"></div>
           </div>
         </div>
@@ -1021,41 +1352,42 @@
       <!-- Right Tabbed Sidebar -->
       <aside class="sidebar">
         <div class="tabs">
-          <button type="button" class="tab-btn active" data-tab="inspector">Neuron Inspector</button>
-          <button type="button" class="tab-btn" data-tab="recall">Recall &amp; Ingest</button>
-          <button type="button" class="tab-btn" data-tab="vitals">Vitals &amp; Feed</button>
+          <button type="button" class="tab-btn active" data-tab="inspector">Inspector</button>
+          <button type="button" class="tab-btn" data-tab="recall">Recall</button>
+          <button type="button" class="tab-btn" data-tab="vitals">Vitals</button>
+          <button type="button" class="tab-btn" data-tab="harness">Tests</button>
         </div>
 
         <!-- TAB 1: Neuron Inspector & Reconsolidation -->
         <div id="tab-inspector" class="tab-pane active">
           <div id="inspectorEmpty" class="panel-card">
             <div class="empty-hint">
-              <strong>Click any 3D neuron sphere</strong> (or run a 6-factor recall query above) to fly the WebGL camera into its local hippocampal circuit, inspect its 4096-dim DG sparsity &amp; 6D valence vector, or trigger Labile Reconsolidation.
+              No neuron selected. Select one in the graph, or recall a topic above, to read the memory, see what it connects to, and rewrite it.
             </div>
           </div>
 
           <div id="inspectorDetail" style="display:none; flex-direction:column; gap:12px;">
             <div class="panel-card">
               <div class="panel-title">
-                <span id="inspHeaderId">NEURON #0</span>
-                <button id="flyNodeBtn" type="button" class="pill-btn">Fly Camera</button>
+                <span id="inspHeaderId">Neuron #0</span>
+                <button id="flyNodeBtn" type="button" class="pill-btn">Fly to it</button>
               </div>
               <div id="inspTags" class="meta-tags"></div>
-              <div id="inspSource" style="font-family:var(--font-mono); font-size:11px; color:#7dd3fc; word-break:break-all;"></div>
+              <div id="inspSource" class="insp-source"></div>
               <div id="inspContent" class="neuron-content"></div>
             </div>
 
             <div class="panel-card">
               <div class="panel-title">
-                <span>6D Amygdala Valence &amp; DG Sparsity</span>
-                <span id="inspDgBadge" style="color:#38bdf8;">204 / 4096 k-WTA</span>
+                <span>Valence and sparsity</span>
+                <span id="inspDgBadge">204 / 4096 k-WTA</span>
               </div>
               <div id="inspValenceBars" class="bars-grid"></div>
             </div>
 
             <div class="panel-card">
               <div class="panel-title">
-                <span>Connected DG Synapses (1-Hop Circuit)</span>
+                <span>Connected memories</span>
                 <span id="inspDegree">0 links</span>
               </div>
               <div id="inspSynapses" class="synapse-list"></div>
@@ -1063,10 +1395,11 @@
 
             <div class="panel-card">
               <div class="panel-title">
-                <span>Labile Reconsolidation (Supersede &amp; Audit)</span>
+                <span>Reconsolidate</span>
+                <span class="panel-aside">supersedes this memory, keeps an audit trail</span>
               </div>
-              <textarea id="reconTextarea" class="form-textarea" rows="4" placeholder="Updated factual belief..."></textarea>
-              <button id="reconBtn" type="button" class="btn-primary">Reconsolidate Memory</button>
+              <textarea id="reconTextarea" class="form-textarea" rows="4" placeholder="What this memory should say now"></textarea>
+              <button id="reconBtn" type="button" class="btn-primary">Reconsolidate</button>
               <div id="reconStatus" class="status-msg"></div>
             </div>
           </div>
@@ -1076,21 +1409,22 @@
         <div id="tab-recall" class="tab-pane">
           <div class="panel-card">
             <div class="panel-title">
-              <span>6-Factor Hybrid Recall Results</span>
-              <span id="searchLatency" style="color:#38bdf8;">Gate &ge; 0.34</span>
+              <span>Recall results</span>
+              <span id="searchLatency">gate &ge; 0.34</span>
             </div>
             <div id="searchResultsList" class="result-list">
-              <div class="empty-hint">Run a query in the top bar or click an entity chip to visualize 6-factor DG + BM25 + Valence recall in 3D.</div>
+              <div class="empty-hint">Nothing recalled yet. Recall a topic in the bar above, or select a frequent term under the graph.</div>
             </div>
           </div>
 
           <div class="panel-card">
             <div class="panel-title">
-              <span>CA1 Novelty-Gated Ingest (0.88 Duplicate Gate)</span>
+              <span>Ingest a memory</span>
+              <span class="panel-aside">duplicates above 0.88 are refused</span>
             </div>
-            <input id="ingestSource" class="form-input" type="text" value="dashboard-ruling" placeholder="Source label (e.g. user-ruling)" />
-            <textarea id="ingestContent" class="form-textarea" rows="4" placeholder="Enter novel architectural fact or user ruling to encode into 4096-dim DG space..."></textarea>
-            <button id="ingestBtn" type="button" class="btn-primary">Encode &amp; Gate via CA1</button>
+            <input id="ingestSource" class="form-input" type="text" value="dashboard-ruling" placeholder="Source label, for example user-ruling" aria-label="Source label" />
+            <textarea id="ingestContent" class="form-textarea" rows="4" placeholder="A new fact or ruling to remember" aria-label="Memory text"></textarea>
+            <button id="ingestBtn" type="button" class="btn-primary">Ingest</button>
             <div id="ingestStatus" class="status-msg"></div>
           </div>
         </div>
@@ -1099,7 +1433,7 @@
         <div id="tab-vitals" class="tab-pane">
           <div class="panel-card">
             <div class="panel-title">
-              <span>Hippocampal &amp; OmO Mesh Vitals</span>
+              <span>Vitals</span>
               <button id="refreshVitalsBtn" type="button" class="pill-btn">Refresh</button>
             </div>
             <div id="vitalsList" class="feed-list"></div>
@@ -1107,7 +1441,7 @@
 
           <div class="panel-card">
             <div class="panel-title">
-              <span>Active Labile Window (1h Recall Plasticity)</span>
+              <span>Labile now</span>
               <span id="labileFeedCount">0</span>
             </div>
             <div id="labileList" class="feed-list"></div>
@@ -1115,9 +1449,85 @@
 
           <div class="panel-card">
             <div class="panel-title">
-              <span>Cognition &amp; OmO Runtime Receipts</span>
+              <span>Activity</span>
             </div>
             <div id="cognitionFeed" class="feed-list"></div>
+          </div>
+        </div>
+        <!-- TAB 4: Playground proof-of-memory tests, backends, and session notes -->
+        <div id="tab-harness" class="tab-pane">
+          <div class="panel-card">
+            <div class="panel-title">
+              <span>Backends</span>
+              <button id="harnessRefreshBtn" type="button" class="pill-btn">Refresh</button>
+            </div>
+            <div id="capabilityStrip" class="harness-meta">probing backends...</div>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-title">
+              <span>Test inputs</span>
+              <span id="harnessAgentLabel" class="harness-meta"></span>
+            </div>
+            <label class="field-label" for="harnessPresetSelect">Common test queries</label>
+            <select id="harnessPresetSelect" class="play-select">
+              <option value="">Choose a preset...</option>
+              <option value="cortex architecture">cortex architecture</option>
+              <option value="decision about port conflicts">decision about port conflicts</option>
+              <option value="relationship with Arlo">relationship with Arlo</option>
+              <option value="CA1 novelty gate duplicate refusal">CA1 novelty gate</option>
+              <option value="dream cycle pruning resonance">dream cycle pruning</option>
+              <option value="render cap truncation workspace">render cap truncation</option>
+              <option value="Kuramoto phase coherence mask">Kuramoto phase mask</option>
+              <option value="procedural skill proficiency">procedural proficiency</option>
+            </select>
+            <label class="field-label" for="harnessQuery">Query</label>
+            <input id="harnessQuery" class="play-input" type="text" value="cortex architecture" />
+            <label class="field-label" for="harnessMemoryId">Memory id for reconsolidation (blank = top recall hit)</label>
+            <input id="harnessMemoryId" class="play-input" type="text" placeholder="e.g. 10001" />
+            <label class="field-label" for="harnessCycleType">Dream cycle type</label>
+            <select id="harnessCycleType" class="play-select">
+              <option value="sws_only">sws_only (decay + prune + consolidate)</option>
+              <option value="rem_only">rem_only (free association + synthesis)</option>
+              <option value="resonance_only">resonance_only</option>
+              <option value="pruning_only">pruning_only</option>
+              <option value="consolidation_only">consolidation_only</option>
+              <option value="full">full</option>
+            </select>
+            <label class="field-label" for="harnessTaskContext">Procedural task context</label>
+            <input id="harnessTaskContext" class="play-input" type="text" value="run the dashboard alongside the API server" />
+            <label class="field-label" for="harnessApiBase">Cortex API base URL (dream + procedural backend)</label>
+            <input id="harnessApiBase" class="play-input" type="text" placeholder="http://127.0.0.1:4000" />
+            <div class="harness-actions" style="margin-top: 10px;">
+              <input id="harnessAllowWrites" type="checkbox" style="accent-color: var(--warn)" />
+              <label for="harnessAllowWrites" class="harness-meta">Allow writes to the live memory store</label>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-title"><span>Proof-of-memory tests</span></div>
+            <div id="harnessList" class="feed-list"></div>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-title">
+              <span>Result</span>
+              <span id="harnessResultMeta" class="harness-meta"></span>
+            </div>
+            <div id="harnessResultBody" class="empty-hint">No test run yet in this session.</div>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-title">
+              <span>Session notes</span>
+              <span id="notesSavedAt" class="harness-meta"></span>
+            </div>
+            <textarea id="sessionNotes" class="play-textarea" placeholder="Observations from this testing session; autosaved to .omo/evidence/dashboard-notes.json"></textarea>
+            <div class="harness-actions" style="margin-top: 6px;">
+              <button id="notesSaveBtn" type="button" class="pill-btn">Save notes</button>
+              <button id="notesAppendBtn" type="button" class="pill-btn" title="Append the last test verdict and detail to the notes">Append last result</button>
+              <span id="notesStatus" class="status-msg"></span>
+            </div>
           </div>
         </div>
       </aside>
@@ -1166,6 +1576,28 @@
         hippocampal_dg: "rgba(129, 140, 248, 0.44)",
       };
 
+      // Cognitive domains. Deliberately disjoint from the eight Category-lens hues so the
+      // two lenses are never readable as the same colour set.
+      const DOMAIN_COLORS = {
+        fact: "#60a5fa",
+        decision: "#fb923c",
+        relationship: "#e879f9",
+        observation: "#22d3ee",
+        procedural: "#4ade80",
+      };
+
+      const DOMAIN_LABELS = {
+        fact: "Fact",
+        decision: "Decision / Ruling",
+        relationship: "Relationship",
+        observation: "Observation",
+        procedural: "Procedural",
+      };
+
+      // One hue per recalled circuit, so the top three ensembles stay distinguishable.
+      const CIRCUIT_COLORS = ["#38bdf8", "#f472b6", "#facc15"];
+      const NOVEL_LINK_COLOR = "rgba(74, 222, 128, 0.85)";
+
       // ─── Dashboard State ───
       const state = {
         agentId: "all",
@@ -1181,12 +1613,23 @@
         tierFilter: "all",
         legendFilter: null,
         minSynapse: 0.22,
+        renderLimit: 1500,
         autoOrbit: true,
         synapticPulses: true,
         selectedNodeId: null,
         searchHighlightIds: new Set(),
         searchScoresById: new Map(),
         activeSpotlightIds: new Set(), // union of selected + 1-hop OR search hits
+        circuitIndexById: new Map(), // nodeId -> 0..2 circuit slot while a spotlight is active
+        flashUntilById: new Map(), // nodeId -> expiry ms for resonance-change blooms
+        stats: null, // last graph stats block, for the lens counts and as-of readout
+        atMs: null, // null = live; otherwise the scrubbed instant in epoch ms
+        timeline: null,
+        capabilities: null,
+        harnessRuns: [],
+        lastHarnessRun: null,
+        recallBudget: null,
+        engineOk: true,
       };
 
       // ─── DOM Elements ───
@@ -1202,12 +1645,53 @@
       const elClearSpotlightBtn = document.getElementById("clearSpotlightBtn");
       const elSynapseSlider = document.getElementById("synapseSlider");
       const elSynapseVal = document.getElementById("synapseVal");
+      const elRenderCapSelect = document.getElementById("renderCapSelect");
       const elOrbitBtn = document.getElementById("orbitBtn");
       const elPulsesBtn = document.getElementById("pulsesBtn");
       const elFitBtn = document.getElementById("fitBtn");
       const elLegendTitle = document.getElementById("legendTitle");
       const elLegendGrid = document.getElementById("legendGrid");
       const elEntityBar = document.getElementById("entityBar");
+      const elAppShell = document.querySelector(".app-shell");
+      const elTimeSlider = document.getElementById("timeSlider");
+      const elTimeSliderVal = document.getElementById("timeSliderVal");
+      const elTimeMarkerSelect = document.getElementById("timeMarkerSelect");
+      const elTimeLiveBtn = document.getElementById("timeLiveBtn");
+      const elRecallBudget = document.getElementById("recallBudget");
+      const elQuickStatus = document.getElementById("quickActionStatus");
+      const elCapabilityStrip = document.getElementById("capabilityStrip");
+      const elHarnessList = document.getElementById("harnessList");
+      const elHarnessResult = document.getElementById("harnessResultBody");
+      const elHarnessResultMeta = document.getElementById("harnessResultMeta");
+      const elHarnessAgentLabel = document.getElementById("harnessAgentLabel");
+      const elHarnessPreset = document.getElementById("harnessPresetSelect");
+      const elHarnessQuery = document.getElementById("harnessQuery");
+      const elHarnessMemoryId = document.getElementById("harnessMemoryId");
+      const elHarnessCycleType = document.getElementById("harnessCycleType");
+      const elHarnessTaskContext = document.getElementById("harnessTaskContext");
+      const elHarnessApiBase = document.getElementById("harnessApiBase");
+      const elHarnessAllowWrites = document.getElementById("harnessAllowWrites");
+      const elSessionNotes = document.getElementById("sessionNotes");
+      const elNotesSavedAt = document.getElementById("notesSavedAt");
+      const elNotesStatus = document.getElementById("notesStatus");
+
+      // Rapid clicking of Run / Refresh / the sliders otherwise fans out into one
+      // request per keystroke; the graph build is the expensive endpoint.
+      function debounce(fn, ms = 260) {
+        let timer = null;
+        return (...args) => {
+          if (timer) clearTimeout(timer);
+          timer = setTimeout(() => {
+            timer = null;
+            fn(...args);
+          }, ms);
+        };
+      }
+
+      function renderQuery(extra = "") {
+        const base = `agentId=${encodeURIComponent(state.agentId)}&minSynapse=${state.minSynapse.toFixed(2)}&limit=${state.renderLimit}`;
+        return state.atMs ? `${base}&at=${state.atMs}${extra}` : `${base}${extra}`;
+      }
 
       function escapeHtml(str) {
         return String(str ?? "")
@@ -1253,6 +1737,9 @@
         if (state.activeLens === "workspace") {
           return workspaceColor(node.agentSlug);
         }
+        if (state.activeLens === "domain") {
+          return DOMAIN_COLORS[node.domain] || DOMAIN_COLORS.fact;
+        }
         if (state.activeLens === "kuramoto") {
           return KURAMOTO_COLORS[kuramotoQuadrant(node)] || "#475569";
         }
@@ -1271,13 +1758,21 @@
         if (state.selectedNodeId === node.id) {
           return "#fde047";
         }
-        if (state.searchHighlightIds.has(node.id)) {
-          return "#38bdf8";
+        // Recalled circuits keep their own hue so the three ensembles stay separable.
+        if (state.circuitIndexById.has(node.id)) {
+          const hue = CIRCUIT_COLORS[state.circuitIndexById.get(node.id) % CIRCUIT_COLORS.length];
+          // Nodes that also changed resonance in the last test run read as a ring.
+          return isFlashing(node.id) ? "#fde047" : hue;
         }
         if (state.activeSpotlightIds.has(node.id)) {
           return baseNodeColor(node);
         }
         return "rgba(45, 62, 92, 0.16)";
+      }
+
+      function isFlashing(id) {
+        const until = state.flashUntilById.get(id);
+        return typeof until === "number" && until > Date.now();
       }
 
       function computeNodeVal(node) {
@@ -1286,8 +1781,12 @@
         const resBoost = Math.max(0.5, (node.resonanceScore || 5) * 0.28);
         let v = pBoost + degBoost + resBoost;
         if (state.selectedNodeId === node.id) v *= 1.55;
-        else if (state.searchHighlightIds.has(node.id)) v *= 1.35;
+        else if (state.circuitIndexById.has(node.id)) v *= 1.35;
         else if (node.isLabile) v *= 1.25;
+        // Engrams formed inside the labile window read slightly larger, and a node whose
+        // resonance just changed in a test run blooms for a few seconds.
+        if (node.isNew) v *= 1.18;
+        if (isFlashing(node.id)) v *= 1.6;
         return v;
       }
 
@@ -1305,28 +1804,49 @@
         return state.searchHighlightIds.has(a) && state.searchHighlightIds.has(b);
       }
 
+      function circuitOfLink(link) {
+        if (state.circuitIndexById.size === 0) return null;
+        const a = endId(link.source);
+        const b = endId(link.target);
+        const ca = state.circuitIndexById.get(a);
+        const cb = state.circuitIndexById.get(b);
+        if (ca === undefined || cb === undefined || ca !== cb) return null;
+        return ca;
+      }
+
       function computeLinkColor(link) {
         if (state.activeSpotlightIds.size > 0) {
+          const circuit = circuitOfLink(link);
+          if (circuit !== null) return CIRCUIT_COLORS[circuit % CIRCUIT_COLORS.length];
           if (isLinkHighlighted(link)) {
             return link.connectionType === "cross_agent_bridge" ? "#facc15" : "#38bdf8";
           }
           return "rgba(30, 41, 59, 0.08)";
         }
+        // Novel edges get their own hue even without a flash, so a fresh engram is legible
+        // in a still frame as well as while the particles travel.
+        if (link.novel) return NOVEL_LINK_COLOR;
         return SYNAPSE_COLORS[link.connectionType] || SYNAPSE_COLORS.hippocampal_dg;
       }
 
       function computeLinkWidth(link) {
         const base = Math.max(0.4, (link.connectionStrength - 0.14) * 3.8);
-        if (isLinkHighlighted(link)) return base * 2.1 + 0.7;
+        if (isLinkHighlighted(link) || circuitOfLink(link) !== null) return base * 2.1 + 0.7;
         if (state.activeSpotlightIds.size > 0) return 0.25;
+        // Edges whose endpoint just changed resonance thicken, then relax.
+        if (link.novel) return base * 1.6 + 0.35;
+        if (isFlashing(endId(link.source)) || isFlashing(endId(link.target))) return base * 2.4 + 0.6;
         return base;
       }
 
       function computeLinkParticles(link) {
         if (!state.synapticPulses) return 0;
         if (state.activeSpotlightIds.size > 0) {
-          return isLinkHighlighted(link) ? 4 : 0;
+          return isLinkHighlighted(link) || circuitOfLink(link) !== null ? 4 : 0;
         }
+        // The pulse is the animation for "this connection is new or just changed".
+        if (link.novel) return 3;
+        if (isFlashing(endId(link.source)) || isFlashing(endId(link.target))) return 5;
         if (link.connectionType === "cross_agent_bridge") return 2;
         if (link.connectionStrength >= 0.46) return 2;
         return 0;
@@ -1339,13 +1859,15 @@
       }
 
       const graph = window.ForceGraph3D()(elGraph)
-        .backgroundColor("#050811")
+        .backgroundColor("rgba(0,0,0,0)")
         .showNavInfo(false)
         .nodeId("id")
-        .nodeResolution(24)
-        .nodeOpacity(0.93)
+        // Node spheres are invisible picking proxies; the visible neurons are the glow cloud.
+        .nodeRelSize(5)
+        .nodeResolution(6)
+        .nodeOpacity(1)
         .nodeVal(computeNodeVal)
-        .nodeColor(computeNodeColor)
+        .nodeColor(() => "#ffffff")
         .nodeLabel((n) => {
           const scoreTag = state.searchScoresById.has(n.id)
             ? ` &bull; Recall=${state.searchScoresById.get(n.id).toFixed(3)}`
@@ -1355,20 +1877,12 @@
               <span>${escapeHtml(n.agentLabel)} #${escapeHtml(n.numericId)}</span>
               <span>P${escapeHtml(n.priority)} &bull; ${escapeHtml(n.provenance)}${scoreTag}</span>
             </div>
-            <div style="color:#94a3b8;font-family:monospace;font-size:10px;margin-bottom:4px;">${escapeHtml(n.source)}</div>
+            <div class="insp-source" style="margin-bottom:4px;">${escapeHtml(n.source)}</div>
             <div>${escapeHtml(n.preview)}${n.content.length > 220 ? "..." : ""}</div>
           </div>`;
         })
-        .linkColor(computeLinkColor)
-        .linkWidth(computeLinkWidth)
-        .linkOpacity(0.68)
-        .linkCurvature((l) => (l.connectionType === "cross_agent_bridge" ? 0.24 : 0.05))
-        .linkDirectionalParticles(computeLinkParticles)
-        .linkDirectionalParticleWidth(2.1)
-        .linkDirectionalParticleSpeed((l) => 0.0035 + l.connectionStrength * 0.006)
-        .linkDirectionalParticleColor((l) =>
-          l.connectionType === "cross_agent_bridge" ? "#fde047" : "#7dd3fc"
-        )
+        // Links are drawn by the synapse ribbon mesh below; the library creates no link objects.
+        .linkVisibility(false)
         .d3AlphaDecay(0.026)
         .d3VelocityDecay(0.34)
         .warmupTicks(40)
@@ -1418,16 +1932,519 @@
       window.addEventListener("resize", handleResize);
       handleResize();
 
-      function refresh3DStyles() {
-        if (typeof graph.refresh === "function") {
-          graph.refresh();
+      // ─── Fluorescent renderer ───
+      // The whole graph is drawn by two meshes with their own shaders, both additive so
+      // dense regions bloom:
+      //   - somas: one camera-facing quad per neuron (a lit soma with a soft halo),
+      //   - synapses: one screen-space ribbon per link, with pulses animated in the shader.
+      // That is two draw calls however large the graph is, and nothing is allocated while
+      // the layout moves. The node spheres made by the library stay in the scene as
+      // invisible low-poly proxies so hover, click and drag keep working through its
+      // raycasting; the library draws no links at all (linkVisibility is off).
+      //
+      // The bundle does not export three.js, so the classes are taken from a live node
+      // object, and each shader is installed by replacing the program of a Lambert material.
+      const NODE_REL_SIZE = 5;
+      const GLOW_HALO = 3.4; // soma quad half-width, in soma radii
+      const BRIDGE_CURVE = 0.24;
+      const BRIDGE_SEGMENTS = 14;
+      const LINK_GAIN = 0.5;
+
+      const GLOW_SHARED_UNIFORMS = `
+        uniform float uViewH;
+        uniform float uMinPx;
+        uniform float uCamDist;
+        uniform float uExtent;
+      `;
+      const SOMA_VERTEX = `
+        #define HALO ${GLOW_HALO.toFixed(1)}
+        attribute vec2 aCorner;
+        attribute vec3 aColor;
+        attribute vec2 aMeta; // x = soma radius, y = 1 when selected
+        ${GLOW_SHARED_UNIFORMS}
+        varying vec2 vUv;
+        varying vec3 vColor;
+        varying float vRing;
+        varying float vPx;
+        void main() {
+          vec4 mv = modelViewMatrix * vec4(position, 1.0);
+          float dist = max(-mv.z, 0.001);
+          // Soma radius in device pixels. Distant somas are held at a minimum size so the
+          // far view reads as a field of cells rather than aliased specks.
+          float px = aMeta.x * projectionMatrix[1][1] / dist * uViewH * 0.5;
+          float grow = max(1.0, uMinPx / max(px, 0.0001));
+          mv.xy += aCorner * aMeta.x * grow * HALO;
+          // Depth cue: whatever sits behind the centre of the graph is dimmer.
+          float fade = clamp(1.0 - (dist - uCamDist) / (uExtent * 1.7), 0.38, 1.0);
+          vUv = aCorner * HALO;
+          vColor = aColor * fade;
+          vRing = aMeta.y;
+          vPx = px * grow;
+          gl_Position = projectionMatrix * mv;
         }
-        graph
-          .nodeColor(computeNodeColor)
-          .nodeVal(computeNodeVal)
-          .linkColor(computeLinkColor)
-          .linkWidth(computeLinkWidth)
-          .linkDirectionalParticles(computeLinkParticles);
+      `;
+      const SOMA_FRAGMENT = `
+        #define HALO ${GLOW_HALO.toFixed(1)}
+        varying vec2 vUv;
+        varying vec3 vColor;
+        varying float vRing;
+        varying float vPx;
+        void main() {
+          float d = length(vUv);
+          if (d > HALO) discard;
+          float aa = clamp(1.5 / max(vPx, 1.0), 0.02, 0.6);
+          float core = 1.0 - smoothstep(1.0 - aa, 1.0 + aa * 0.2, d);
+          float z = sqrt(max(0.0, 1.0 - min(d * d, 1.0)));
+          float lit = 0.6 + 0.4 * z;
+          vec3 n = normalize(vec3(vUv, z + 0.0001));
+          float bright = max(vColor.r, max(vColor.g, vColor.b));
+          float spec = pow(max(dot(n, normalize(vec3(-0.45, 0.55, 0.7))), 0.0), 28.0) * core * bright;
+          float halo = pow(max(0.0, 1.0 - d / HALO), 2.4) * 0.42;
+          float ring = vRing * (1.0 - smoothstep(0.0, aa + 0.07, abs(d - 1.9)));
+          vec3 col = vColor * (core * lit + halo) + vec3(0.93, 0.91, 0.88) * (spec * 0.32 + ring);
+          // Premultiplied additive: alpha tracks brightness so the field behind the
+          // transparent canvas is only covered where there is light.
+          gl_FragColor = vec4(col, clamp(max(col.r, max(col.g, col.b)), 0.0, 1.0));
+        }
+      `;
+      const SYNAPSE_VERTEX = `
+        attribute vec3 aEnd;   // position holds the source end, aEnd the target end
+        attribute vec2 aT;     // x = 0..1 along the link, y = -1 or 1 across it
+        attribute vec3 aColor;
+        attribute vec4 aLink;  // x = width, y = curvature, z = pulse count, w = pulse speed
+        attribute float aSeed;
+        ${GLOW_SHARED_UNIFORMS}
+        uniform float uPulseR;
+        varying vec3 vColor;
+        varying float vSide;   // px across the ribbon
+        varying float vHalf;   // half width in px
+        varying float vAlong;  // px along the link
+        varying float vLenPx;
+        varying vec3 vPulse;   // count, speed, seed
+        varying float vBridge;
+        void main() {
+          vec3 p0 = position;
+          vec3 dir = aEnd - p0;
+          float len = length(dir);
+          float t = aT.x;
+          vec3 pos = mix(p0, aEnd, t);
+          vec3 tangent = dir;
+          if (aLink.y != 0.0 && len > 0.0001) {
+            // Quadratic curve, bowed sideways in graph space so it does not swim as the
+            // camera moves.
+            vec3 d = dir / len;
+            vec3 up = abs(d.y) > 0.95 ? vec3(1.0, 0.0, 0.0) : vec3(0.0, 1.0, 0.0);
+            vec3 ctrl = (p0 + aEnd) * 0.5 + normalize(cross(d, up)) * len * aLink.y * 2.0;
+            pos = mix(mix(p0, ctrl, t), mix(ctrl, aEnd, t), t);
+            tangent = mix(ctrl - p0, aEnd - ctrl, t);
+          }
+          vec4 mv = modelViewMatrix * vec4(pos, 1.0);
+          vec3 tv = (modelViewMatrix * vec4(tangent, 0.0)).xyz;
+          vec2 across = vec2(-tv.y, tv.x);
+          float al = length(across);
+          across = al > 0.00001 ? across / al : vec2(1.0, 0.0);
+          float dist = max(-mv.z, 0.001);
+          float pxPerUnit = projectionMatrix[1][1] / dist * uViewH * 0.5;
+          float truePx = aLink.x * 0.5 * pxPerUnit;
+          float halfPx = max(truePx, 0.55 * uMinPx);
+          // A link thinner than a pixel is held at a pixel and dimmed instead.
+          float thin = clamp(truePx / (0.55 * uMinPx), 0.3, 1.0);
+          float reach = max(halfPx, aLink.z > 0.5 ? uPulseR : 0.0) + 1.5;
+          mv.xy += across * aT.y * reach / pxPerUnit;
+          float fade = clamp(1.0 - (dist - uCamDist) / (uExtent * 1.7), 0.38, 1.0);
+          vColor = aColor * fade * thin;
+          vSide = aT.y * reach;
+          vHalf = halfPx;
+          vLenPx = len * pxPerUnit;
+          vAlong = t * vLenPx;
+          vPulse = vec3(aLink.z, aLink.w, aSeed);
+          vBridge = aLink.y != 0.0 ? 1.0 : 0.0;
+          gl_Position = projectionMatrix * mv;
+        }
+      `;
+      const SYNAPSE_FRAGMENT = `
+        uniform float uTime;
+        uniform float uPulseR;
+        varying vec3 vColor;
+        varying float vSide;
+        varying float vHalf;
+        varying float vAlong;
+        varying float vLenPx;
+        varying vec3 vPulse;
+        varying float vBridge;
+        void main() {
+          float line = 1.0 - smoothstep(vHalf - 0.75, vHalf + 0.75, abs(vSide));
+          vec3 col = vColor * line;
+          if (vPulse.x > 0.5 && vLenPx > 1.0) {
+            // Evenly spaced dots travelling from the source end to the target end.
+            float t = vAlong / vLenPx;
+            float phase = fract((t - uTime * vPulse.y + vPulse.z) * vPulse.x);
+            float dx = (phase - 0.5) / vPulse.x * vLenPx;
+            float r = length(vec2(dx, vSide));
+            float dot_ = 1.0 - smoothstep(uPulseR * 0.35, uPulseR, r);
+            float bright = max(vColor.r, max(vColor.g, vColor.b));
+            vec3 pulseColor = mix(vec3(0.49, 0.83, 0.99), vec3(0.99, 0.88, 0.28), vBridge);
+            // Pulses fade out on links too short on screen to show a travelling dot.
+            float room = smoothstep(uPulseR * 5.0, uPulseR * 14.0, vLenPx);
+            col += pulseColor * dot_ * min(1.0, bright * 3.0) * room * 0.75;
+          }
+          gl_FragColor = vec4(col, clamp(max(col.r, max(col.g, col.b)), 0.0, 1.0));
+        }
+      `;
+
+      const glow = {
+        classes: null,
+        dirty: true,        // styles need rewriting
+        structureDirty: true, // graph data changed: link geometry must be rebuilt
+        lastMove: 0,
+        frame: 0,
+        reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+        soma: { mesh: null, geometry: null, capacity: 0 },
+        synapse: { mesh: null, geometry: null, links: [], offsets: [], vertexCount: 0 },
+        uniforms: {
+          uViewH: { value: 800 },
+          uMinPx: { value: 1.6 },
+          uCamDist: { value: 1000 },
+          uExtent: { value: 400 },
+          uTime: { value: 0 },
+          uPulseR: { value: 3 },
+        },
+      };
+
+      const glowColorCache = new Map();
+      function glowRgb(str) {
+        let c = glowColorCache.get(str);
+        if (c) return c;
+        let r = 1, g = 1, b = 1, a = 1;
+        const s = String(str).trim();
+        if (s[0] === "#") {
+          const h = s.length === 4 ? s.slice(1).split("").map((x) => x + x).join("") : s.slice(1, 7);
+          r = parseInt(h.slice(0, 2), 16) / 255;
+          g = parseInt(h.slice(2, 4), 16) / 255;
+          b = parseInt(h.slice(4, 6), 16) / 255;
+        } else {
+          const m = s.match(/[\d.]+/g);
+          if (m && m.length >= 3) {
+            r = m[0] / 255;
+            g = m[1] / 255;
+            b = m[2] / 255;
+            a = m.length > 3 ? Number(m[3]) : 1;
+          }
+        }
+        c = [r * a, g * a, b * a];
+        glowColorCache.set(str, c);
+        return c;
+      }
+
+      function glowClasses(sample) {
+        const Mesh = sample.constructor;
+        const Material = sample.material.constructor;
+        const BufferGeometry = Object.getPrototypeOf(sample.geometry.constructor.prototype).constructor;
+        const FloatAttribute = sample.geometry.attributes.position.constructor;
+        if (!sample.geometry.boundingSphere) sample.geometry.computeBoundingSphere();
+        const Sphere = sample.geometry.boundingSphere.constructor;
+        return { Mesh, Material, BufferGeometry, FloatAttribute, Sphere };
+      }
+
+      function glowMesh(geometry, key, vertexShader, fragmentShader, renderOrder) {
+        const material = new glow.classes.Material();
+        material.transparent = true;
+        material.depthWrite = false;
+        material.blending = 2; // AdditiveBlending
+        material.premultipliedAlpha = true;
+        material.side = 2; // DoubleSide: ribbon winding depends on screen direction
+        material.forceSinglePass = true; // otherwise a transparent double-sided mesh is drawn twice
+        material.onBeforeCompile = (shader) => {
+          Object.assign(shader.uniforms, glow.uniforms);
+          shader.vertexShader = vertexShader;
+          shader.fragmentShader = fragmentShader;
+        };
+        material.customProgramCacheKey = () => key;
+        const mesh = new glow.classes.Mesh(geometry, material);
+        mesh.frustumCulled = false;
+        mesh.renderOrder = renderOrder;
+        mesh.raycast = () => {}; // picking goes through the proxies
+        graph.scene().add(mesh);
+        return mesh;
+      }
+
+      function glowSetGeometry(layer, geometry, key, vertexShader, fragmentShader, renderOrder) {
+        // Positions are rewritten every tick, so give the geometry a fixed, generous bound
+        // instead of letting three.js derive one from the buffer.
+        geometry.boundingSphere = new glow.classes.Sphere();
+        geometry.boundingSphere.radius = 1e7;
+        if (layer.mesh) {
+          layer.geometry.dispose();
+          layer.mesh.geometry = geometry;
+        } else {
+          layer.mesh = glowMesh(geometry, key, vertexShader, fragmentShader, renderOrder);
+        }
+        layer.geometry = geometry;
+      }
+
+      // ── Somas ──
+      function somaAllocate(capacity) {
+        const { BufferGeometry, FloatAttribute } = glow.classes;
+        const geometry = new BufferGeometry();
+        const corners = new Float32Array(capacity * 8);
+        const index = new Array(capacity * 6);
+        for (let i = 0; i < capacity; i++) {
+          corners.set([-1, -1, 1, -1, 1, 1, -1, 1], i * 8);
+          const v = i * 4;
+          index[i * 6] = v;
+          index[i * 6 + 1] = v + 1;
+          index[i * 6 + 2] = v + 2;
+          index[i * 6 + 3] = v;
+          index[i * 6 + 4] = v + 2;
+          index[i * 6 + 5] = v + 3;
+        }
+        geometry.setAttribute("position", new FloatAttribute(new Float32Array(capacity * 12), 3));
+        geometry.setAttribute("aCorner", new FloatAttribute(corners, 2));
+        geometry.setAttribute("aColor", new FloatAttribute(new Float32Array(capacity * 12), 3));
+        geometry.setAttribute("aMeta", new FloatAttribute(new Float32Array(capacity * 8), 2));
+        geometry.setIndex(index);
+        glowSetGeometry(glow.soma, geometry, "cortex-soma", SOMA_VERTEX, SOMA_FRAGMENT, 11);
+        glow.soma.capacity = capacity;
+      }
+
+      function somaWriteStyles(nodes) {
+        const color = glow.soma.geometry.attributes.aColor;
+        const meta = glow.soma.geometry.attributes.aMeta;
+        for (let i = 0; i < nodes.length; i++) {
+          const n = nodes[i];
+          const rgb = glowRgb(computeNodeColor(n));
+          const radius = Math.cbrt(computeNodeVal(n)) * NODE_REL_SIZE;
+          const ring = state.selectedNodeId === n.id ? 1 : 0;
+          for (let v = 0; v < 4; v++) {
+            color.array.set(rgb, (i * 4 + v) * 3);
+            meta.array[(i * 4 + v) * 2] = radius;
+            meta.array[(i * 4 + v) * 2 + 1] = ring;
+          }
+        }
+        color.needsUpdate = true;
+        meta.needsUpdate = true;
+      }
+
+      function somaWritePositions(nodes) {
+        const position = glow.soma.geometry.attributes.position;
+        let extentSq = 1;
+        for (let i = 0; i < nodes.length; i++) {
+          const n = nodes[i];
+          if (typeof n.x !== "number" || typeof n.y !== "number") return false;
+          const x = n.x, y = n.y, z = n.z || 0;
+          for (let v = 0; v < 4; v++) {
+            const o = (i * 4 + v) * 3;
+            position.array[o] = x;
+            position.array[o + 1] = y;
+            position.array[o + 2] = z;
+          }
+          const dSq = x * x + y * y + z * z;
+          if (dSq > extentSq) extentSq = dSq;
+        }
+        position.needsUpdate = true;
+        glow.uniforms.uExtent.value = Math.sqrt(extentSq);
+        return true;
+      }
+
+      // ── Synapses ──
+      function linkEnd(end) {
+        return end && typeof end === "object" ? end : state.nodeById.get(end);
+      }
+
+      function synapseBuild(links) {
+        const { BufferGeometry, FloatAttribute } = glow.classes;
+        const offsets = new Array(links.length);
+        let vertexCount = 0;
+        let quadCount = 0;
+        for (let i = 0; i < links.length; i++) {
+          const segments = links[i].connectionType === "cross_agent_bridge" ? BRIDGE_SEGMENTS : 1;
+          offsets[i] = { start: vertexCount, count: (segments + 1) * 2, segments };
+          vertexCount += (segments + 1) * 2;
+          quadCount += segments;
+        }
+        const along = new Float32Array(Math.max(1, vertexCount) * 2);
+        const seed = new Float32Array(Math.max(1, vertexCount));
+        const index = new Array(quadCount * 6);
+        let q = 0;
+        for (let i = 0; i < links.length; i++) {
+          const { start, segments } = offsets[i];
+          // A stable pseudo-random phase per link so pulses do not march in step.
+          const linkSeed = (Math.sin((i + 1) * 12.9898) * 43758.5453) % 1;
+          for (let s = 0; s <= segments; s++) {
+            const v = start + s * 2;
+            along[v * 2] = s / segments;
+            along[v * 2 + 1] = -1;
+            along[(v + 1) * 2] = s / segments;
+            along[(v + 1) * 2 + 1] = 1;
+            seed[v] = linkSeed;
+            seed[v + 1] = linkSeed;
+            if (s < segments) {
+              index[q++] = v;
+              index[q++] = v + 1;
+              index[q++] = v + 2;
+              index[q++] = v + 1;
+              index[q++] = v + 3;
+              index[q++] = v + 2;
+            }
+          }
+        }
+        const n = Math.max(1, vertexCount);
+        const geometry = new BufferGeometry();
+        geometry.setAttribute("position", new FloatAttribute(new Float32Array(n * 3), 3));
+        geometry.setAttribute("aEnd", new FloatAttribute(new Float32Array(n * 3), 3));
+        geometry.setAttribute("aT", new FloatAttribute(along, 2));
+        geometry.setAttribute("aColor", new FloatAttribute(new Float32Array(n * 3), 3));
+        geometry.setAttribute("aLink", new FloatAttribute(new Float32Array(n * 4), 4));
+        geometry.setAttribute("aSeed", new FloatAttribute(seed, 1));
+        geometry.setIndex(index);
+        geometry.setDrawRange(0, quadCount * 6);
+        glowSetGeometry(glow.synapse, geometry, "cortex-synapse", SYNAPSE_VERTEX, SYNAPSE_FRAGMENT, 10);
+        glow.synapse.links = links;
+        glow.synapse.offsets = offsets;
+        glow.synapse.vertexCount = vertexCount;
+      }
+
+      function synapseWriteStyles() {
+        const { links, offsets, geometry } = glow.synapse;
+        const color = geometry.attributes.aColor;
+        const link = geometry.attributes.aLink;
+        for (let i = 0; i < links.length; i++) {
+          const l = links[i];
+          const rgb = glowRgb(computeLinkColor(l));
+          const width = computeLinkWidth(l);
+          const curve = l.connectionType === "cross_agent_bridge" ? BRIDGE_CURVE : 0;
+          const pulses = computeLinkParticles(l);
+          // Crossings of the whole link per second, matching the old particle speed.
+          const speed = (0.0035 + l.connectionStrength * 0.006) * 60;
+          const { start, count } = offsets[i];
+          for (let v = start; v < start + count; v++) {
+            color.array[v * 3] = rgb[0] * LINK_GAIN;
+            color.array[v * 3 + 1] = rgb[1] * LINK_GAIN;
+            color.array[v * 3 + 2] = rgb[2] * LINK_GAIN;
+            link.array[v * 4] = width;
+            link.array[v * 4 + 1] = curve;
+            link.array[v * 4 + 2] = pulses;
+            link.array[v * 4 + 3] = speed;
+          }
+        }
+        color.needsUpdate = true;
+        link.needsUpdate = true;
+      }
+
+      function synapseWritePositions() {
+        const { links, offsets, geometry } = glow.synapse;
+        const from = geometry.attributes.position;
+        const to = geometry.attributes.aEnd;
+        for (let i = 0; i < links.length; i++) {
+          const a = linkEnd(links[i].source);
+          const b = linkEnd(links[i].target);
+          if (!a || !b || typeof a.x !== "number" || typeof b.x !== "number") return false;
+          const ax = a.x, ay = a.y, az = a.z || 0;
+          const bx = b.x, by = b.y, bz = b.z || 0;
+          const { start, count } = offsets[i];
+          for (let v = start; v < start + count; v++) {
+            const o = v * 3;
+            from.array[o] = ax;
+            from.array[o + 1] = ay;
+            from.array[o + 2] = az;
+            to.array[o] = bx;
+            to.array[o + 1] = by;
+            to.array[o + 2] = bz;
+          }
+        }
+        from.needsUpdate = true;
+        to.needsUpdate = true;
+        return true;
+      }
+
+      function glowHide() {
+        if (glow.soma.mesh) glow.soma.mesh.visible = false;
+        if (glow.synapse.mesh) glow.synapse.mesh.visible = false;
+      }
+
+      function glowFrame() {
+        requestAnimationFrame(glowFrame);
+        const nodes = state.visibleNodes;
+        // Nothing to draw until the layout engine has given the nodes coordinates.
+        if (!nodes || nodes.length === 0 || typeof nodes[0].x !== "number") {
+          glowHide();
+          return;
+        }
+        if (!glow.classes) {
+          const sample = nodes.find((n) => n.__threeObj && n.__threeObj.isMesh && n.__threeObj.geometry);
+          if (!sample) return;
+          glow.classes = glowClasses(sample.__threeObj);
+        }
+        // Keep the proxies out of the render list. They share one material per update.
+        for (let i = 0; i < nodes.length; i++) {
+          const proxy = nodes[i].__threeObj;
+          if (proxy && proxy.material && proxy.material.visible) proxy.material.visible = false;
+        }
+
+        let restyle = glow.dirty;
+        if (nodes.length > glow.soma.capacity) {
+          somaAllocate(Math.ceil(nodes.length * 1.25));
+          restyle = true;
+        }
+        if (glow.structureDirty || !glow.synapse.mesh) {
+          synapseBuild(state.visibleLinks);
+          glow.structureDirty = false;
+          restyle = true;
+        }
+        if (restyle) {
+          glow.dirty = false;
+          somaWriteStyles(nodes);
+          synapseWriteStyles();
+        }
+        glow.frame += 1;
+        const moving = performance.now() - glow.lastMove < 600;
+        if (restyle || moving || glow.frame % 30 === 0) {
+          // New nodes have no coordinates until the layout engine picks them up. Draw
+          // nothing for that frame rather than a cloud with holes in it.
+          if (!somaWritePositions(nodes) || !synapseWritePositions()) {
+            glow.dirty = true;
+            glowHide();
+            return;
+          }
+        }
+
+        glow.soma.geometry.setDrawRange(0, nodes.length * 6);
+        glow.soma.mesh.visible = true;
+        glow.synapse.mesh.visible = glow.synapse.vertexCount > 0;
+
+        const dpr = window.devicePixelRatio || 1;
+        glow.uniforms.uViewH.value = graph.renderer().domElement.height;
+        glow.uniforms.uMinPx.value = 1.6 * dpr;
+        glow.uniforms.uPulseR.value = 2.6 * dpr;
+        glow.uniforms.uCamDist.value = graph.camera().position.length();
+        // With reduced motion the pulses hold still as markers instead of travelling.
+        if (!glow.reducedMotion) glow.uniforms.uTime.value = (performance.now() / 1000) % 3600;
+      }
+
+      graph
+        .onEngineTick(() => { glow.lastMove = performance.now(); })
+        .onNodeDrag(() => { glow.lastMove = performance.now(); });
+      requestAnimationFrame(glowFrame);
+      // Handle for debugging from the browser console.
+      window.__cortexGraph = graph;
+
+      // Marks which legend entry is spotlighted, so the legend shows the filter it applied.
+      function syncLegendActive() {
+        const key = state.searchHighlightIds.size > 0 ? state.legendFilter : null;
+        elLegendGrid.querySelectorAll(".legend-item").forEach((item) => {
+          const on = key !== null && item.dataset.lkey === key;
+          item.classList.toggle("active", on);
+          item.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+      }
+
+      function refresh3DStyles() {
+        syncLegendActive();
+        // Re-setting each accessor restyles the existing objects in place. graph.refresh()
+        // is not needed here: it disposes and rebuilds every node, link and particle.
+        glow.dirty = true;
+        // nodeVal resizes the picking proxies to match the somas.
+        graph.nodeVal(computeNodeVal);
       }
 
       function flyToNode(node, distance = 215, durationMs = 820) {
@@ -1462,8 +2479,8 @@
 
         if (set.size > 0) {
           const label = state.searchHighlightIds.size > 0
-            ? `3D Recall Spotlight: ${state.searchHighlightIds.size} activated engrams`
-            : `Focused Circuit: ${state.selectedNodeId} (${set.size - 1} connected DG synapses)`;
+            ? `Spotlight on ${state.searchHighlightIds.size} memories`
+            : `Spotlight on ${state.selectedNodeId} and its ${set.size - 1} connections`;
           elSpotlightText.textContent = label;
           elSpotlightBanner.classList.add("visible");
         } else {
@@ -1475,6 +2492,7 @@
         state.selectedNodeId = null;
         state.searchHighlightIds.clear();
         state.searchScoresById.clear();
+        state.circuitIndexById.clear();
         state.legendFilter = null;
         recomputeSpotlightSet();
         refresh3DStyles();
@@ -1501,14 +2519,14 @@
       function renderLegend() {
         let entries = [];
         if (state.activeLens === "category") {
-          elLegendTitle.textContent = "Active Lens: 8 Semantic Cortical Domains (Click to Spotlight)";
+          elLegendTitle.textContent = "Category. Select one to spotlight it.";
           entries = Object.entries(CATEGORY_COLORS).map(([k, color]) => ({
             key: k,
             label: k.charAt(0).toUpperCase() + k.slice(1),
             color,
           }));
         } else if (state.activeLens === "provenance") {
-          elLegendTitle.textContent = "Active Lens: Provenance & Multi-Harness Federation";
+          elLegendTitle.textContent = "Provenance. Select one to spotlight it.";
           const labels = {
             user_ruling: "P1 User Ruling",
             iron_law: "P1 Iron Law",
@@ -1528,8 +2546,15 @@
             label: labels[k] || k,
             color,
           }));
+        } else if (state.activeLens === "domain") {
+          elLegendTitle.textContent = "Domain. Select one to spotlight it.";
+          entries = Object.entries(DOMAIN_COLORS).map(([k, color]) => ({
+            key: k,
+            label: `${DOMAIN_LABELS[k] || k}${state.stats && state.stats.domainBreakdown ? ` (${state.stats.domainBreakdown[k] || 0})` : ""}`,
+            color,
+          }));
         } else if (state.activeLens === "workspace") {
-          elLegendTitle.textContent = "Active Lens: Multi-Agent Workspace Constellations";
+          elLegendTitle.textContent = "Workspace. Select one to spotlight it.";
           const slugs = [...new Set(state.rawNodes.map((n) => n.agentSlug))];
           entries = slugs.map((slug) => {
             const sample = state.rawNodes.find((n) => n.agentSlug === slug);
@@ -1540,7 +2565,7 @@
             };
           });
         } else if (state.activeLens === "kuramoto") {
-          elLegendTitle.textContent = "Active Lens: Kuramoto Beta-Ring Phase & Upgrade-K Mask";
+          elLegendTitle.textContent = "Kuramoto phase. Select one to spotlight it.";
           entries = [
             { key: "q1", label: "Phase Q1 [0, pi/2) Aligned", color: KURAMOTO_COLORS.q1 },
             { key: "q2", label: "Phase Q2 [pi/2, pi] Aligned", color: KURAMOTO_COLORS.q2 },
@@ -1549,7 +2574,7 @@
             { key: "masked", label: "Upgrade-K Masked (r < 0.12)", color: KURAMOTO_COLORS.masked },
           ];
         } else {
-          elLegendTitle.textContent = "Active Lens: Amygdala Salience & 1h Labile Plasticity";
+          elLegendTitle.textContent = "Valence and labile state. Select one to spotlight it.";
           entries = [
             { key: "labile", label: "Labile (1h Active)", color: "#f97316" },
             { key: "salient", label: "High Salience / Urgency", color: "#f43f5e" },
@@ -1560,7 +2585,7 @@
 
         elLegendGrid.innerHTML = entries
           .map(
-            (e) => `<div class="legend-item" data-lkey="${escapeHtml(e.key)}">
+            (e) => `<div class="legend-item" role="button" tabindex="0" aria-pressed="false" data-lkey="${escapeHtml(e.key)}">
               <span class="legend-swatch" style="background:${e.color};color:${e.color}"></span>
               <span>${escapeHtml(e.label)}</span>
             </div>`
@@ -1568,6 +2593,12 @@
           .join("");
 
         elLegendGrid.querySelectorAll(".legend-item").forEach((item) => {
+          item.addEventListener("keydown", (ev) => {
+            if (ev.key === "Enter" || ev.key === " ") {
+              ev.preventDefault();
+              item.click();
+            }
+          });
           item.addEventListener("click", () => {
             const key = item.dataset.lkey;
             if (state.legendFilter === key) {
@@ -1580,6 +2611,7 @@
             for (const n of state.visibleNodes) {
               const match =
                 (state.activeLens === "category" && n.category === key) ||
+                (state.activeLens === "domain" && n.domain === key) ||
                 (state.activeLens === "provenance" && n.provenance === key) ||
                 (state.activeLens === "workspace" && n.agentSlug === key) ||
                 (state.activeLens === "kuramoto" && kuramotoQuadrant(n) === key) ||
@@ -1654,6 +2686,8 @@
         state.visibleLinks = linksClone;
 
         graph.graphData({ nodes: nodesClone, links: linksClone });
+        glow.dirty = true;
+        glow.structureDirty = true;
         renderLegend();
 
         if (fitAfter) {
@@ -1775,6 +2809,25 @@
       });
 
       // ─── API Loaders ───
+      // Version belongs to the server (dashboard/server.mjs VERSION). The static v2.6 in the
+      // markup is only a fallback until /api/v1/health answers, so the two can't drift.
+      async function applyServerVersion() {
+        try {
+          const res = await fetch("/api/v1/health");
+          if (!res.ok) return;
+          const data = await res.json();
+          const match = /^(\d+)\.(\d+)/.exec(String(data.version || ""));
+          if (!match) return;
+          const label = `v${match[1]}.${match[2]}`;
+          document.getElementById("brandVersion").textContent = label;
+          document.title = `CORTEX ${label} — 3D Hippocampal Memory Visualizer (OmO Native)`;
+          const h1 = document.querySelector(".brand-title h1");
+          if (h1) h1.title = `Dashboard ${data.version}`;
+        } catch {
+          // keep the static fallback version
+        }
+      }
+
       async function loadAgentsList() {
         const res = await fetch("/api/v1/agents");
         const data = await res.json();
@@ -1793,11 +2846,11 @@
       async function loadGraphAndTelemetry({ fitAfter = true } = {}) {
         elLoading.classList.remove("hidden");
         try {
-          const q = `agentId=${encodeURIComponent(state.agentId)}&minSynapse=${state.minSynapse.toFixed(2)}&limit=1500`;
+          const q = renderQuery();
           const [graphRes, vitalsRes, cogRes] = await Promise.all([
             fetch(`/api/v1/graph?${q}`),
-            fetch(`/api/v1/vitals?agentId=${encodeURIComponent(state.agentId)}`),
-            fetch(`/api/v1/cognition?agentId=${encodeURIComponent(state.agentId)}`),
+            fetch(`/api/v1/vitals?${q}`),
+            fetch(`/api/v1/cognition?${q}`),
           ]);
 
           const graphData = await graphRes.json();
@@ -1809,7 +2862,20 @@
 
           // Update KPI counters
           const st = graphData.stats || {};
-          document.getElementById("kpiNeurons").textContent = st.returnedNodes ?? 0;
+          state.stats = st;
+          renderAsOfNotice(st);
+          // Show "rendered / total" when the render cap truncates the brain, so this KPI
+          // never implies every active engram is on the canvas.
+          const totalNeurons = st.totalActive ?? st.returnedNodes ?? 0;
+          const renderedNeurons = st.returnedNodes ?? 0;
+          const elKpiNeurons = document.getElementById("kpiNeurons");
+          elKpiNeurons.textContent = st.truncated
+            ? `${renderedNeurons} / ${totalNeurons}`
+            : String(totalNeurons);
+          elKpiNeurons.title = st.truncated
+            ? `Canvas renders the ${renderedNeurons} highest-priority engrams of ${totalNeurons} active` +
+              (st.hiddenAgents?.length ? `; nothing rendered from: ${st.hiddenAgents.join(", ")}` : "")
+            : `${totalNeurons} active engrams, all rendered`;
           document.getElementById("kpiSynapses").textContent = st.totalSynapses ?? 0;
           document.getElementById("kpiBridges").textContent = st.crossAgentSynapses ?? 0;
           document.getElementById("kpiRulings").textContent = st.userRulingCount ?? 0;
@@ -1822,7 +2888,7 @@
             .slice(0, 12)
             .map(
               (e) =>
-                `<span class="entity-chip" data-ent="${escapeHtml(e.name)}">${escapeHtml(e.name)} <span style="color:#64748b">${e.count}</span></span>`
+                `<span class="entity-chip" data-ent="${escapeHtml(e.name)}">${escapeHtml(e.name)} <span style="color:var(--smoke)">${e.count}</span></span>`
             )
             .join("");
           elEntityBar.querySelectorAll(".entity-chip").forEach((chip) => {
@@ -1848,8 +2914,21 @@
 
         const vRows = [];
         for (const w of vitals?.warnings || []) {
+          // Mirror the server's severity: amber for warn, red for critical, cyan for info.
+          const sev = String(w.severity || "warn").toLowerCase();
+          const cls = sev === "info" ? "check-row info" : sev === "critical" ? "check-row critical" : "check-row warn";
+          const icon = sev === "info" ? "i" : "!";
+          // The truncation advisory carries an action: pick a workspace whose engrams the
+          // render cap left entirely off the canvas.
+          const action =
+            w.id === "render_cap_truncated"
+              ? `<div class="harness-actions" style="margin-top:5px"><button type="button" class="pill-btn" id="vitalsPickWorkspaceBtn">Filter by workspace</button><select id="vitalsWorkspacePick" class="hud-select" title="Load one workspace in full"><option value="">Choose...</option>${(state.agents || [])
+                  .filter((a) => a.id !== "all")
+                  .map((a) => `<option value="${escapeHtml(a.id)}">${escapeHtml(a.name)}</option>`)
+                  .join("")}</select></div>`
+              : "";
           vRows.push(
-            `<div class="check-row warn"><span class="check-icon">!</span><div><strong>${escapeHtml(w.title)}</strong><div style="color:#94a3b8;font-size:11px;">${escapeHtml(w.detail)}</div></div></div>`
+            `<div class="${cls}"><span class="check-icon">${icon}</span><div><strong>${escapeHtml(w.title)}</strong><div style="color:#94a3b8;font-size:11px;">${escapeHtml(w.detail)}</div>${action}</div></div>`
           );
         }
         for (const ok of vitals?.okChecks || []) {
@@ -1857,11 +2936,28 @@
         }
         document.getElementById("vitalsList").innerHTML = vRows.join("") || `<div class="empty-hint">No vitals reported.</div>`;
 
+        const pick = document.getElementById("vitalsWorkspacePick");
+        const pickBtn = document.getElementById("vitalsPickWorkspaceBtn");
+        if (pick && pickBtn) {
+          pickBtn.addEventListener("click", () => {
+            if (!pick.value) {
+              pick.focus();
+              return;
+            }
+            elAgentSelect.value = pick.value;
+            state.agentId = pick.value;
+            loadGraphAndTelemetry({ fitAfter: true });
+          });
+        }
+
+        state.recallBudget = vitals?.recallBudget || null;
+        renderRecallBudget();
+
         const labiles = cog?.labileMemories || [];
         document.getElementById("labileFeedCount").textContent = `${labiles.length} active`;
         const labList = document.getElementById("labileList");
         if (labiles.length === 0) {
-          labList.innerHTML = `<div class="empty-hint" style="padding:8px;">No memories currently in the 1-hour labile window. Run a qualified (&ge; 0.34) recall search to activate labile plasticity!</div>`;
+          labList.innerHTML = `<div class="empty-hint" style="padding:8px;">Nothing is labile right now. A memory becomes labile for an hour after a recall scores 0.34 or higher.</div>`;
         } else {
           labList.innerHTML = labiles
             .slice(0, 12)
@@ -1889,13 +2985,532 @@
                 .map(
                   (f) => `<div class="feed-item">
                     <div class="feed-head">
-                      <span style="color:#7dd3fc">${escapeHtml(f.type)}</span>
+                      <span style="color:var(--ash)">${escapeHtml(f.type)}</span>
                       <span>${escapeHtml(f.created)}</span>
                     </div>
                     <div style="color:#cbd5e1">${escapeHtml(f.content)}</div>
                   </div>`
                 )
                 .join("");
+      }
+
+      // ─── Playground: capabilities, harness, time travel, notes ───
+      function fmtBytes(n) {
+        return n > 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.round(n / 1024)} KB`;
+      }
+
+      function tableOf(rows, headers) {
+        if (!rows || rows.length === 0) return "<span class='harness-meta'>none</span>";
+        const th = headers.map((h) => `<th style="text-align:left;padding:2px 6px;color:#64748b;font-weight:400">${escapeHtml(h)}</th>`).join("");
+        const tb = rows
+          .map((r) => `<tr>${r.map((c) => `<td style="padding:2px 6px;color:#cbd5e1">${escapeHtml(c)}</td>`).join("")}</tr>`)
+          .join("");
+        return `<table style="border-collapse:collapse;font-family:var(--font-mono);font-size:10.5px;"><tr>${th}</tr>${tb}</table>`;
+      }
+
+      function showEngineDiagnostic(engine) {
+        state.engineOk = false;
+        elLoading.classList.remove("hidden");
+        elLoading.innerHTML =
+          `<div style="max-width:640px;text-align:left;line-height:1.65">`
+          + `<div style="color:#fb7185;font-weight:700;margin-bottom:8px">Cortex engine unavailable &mdash; the dashboard is running, but it has no memory engine to read.</div>`
+          + `<div style="font-family:var(--font-mono);font-size:11px;color:#94a3b8">expected file:<br>${escapeHtml(engine?.path || "unknown")}</div>`
+          + `<div style="font-family:var(--font-mono);font-size:11px;color:#fda4af;margin-top:6px">reason: ${escapeHtml(engine?.error || "unknown")}</div>`
+          + `<div style="margin-top:10px;font-size:11.5px;color:#cbd5e1">${escapeHtml(engine?.hint || "")}</div>`
+          + `<div style="margin-top:10px;font-size:11px;color:#64748b">Health, capabilities, notes, and the dream/procedural harness tests stay available. Vitals, graph, search, ingest, and reconsolidation answer 503 until the engine loads.</div>`
+          + `</div>`;
+      }
+
+      async function loadCapabilities({ probeApi = true } = {}) {
+        const url = probeApi && elHarnessApiBase.value.trim()
+          ? `/api/v1/capabilities?apiBaseUrl=${encodeURIComponent(elHarnessApiBase.value.trim())}`
+          : "/api/v1/capabilities";
+        const res = await fetch(url);
+        const data = await res.json();
+        state.capabilities = data;
+        if (data.engine && data.engine.loaded === false) {
+          showEngineDiagnostic(data.engine);
+        } else {
+          state.engineOk = true;
+        }
+        const fe = data.fileEngine || {};
+        const api = data.api || {};
+        const bits = [
+          `engine ${data.engine?.loaded ? "loaded" : "MISSING"}`,
+          `file store: ingest/search/reconsolidate ${fe.ingest ? "available" : "unavailable"}`,
+          `dream + procedural need the Cortex API: ${api.reachable ? `reachable (${api.baseUrl})` : "not reachable"}`,
+        ];
+        if (api.configured && !api.reachable && api.error) bits.push(`api error: ${api.error}`);
+        elCapabilityStrip.innerHTML = bits.map((b) => `<div>&bull; ${escapeHtml(b)}</div>`).join("");
+        renderHarnessList();
+        return data;
+      }
+
+      async function loadHarnessHistory() {
+        const res = await fetch(`/api/v1/harness?agentId=${encodeURIComponent(state.agentId)}`);
+        const data = await res.json();
+        state.harnessRuns = data.runs || [];
+        if (!elHarnessApiBase.value && data.apiBaseUrl) elHarnessApiBase.value = data.apiBaseUrl;
+        renderHarnessList();
+        return data;
+      }
+
+      function harnessStateFor(testId) {
+        const run = state.harnessRuns.find((r) => r.test === testId);
+        return run ? run.verdict : null;
+      }
+
+      function renderHarnessList() {
+        // Name the store that mutating tests will write to, so "All Workspaces" never
+        // silently means "the biggest one".
+        const target = harnessAgentForWrites();
+        const targetLabel = (state.agents || []).find((a) => a.id === target);
+        elHarnessAgentLabel.textContent = target
+          ? `writes target: ${targetLabel ? targetLabel.name : target}${state.agentId === "all" ? " (viewing all)" : ""}`
+          : "no writable workspace found";
+
+        const tests = state.capabilities?.harness || [];
+        if (tests.length === 0) {
+          elHarnessList.innerHTML = `<div class="empty-hint">Loading test catalog...</div>`;
+          return;
+        }
+        elHarnessList.innerHTML = tests
+          .map((t) => {
+            const verdict = harnessStateFor(t.id);
+            const chip = verdict ? `<span class="verdict ${verdict}">${verdict}</span>` : `<span class="harness-meta">not run yet</span>`;
+            const writeBadge = t.mutates
+              ? `<span class="verdict refused" title="This test writes to the live memory store">writes</span>`
+              : `<span class="verdict pass" title="Read-only">read-only</span>`;
+            const api = state.capabilities?.api || {};
+            // Say up front which tests depend on a backend that is not reachable, rather
+            // than letting the operator discover it after clicking Run.
+            const backendBadge =
+              t.backend === "cortex-api"
+                ? api.reachable
+                  ? `<span class="verdict pass" title="${escapeHtml(api.baseUrl || "")}">API reachable</span>`
+                  : `<span class="verdict unavailable" title="${escapeHtml(api.error || "no Cortex API configured")}">needs API</span>`
+                : "";
+            const disabled = t.available === false ? "disabled" : "";
+            return `<div class="harness-row" data-test="${escapeHtml(t.id)}">
+              <h4>${escapeHtml(t.title)}</h4>
+              <div class="harness-meta">${escapeHtml(t.mechanism)} &middot; backend: ${escapeHtml(t.backend)}</div>
+              <div class="harness-meta" style="color:#94a3b8">${escapeHtml(t.whatSuccessLooksLike)}</div>
+              <div class="harness-actions">${writeBadge}${backendBadge}${chip}<button type="button" class="pill-btn" data-run="${escapeHtml(t.id)}" ${disabled}>Run</button></div>
+            </div>`;
+          })
+          .join("");
+
+        elHarnessList.querySelectorAll("[data-run]").forEach((btn) => {
+          btn.addEventListener("click", () => runHarness(btn.dataset.run));
+        });
+      }
+
+      function renderHarnessResult(run) {
+        if (!run) return;
+        const d = run.detail || {};
+        elHarnessResultMeta.innerHTML = `${escapeHtml(run.test)} &middot; ${run.durationMs ?? 0}ms`;
+
+        let body = `<div class="harness-actions" style="margin-bottom:8px"><span class="verdict ${run.verdict}">${run.verdict}</span><span style="font-size:11.5px;color:#cbd5e1">${escapeHtml(run.summary || "")}</span></div>`;
+
+        if (run.needsConfirm) {
+          body += `<div class="status-msg" style="display:block">Blocked on purpose: tick &ldquo;Allow writes to the live memory store&rdquo; above, then Run again.</div>`;
+        }
+
+        if (run.test === "search_breakdown") {
+          const rows = (d.local || []).map((h) => [
+            `${h.agentLabel} #${h.numericId}`,
+            h.scores.hybrid.toFixed(3),
+            h.scores.semantic.toFixed(3),
+            h.scores.dgSim.toFixed(3),
+            h.scores.bm25.toFixed(3),
+            h.scores.recency.toFixed(3),
+            h.scores.emotionalBoost.toFixed(3),
+            (h.scores.phaseCoherence ?? 0).toFixed(3),
+            h.qualified ? "yes" : "no",
+          ]);
+          body += `<div class="field-label">File engine (6-factor)</div>`;
+          body += tableOf(rows, ["engram", "hybrid", "cosine", "DG", "BM25", "recency", "emotion", "phase", "gate"]);
+          if (d.remote?.results) {
+            const rrows = d.remote.results.map((r) => [
+              `#${r.id}`,
+              Number(r.score).toFixed(3),
+              Number(r.scoreBreakdown?.cosine ?? 0).toFixed(3),
+              Number(r.scoreBreakdown?.textMatch ?? 0).toFixed(3),
+              Number(r.scoreBreakdown?.recency ?? 0).toFixed(3),
+              Number(r.scoreBreakdown?.resonance ?? 0).toFixed(3),
+              Number(r.scoreBreakdown?.priorityBoost ?? 0).toFixed(3),
+              Number(r.scoreBreakdown?.emotionalBoost ?? 0).toFixed(3),
+              Number(r.scoreBreakdown?.ca3Activation ?? 0).toFixed(3),
+            ]);
+            body += `<div class="field-label">Cortex API (7-factor)</div>`;
+            body += tableOf(rrows, ["mem", "hybrid", "cosine", "text", "recency", "resonance", "priority", "emotion", "CA3"]);
+          } else {
+            body += `<div class="harness-meta" style="margin-top:6px">7-factor comparison unavailable: ${escapeHtml(d.api?.error || d.api?.error === undefined ? "API not configured" : String(d.api.error))}</div>`;
+          }
+        }
+
+        if (run.test === "reconsolidate_before_after") {
+          body += tableOf(
+            [["id", d.before?.id, d.after?.id],
+              ["resonance", d.before?.resonanceScore, d.after?.resonanceScore],
+              ["priority", d.before?.priority, d.after?.priority],
+              ["degree", d.before?.degree, d.after?.degree],
+              ["emotional", d.before?.emotionalBoost, d.after?.emotionalBoost],
+              ["provenance", d.before?.provenance, d.after?.provenance],
+              ["domain", d.before?.domain, d.after?.domain]],
+            ["measure", "before", "after"]
+          );
+          body += `<div class="harness-meta" style="margin-top:6px">labile at write: ${d.wasLabile ? "yes" : "no"} &middot; artifact ${escapeHtml(d.artifactId ?? "?")} &middot; ${escapeHtml(d.previousTextStillReachable || "")}</div>`;
+        }
+
+        if (run.test === "ingest_proof") {
+          body += tableOf(
+            (d.attempts || []).map((a) => [`#${a.attempt}`, a.indexed ? "indexed" : "-", a.recalled ? "recalled" : "-"]),
+            ["poll", "index", "recall"]
+          );
+          if (d.recall?.scores) {
+            body += `<div class="harness-meta" style="margin-top:6px">confirming recall: hybrid ${d.recall.scores.hybrid} / DG ${d.recall.scores.dgSim} / BM25 ${d.recall.scores.bm25}</div>`;
+          }
+          if (d.gate === "refused_duplicate") {
+            body += `<div class="status-msg" style="display:block">Novelty gate did its job: a near-duplicate was refused rather than stored (existing #${escapeHtml(d.existingId ?? "?")}, similarity ${(1 - (d.noveltyScore ?? 0)).toFixed(2)}).</div>`;
+          }
+          if (run.cleanup) {
+            body += `<div class="harness-actions" style="margin-top:8px"><button type="button" class="pill-btn" id="harnessUndoBtn">Undo (remove engram #${escapeHtml(run.cleanup.id)})</button><span class="harness-meta">tagged ${escapeHtml(run.cleanup.source)}</span></div>`;
+          }
+        }
+
+        if (run.test === "dream_mini_cycle" && d.stats) {
+          const s = d.stats;
+          body += tableOf(
+            [["phase 1 resonance updated", s.phase1_resonanceUpdated],
+              ["phase 2 deleted / archived / synapses pruned", `${s.phase2_memoriesDeleted} / ${s.phase2_memoriesArchived} / ${s.phase2_synapsesPruned}`],
+              ["phase 3 clusters / consolidations / strengthened", `${s.phase3_clustersFound} / ${s.phase3_consolidations} / ${s.phase3_synapsesStrengthened}`],
+              ["phase 4 nodes activated / novel synapses", `${s.phase4_nodesActivated} / ${s.phase4_novelSynapses}`],
+              ["phase 5 syntheses", s.phase5_synthesesCreated ?? "n/a"],
+              ["duration", `${s.totalDurationMs}ms`]],
+            ["dream phase", "result"]
+          );
+        } else if (run.test === "dream_mini_cycle") {
+          body += `<div class="harness-meta" style="margin-top:6px">${escapeHtml(d.howToEnable || "")}</div>`;
+        }
+
+        if (run.test === "procedural_recall") {
+          const rows = (d.results || []).map((m) => [
+            m.memory?.name,
+            m.matchType,
+            Number(m.relevanceScore).toFixed(3),
+            m.memory?.proficiency,
+            `${m.memory?.executionCount ?? 0}x`,
+            m.memory?.successRate != null ? `${Math.round(m.memory.successRate * 100)}%` : "n/a",
+          ]);
+          body += tableOf(rows, ["skill", "match", "relevance", "proficiency", "execs", "success"]);
+          if (!d.results) body += `<div class="harness-meta" style="margin-top:6px">${escapeHtml(d.howToEnable || "")}</div>`;
+        }
+
+        if (run.test === "temporal_scrub") {
+          body += tableOf(
+            (d.samples || []).map((s) => [s.at, s.marker, s.nodes, s.edges, s.restored, s.hiddenAfterDate]),
+            ["as of", "marker", "nodes", "edges", "restored", "hidden"]
+          );
+          body += `<div class="harness-meta" style="margin-top:6px">${escapeHtml(d.note || "")}</div>`;
+        }
+
+        if (run.test === "vitals_check") {
+          body += tableOf(
+            [...(d.warnings || []).map((w) => [w.severity, w.title]), ...(d.okChecks || []).map((c) => ["ok", c])].slice(0, 14),
+            ["severity", "check"]
+          );
+        }
+
+        body += `<details style="margin-top:8px"><summary class="harness-meta">raw detail JSON</summary><pre class="detail-json">${escapeHtml(JSON.stringify(d, null, 2))}</pre></details>`;
+        elHarnessResult.className = "";
+        elHarnessResult.innerHTML = body;
+
+        const undoBtn = document.getElementById("harnessUndoBtn");
+        if (undoBtn) {
+          undoBtn.addEventListener("click", () => harnessUndo(run.cleanup));
+        }
+      }
+
+      async function harnessUndo(cleanup) {
+        if (!cleanup) return;
+        const res = await fetch("/api/v1/harness/cleanup", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ agentSlug: cleanup.agentSlug, ids: [cleanup.id] }),
+        });
+        const data = await res.json();
+        elQuickStatus.textContent = data.ok
+          ? `removed ${data.removed} engram(s) and ${data.removedArtifacts} supersession record(s)`
+          : `undo failed: ${data.error}`;
+        elHarnessResultMeta.innerHTML = `undo &middot; ${escapeHtml(JSON.stringify(data))}`;
+        await Promise.all([loadGraphAndTelemetry({ fitAfter: false }), loadTimeline(), loadHarnessHistory()]);
+      }
+
+      async function runHarness(testId, overrides = {}) {
+        if (!navigator.onLine) {
+          elQuickStatus.textContent = "offline";
+          return null;
+        }
+        const btn = elHarnessList.querySelector(`[data-run="${testId}"]`);
+        if (btn) btn.disabled = true;
+        const payload = {
+          test: testId,
+          agentId: state.agentId,
+          query: elHarnessQuery.value.trim() || undefined,
+          memoryId: elHarnessMemoryId.value.trim() ? Number(elHarnessMemoryId.value.trim()) : undefined,
+          cycleType: elHarnessCycleType.value,
+          taskContext: elHarnessTaskContext.value.trim() || undefined,
+          apiBaseUrl: elHarnessApiBase.value.trim() || undefined,
+          confirm: elHarnessAllowWrites.checked === true,
+          ...overrides,
+        };
+        if (overrides.agentId === undefined && state.agentId === "all" && ["ingest_proof", "reconsolidate_before_after"].includes(testId)) {
+          // A unified view has no single store to write to; pick the first workspace.
+          payload.agentId = (state.agents.find((a) => a.id !== "all") || {}).id;
+        }
+        try {
+          const res = await fetch("/api/v1/harness/run", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+          const run = await res.json();
+          state.lastHarnessRun = run;
+          renderHarnessResult(run);
+          await loadHarnessHistory();
+          flashFromHarnessRun(run);
+          if (["ingest_proof", "reconsolidate_before_after"].includes(testId) && run.verdict === "pass") {
+            await loadTimeline();
+          }
+          await loadGraphAndTelemetry({ fitAfter: false });
+          elQuickStatus.textContent = `${testId}: ${run.verdict}`;
+          switchTab("harness");
+          return run;
+        } catch (err) {
+          elQuickStatus.textContent = `${testId} failed: ${err?.message || err}`;
+          return null;
+        } finally {
+          if (btn) btn.disabled = false;
+        }
+      }
+
+      // Nodes whose resonance actually changed get a few seconds of bloom, which is the
+      // visible half of "animate synapse strength changes over time".
+      function flashFromHarnessRun(run) {
+        const ids = [];
+        const d = run?.detail || {};
+        if (run?.test === "reconsolidate_before_after" && d.after?.id) ids.push(d.after.id, d.before?.id);
+        if (run?.test === "ingest_proof" && d.rendered?.id) ids.push(d.rendered.id);
+        if (run?.test === "search_breakdown") (d.local || []).slice(0, 6).forEach((h) => ids.push(h.id));
+        const live = ids.filter(Boolean);
+        if (live.length === 0) return;
+        const until = Date.now() + 6000;
+        for (const id of live) state.flashUntilById.set(id, until);
+        let ticks = 0;
+        const timer = setInterval(() => {
+          ticks += 1;
+          refresh3DStyles();
+          if (ticks > 8 || Date.now() > until) {
+            clearInterval(timer);
+            for (const [id, exp] of state.flashUntilById) if (exp <= Date.now()) state.flashUntilById.delete(id);
+            refresh3DStyles();
+          }
+        }, 700);
+      }
+
+      async function loadNotes() {
+        try {
+          const res = await fetch("/api/v1/notes");
+          const data = await res.json();
+          if (typeof data.text === "string" && data.text) elSessionNotes.value = data.text;
+          elNotesSavedAt.textContent = data.updatedAt ? `restored from ${data.updatedAt.replace("T", " ").slice(0, 19)}Z` : "no notes yet";
+        } catch {
+          elNotesSavedAt.textContent = "notes unavailable";
+        }
+      }
+
+      async function saveNotes({ quiet = false } = {}) {
+        const status = (msg, cls = "status-msg") => {
+          if (quiet) return;
+          elNotesStatus.className = cls;
+          elNotesStatus.textContent = msg;
+        };
+        try {
+          const res = await fetch("/api/v1/notes", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ text: elSessionNotes.value, session: "dashboard-playground" }),
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+          elNotesSavedAt.textContent = `saved ${data.updatedAt.replace("T", " ").slice(0, 19)}Z`;
+          status(`saved to ${data.path.split(/[\\/]/).pop()}`);
+        } catch (err) {
+          status(`save failed: ${err?.message || err}`, "status-msg err");
+        }
+      }
+
+      const saveNotesDebounced = debounce(() => saveNotes({ quiet: true }), 1200);
+
+      // ─── Time Travel: reconstruct past state from valid_from / valid_until ───
+      async function loadTimeline() {
+        try {
+          const res = await fetch(`/api/v1/timeline?agentId=${encodeURIComponent(state.agentId)}`);
+          if (!res.ok) return null;
+          const data = await res.json();
+          state.timeline = data;
+          const minMs = data.oldestMs || Date.now() - 86400000;
+          const maxMs = Date.now();
+          elTimeSlider.min = String(minMs);
+          elTimeSlider.max = String(maxMs);
+          elTimeSlider.value = state.atMs ? String(state.atMs) : String(maxMs);
+          elTimeSlider.disabled = false;
+          elTimeMarkerSelect.disabled = false;
+          const opts = (data.markers || [])
+            .slice(0, 60)
+            .map((m) => `<option value="${m.atMs}">${escapeHtml(`${m.at.slice(0, 16).replace("T", " ")}Z ${m.label}`)}</option>`)
+            .join("");
+          elTimeMarkerSelect.innerHTML = `<option value="">${(data.markers || []).length} recorded events (jump)</option>${opts}`;
+          syncTimeLabels();
+          return data;
+        } catch {
+          return null;
+        }
+      }
+
+      function syncTimeLabels() {
+        const markers = state.timeline?.markers || [];
+        const nearest = markers.reduce((best, m) => {
+          if (state.atMs === null) return best;
+          const dist = Math.abs(m.atMs - state.atMs);
+          return !best || dist < best.dist ? { dist, m } : best;
+        }, null);
+        if (state.atMs === null) {
+          elTimeSliderVal.textContent = "Live";
+          elAppShell.classList.remove("past-mode");
+          elTimeLiveBtn.classList.add("active");
+          return;
+        }
+        elTimeSliderVal.textContent = `as of ${new Date(state.atMs).toISOString().slice(0, 19)}Z`;
+        elAppShell.classList.add("past-mode");
+        elTimeLiveBtn.classList.remove("active");
+        if (nearest?.m) elTimeSliderVal.textContent += ` \u00b7 ${nearest.m.kind}`;
+      }
+
+      const applyTimeScrub = debounce(async (ms) => {
+        state.atMs = ms;
+        syncTimeLabels();
+        await loadGraphAndTelemetry({ fitAfter: true });
+      }, 320);
+
+      function setTimeLive() {
+        state.atMs = null;
+        if (state.timeline) elTimeSlider.value = elTimeSlider.max;
+        syncTimeLabels();
+        loadGraphAndTelemetry({ fitAfter: true });
+      }
+
+      function renderAsOfNotice(st) {
+        if (st?.asOf) {
+          elQuickStatus.textContent =
+            `time view ${String(st.asOf).slice(0, 19)}Z · hidden after ${st.hiddenAfterDate} · restored ${st.restoredSuperseded}`;
+          return;
+        }
+        // Clear the stale past-view readout once the canvas is back on live state.
+        if (elQuickStatus.textContent.startsWith("time view") && !state.atMs) {
+          elQuickStatus.textContent = "back to live state";
+        }
+      }
+
+      function renderRecallBudget() {
+        const b = state.recallBudget;
+        if (!b || !b.decisions) {
+          elRecallBudget.textContent = "";
+          return;
+        }
+        const total = b.chunks + b.redundantSkipped;
+        const pct = total > 0 ? Math.round((b.redundantSkipped / total) * 100) : 0;
+        elRecallBudget.textContent = `budget ${b.chunks} injected · ${b.redundantSkipped} suppressed (${pct}%)`;
+        elRecallBudget.title =
+          `CA1 novelty gate over the last ${b.windowHours}h: ${b.injectedTurns}/${b.decisions} turns received injected context, ` +
+          `${b.redundantSkipped} chunks were already in context and were suppressed.`;
+      }
+
+      // ─── Quick Actions ───
+      function harnessAgentForWrites() {
+        if (state.agentId && state.agentId !== "all") return state.agentId;
+        const first = (state.agents || []).find((a) => a.id !== "all");
+        return first ? first.id : null;
+      }
+
+      async function quickIngest() {
+        if (!elHarnessAllowWrites.checked) {
+          const ok = window.confirm(
+            "Ingest Sample writes one tagged engram into the live memory store of the current workspace.\n\nIt is recallable by real searches until you undo it (the result panel offers an Undo button). Continue?"
+          );
+          if (!ok) {
+            elQuickStatus.textContent = "cancelled: Ingest Sample writes to the live store";
+            return;
+          }
+          elHarnessAllowWrites.checked = true;
+        }
+        await runHarness("ingest_proof", { agentId: harnessAgentForWrites() });
+      }
+
+      async function quickDream() {
+        if (!elHarnessAllowWrites.checked) {
+          const ok = window.confirm(
+            "Trigger Dream runs a mini dream cycle (SWS only) in the Cortex API store: resonance decay and adaptive pruning rewrite memories. Continue?"
+          );
+          if (!ok) {
+            elQuickStatus.textContent = "cancelled: dream cycle writes to the store";
+            return;
+          }
+          elHarnessAllowWrites.checked = true;
+        }
+        await runHarness("dream_mini_cycle");
+      }
+
+      async function quickVitals() {
+        elQuickStatus.textContent = "recomputing vitals...";
+        await loadGraphAndTelemetry({ fitAfter: false });
+        switchTab("vitals");
+        const dom = (state.stats?.totalActive ?? 0) - (state.stats?.returnedNodes ?? 0);
+        elQuickStatus.textContent = `vitals refreshed · ${dom} engrams outside the render cap`;
+      }
+
+      async function quickSnapshot() {
+        elQuickStatus.textContent = "writing snapshot...";
+        try {
+          const res = await fetch("/api/v1/snapshot", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              agentId: state.agentId,
+              limit: state.renderLimit,
+              minSynapse: state.minSynapse,
+              at: state.atMs,
+              respond: true,
+            }),
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+          elQuickStatus.textContent = `snapshot ${fmtBytes(data.bytes)} written to .omo/evidence/snapshots`;
+          if (data.snapshot) {
+            const blob = new Blob([JSON.stringify(data.snapshot, null, 2)], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = data.path.split(/[\\/]/).pop();
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 4000);
+          }
+        } catch (err) {
+          elQuickStatus.textContent = `snapshot failed: ${err?.message || err}`;
+        }
       }
 
       // ─── Live 6-Factor Hybrid Search ───
@@ -1921,6 +3536,7 @@
         state.selectedNodeId = null;
         state.searchHighlightIds.clear();
         state.searchScoresById.clear();
+        state.circuitIndexById.clear();
 
         const qualifiedHits = results.filter((r) => r.qualified);
         const toHighlight = qualifiedHits.length > 0 ? qualifiedHits : results.slice(0, 5);
@@ -1928,6 +3544,18 @@
           state.searchHighlightIds.add(r.id);
           state.searchScoresById.set(r.id, r.scores.hybrid);
         }
+
+        // Top three recalled circuits, each in its own hue: the hit plus its 1-hop
+        // neighbours. Every seed claims a slot even when it sits inside an earlier circuit,
+        // otherwise a tight cluster would collapse all three hues into one.
+        state.circuitIndexById.clear();
+        const seeds = (qualifiedHits.length > 0 ? qualifiedHits : results).slice(0, 3);
+        seeds.forEach((seed, slot) => {
+          if (!state.circuitIndexById.has(seed.id)) state.circuitIndexById.set(seed.id, slot);
+          for (const nb of state.neighborsById.get(seed.id) || []) {
+            if (!state.circuitIndexById.has(nb.peerId)) state.circuitIndexById.set(nb.peerId, slot);
+          }
+        });
 
         recomputeSpotlightSet();
         refresh3DStyles();
@@ -1945,10 +3573,10 @@
             .map(
               (r) => `<div class="result-card" data-rid="${escapeHtml(r.id)}">
                 <div class="result-top">
-                  <span style="color:#7dd3fc">${escapeHtml(r.agentLabel)} #${r.numericId}</span>
+                  <span style="color:var(--bone)">${escapeHtml(r.agentLabel)} #${r.numericId}</span>
                   <span style="color:${r.qualified ? "#34d399" : "#94a3b8"}">Hybrid ${r.scores.hybrid.toFixed(3)}</span>
                 </div>
-                <div style="font-family:var(--font-mono);font-size:10px;color:#64748b;margin-bottom:4px;">${escapeHtml(r.source)}</div>
+                <div class="insp-source" style="margin-bottom:4px;">${escapeHtml(r.source)}</div>
                 <div class="result-preview">${escapeHtml(r.content)}</div>
                 <div class="score-chips">
                   <span class="score-chip ${r.qualified ? "qualified" : ""}">${r.qualified ? "QUALIFIED &ge;0.34" : "sub-gate"}</span>
@@ -1964,16 +3592,30 @@
 
           container.querySelectorAll(".result-card").forEach((card) => {
             card.addEventListener("click", () => {
-              selectNeuron(card.dataset.rid, { fly: true, switchTab: true });
+              const nodeId = card.dataset.rid;
+              if (!state.nodeById.get(nodeId)) {
+                // Hidden by the render cap or another workspace: say so rather than doing nothing.
+                const status = document.getElementById("searchLatency");
+                status.textContent = `that engram is outside the rendered subset - raise the Render Cap or select its workspace`;
+                return;
+              }
+              selectNeuron(nodeId, { fly: true, switchTab: true });
             });
           });
         }
 
+        if (state.atMs !== null) {
+          document.getElementById("searchLatency").textContent += " \u00b7 recall reads the live store, canvas shows the scrubbed instant";
+        }
+
         // Refresh labile counters in background since qualified hits (>= 0.34) enter the 1h labile window!
         if (qualifiedHits.length > 0) {
+          // Same cap and threshold as the graph, so labile counters and vitals describe the
+          // subset actually on screen rather than a 1500-node default.
+          const tq = `agentId=${encodeURIComponent(state.agentId)}&minSynapse=${state.minSynapse.toFixed(2)}&limit=${state.renderLimit}`;
           const [vRes, cRes] = await Promise.all([
-            fetch(`/api/v1/vitals?agentId=${encodeURIComponent(state.agentId)}`),
-            fetch(`/api/v1/cognition?agentId=${encodeURIComponent(state.agentId)}`),
+            fetch(`/api/v1/vitals?${tq}`),
+            fetch(`/api/v1/cognition?${tq}`),
           ]);
           const vData = await vRes.json();
           const cData = await cRes.json();
@@ -2057,9 +3699,12 @@
         await loadGraphAndTelemetry({ fitAfter: true });
       });
 
+      // Two submits in quick succession would each rebuild the graph a second time.
+      const runSearchDebounced = debounce((text) => executeHybridSearch(text), 300);
+
       elSearchForm.addEventListener("submit", (e) => {
         e.preventDefault();
-        executeHybridSearch(elSearchInput.value);
+        runSearchDebounced(elSearchInput.value);
       });
 
       elResetBtn.addEventListener("click", () => {
@@ -2116,17 +3761,89 @@
         graph.zoomToFit(700, 55);
       });
 
-      document.getElementById("refreshVitalsBtn").addEventListener("click", () => {
-        loadGraphAndTelemetry({ fitAfter: false });
+      elRenderCapSelect.addEventListener("change", () => {
+        state.renderLimit = parseInt(elRenderCapSelect.value, 10) || 1500;
+        loadGraphAndTelemetry({ fitAfter: true });
       });
+
+      // ─── Playground Bindings ───
+      document.getElementById("qaIngestBtn").addEventListener("click", debounce(quickIngest, 400));
+      document.getElementById("qaDreamBtn").addEventListener("click", debounce(quickDream, 400));
+      document.getElementById("qaVitalsBtn").addEventListener("click", debounce(quickVitals, 400));
+      document.getElementById("qaSnapshotBtn").addEventListener("click", debounce(quickSnapshot, 800));
+
+      elTimeSlider.addEventListener("input", () => {
+        const v = Number(elTimeSlider.value);
+        const max = Number(elTimeSlider.max);
+        elTimeSliderVal.textContent = v >= max ? "Live" : `${new Date(v).toISOString().slice(0, 19)}Z`;
+        applyTimeScrub(v >= max ? null : v);
+      });
+
+      elTimeMarkerSelect.addEventListener("change", () => {
+        const v = Number(elTimeMarkerSelect.value);
+        if (!Number.isFinite(v) || v <= 0) return;
+        elTimeSlider.value = String(v);
+        applyTimeScrub(v);
+      });
+
+      elTimeLiveBtn.addEventListener("click", () => {
+        elTimeMarkerSelect.value = "";
+        setTimeLive();
+      });
+
+      // Markers are per workspace, so the timeline follows the agent selector.
+      elAgentSelect.addEventListener("change", () => {
+        loadTimeline();
+      });
+
+      elHarnessPreset.addEventListener("change", () => {
+        if (elHarnessPreset.value) elHarnessQuery.value = elHarnessPreset.value;
+      });
+
+      document.getElementById("harnessRefreshBtn").addEventListener("click", debounce(async () => {
+        await loadCapabilities();
+        await loadHarnessHistory();
+        elQuickStatus.textContent = "capabilities and harness history refreshed";
+      }, 400));
+
+      elSessionNotes.addEventListener("input", saveNotesDebounced);
+      document.getElementById("notesSaveBtn").addEventListener("click", () => saveNotes());
+      document.getElementById("notesAppendBtn").addEventListener("click", () => {
+        const r = state.lastHarnessRun;
+        if (!r) {
+          elNotesStatus.className = "status-msg err";
+          elNotesStatus.textContent = "run a test first";
+          return;
+        }
+        const stamp = new Date().toISOString().slice(0, 19);
+        elSessionNotes.value =
+          `${elSessionNotes.value ? `${elSessionNotes.value.trimEnd()}\n\n` : ""}` +
+          `[${stamp}Z] ${r.test} -> ${r.verdict}: ${r.summary}\n` +
+          `${JSON.stringify(r.detail || {}, null, 2).slice(0, 1200)}`;
+        saveNotes();
+      });
+
+      document.getElementById("refreshVitalsBtn").addEventListener("click", debounce(() => {
+        loadGraphAndTelemetry({ fitAfter: false });
+      }, 400));
 
       // ─── Boot 3D Cortex Dashboard ───
       (async () => {
         try {
+          await applyServerVersion();
+          await loadCapabilities();
+          await Promise.all([loadHarnessHistory(), loadNotes()]);
+          if (!state.engineOk) {
+            // The canvas area already shows the engine diagnostic. The sidebar stays usable
+            // so the dream and procedural harness tests can still run against the API.
+            elQuickStatus.textContent = "engine unavailable: graph, vitals, and search are disabled";
+            return;
+          }
           await loadAgentsList();
-          await loadGraphAndTelemetry({ fitAfter: true });
+          await Promise.all([loadTimeline(), loadGraphAndTelemetry({ fitAfter: true })]);
         } catch (err) {
-          elLoading.innerHTML = `<div style="color:#fb7185">Failed to connect to Cortex v2.6 API: ${escapeHtml(err?.message || err)}</div>`;
+          elLoading.classList.remove("hidden");
+          elLoading.innerHTML = `<div style="color:var(--bad);max-width:52ch;text-align:center">The dashboard could not reach its API (${escapeHtml(err?.message || err)}). Check the server is running, then reload this page.</div>`;
         }
       })();
     })();

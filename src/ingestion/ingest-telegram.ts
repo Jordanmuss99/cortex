@@ -5,7 +5,9 @@ import { chunkText } from "./chunker.js";
 import { embedTexts } from "./embeddings.js";
 import { extractEntities, extractSemanticTags } from "./entities.js";
 import { formSynapses } from "./synapse-formation.js";
-import { eq, and } from "drizzle-orm";
+import { hippocampalEncode } from "../hippocampus/index.js";
+import { analyzeValence } from "../valence/index.js";
+import { eq, and, sql } from "drizzle-orm";
 
 /**
  * Parse telegram export markdown into message blocks.
@@ -82,6 +84,17 @@ export async function ingestTelegramFile(
     const entities = await extractEntities(chunks[i].text);
     const tags = extractSemanticTags(chunks[i].text);
 
+    // Hippocampal encoding: DG pattern separation + CA1 novelty detection.
+    // This path used to be "bare" (no sparse code, no valence), leaving telegram
+    // memories invisible to CA3 and unboosted until the backfill scripts ran.
+    // Transcripts start at P3; CA1 adjusts priority/resonance exactly as the
+    // markdown pipeline does (novel content elevates).
+    const { sparseCode, noveltyResult } = await hippocampalEncode(
+      agentId,
+      embeddings[i],
+      3
+    );
+
     const [inserted] = await db
       .insert(schema.memoryNodes)
       .values({
@@ -93,11 +106,44 @@ export async function ingestTelegramFile(
         embedding: embeddings[i],
         entities,
         semanticTags: tags,
-        priority: 3,
-        resonanceScore: 3.0,
+        priority: noveltyResult.adjustedPriority,
+        resonanceScore: noveltyResult.resonanceScore,
         status: "active",
       })
       .returning({ id: schema.memoryNodes.id });
+
+    // Store novelty score on memory node
+    await db.execute(
+      sql`UPDATE memory_nodes SET novelty_score = ${noveltyResult.noveltyScore} WHERE id = ${inserted.id}`
+    );
+
+    // Store hippocampal code (DG sparse representation)
+    await db.insert(schema.hippocampalCodes).values({
+      memoryId: inserted.id,
+      agentId,
+      sparseIndices: sparseCode.indices,
+      sparseValues: sparseCode.values,
+      sparseDim: sparseCode.dim,
+      noveltyScore: noveltyResult.noveltyScore,
+    });
+
+    // Emotional valence analysis (feeds recall ranking + dream salience-protection)
+    const { vector: ev, salience } = analyzeValence(chunks[i].text);
+    await db.insert(schema.emotionalValence).values({
+      memoryId: inserted.id,
+      agentId,
+      valence: ev.valence,
+      arousal: ev.arousal,
+      dominance: ev.dominance,
+      certainty: ev.certainty,
+      relevance: ev.relevance,
+      urgency: ev.urgency,
+      intensity: salience.intensity,
+      decayResistance: salience.decayResistance,
+      recallBoost: salience.recallBoost,
+      dominantDimension: salience.dominantDimension,
+    });
+
     insertedIds.push(inserted.id);
   }
 

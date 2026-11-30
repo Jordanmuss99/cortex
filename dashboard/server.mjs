@@ -1,17 +1,47 @@
 #!/usr/bin/env node
 /**
- * Cortex v2.4 Live 3D Hippocampal Dashboard Server (OmO Native Integration)
+ * Cortex v2.6 Live 3D Hippocampal Dashboard Server (OmO Native Integration)
  *
  * Connects directly to all `~/.omo/memory/agents/*` repositories and runs the
- * live Cortex v2.4 hippocampal engine (`~/.omo/agent/extensions/cortex-memory.js`):
+ * live Cortex hippocampal engine (`~/.omo/agent/extensions/cortex-memory.js`):
  *   - 4096-dim Dentate Gyrus k-WTA (K=204) sparse encoding + bounded [0, 1] L2 cosine
  *   - Provenance-weighted fact consolidation (P1 User Rulings vs P3 Tentative Facts)
  *   - 6D Emotional Valence & Amygdala Salience
  *   - CA1 Novelty Gate (0.88 duplicate refusal) & 1-hour Labile Reconsolidation
  *   - Real-time OmO Peer Mesh & Runtime Receipts (facts, reflection, dream)
  *
+ * Ports:
+ *   The dashboard owns 3100 by default. The CORTEX REST API (`src/index.ts`) defaults
+ *   to 4000, so both can run side by side without EADDRINUSE. Override the dashboard
+ *   with `--port` / `--host` or `CORTEX_DASHBOARD_PORT` / `CORTEX_DASHBOARD_HOST`.
+ *   OmO's `cortex-dashboard` command launches this script with no port flag and opens
+ *   http://127.0.0.1:3100, so 3100 must stay the default.
+ *
+ * Optional flags:
+ *   --api <url>        Cortex REST API base for dream + procedural harness tests
+ *                      (or CORTEX_DASHBOARD_API_URL; unset means those tests report unavailable)
+ *   --engine <path>    alternate cortex-memory.js path, to exercise the diagnostic screen
+ *                      (or CORTEX_DASHBOARD_ENGINE)
+ *
+ * REST surface:
+ *   GET  /api/v1/health          status, engine load state, workspace + neuron counts
+ *   GET  /api/v1/agents          workspace list and per-workspace counts
+ *   GET  /api/v1/graph           nodes + synapses; ?limit=&minSynapse=&at=<ISO|epoch ms>
+ *   GET  /api/v1/vitals          self-diagnostics, harness summary, recall budget (same params)
+ *   GET  /api/v1/cognition       reconsolidation artifacts, receipts, labile window
+ *   GET  /api/v1/timeline        recorded consolidation / dream / supersession markers
+ *   GET  /api/v1/capabilities    which backend can run which harness test, API probe result
+ *   GET  /api/v1/harness         test catalog + recent run log
+ *   POST /api/v1/harness/run     execute one proof test (writes require confirm: true)
+ *   POST /api/v1/harness/cleanup remove exactly the harness-created engrams (Undo)
+ *   GET|POST /api/v1/notes       session notes persisted under .omo/evidence
+ *   POST /api/v1/snapshot        graph + vitals + timeline + capabilities to .omo/evidence/snapshots
+ *   POST /api/v1/search          6-factor hybrid recall (qualified hits enter the labile window)
+ *   POST /api/v1/ingest          CA1-gated store; POST /api/v1/reconsolidate belief update
+ *
  * Usage:
  *   node dashboard/server.mjs                 # Run in foreground on http://127.0.0.1:3100
+ *   node dashboard/server.mjs --port 3200     # Run on an alternate port
  *   node dashboard/server.mjs --daemon        # Ensure singleton background daemon is running
  *   node dashboard/server.mjs --status        # Print daemon status
  *   node dashboard/server.mjs --stop          # Stop running background daemon
@@ -28,14 +58,61 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const HOME = os.homedir();
-const PORT = parseInt(process.env.CORTEX_DASHBOARD_PORT || process.env.PORT || "3100", 10);
-const HOST = process.env.CORTEX_DASHBOARD_HOST || "127.0.0.1";
+
+// CLI flags win over the environment so `npm run dashboard:alt` behaves identically in
+// bash, cmd.exe, and PowerShell without adding a cross-env dependency.
+const cliArgs = process.argv.slice(2);
+function flagValue(flag) {
+  const i = cliArgs.indexOf(flag);
+  return i === -1 || cliArgs[i + 1]?.startsWith("--") ? undefined : cliArgs[i + 1];
+}
+
+const PORT = parseInt(
+  flagValue("--port") || process.env.CORTEX_DASHBOARD_PORT || process.env.PORT || "3100",
+  10
+);
+const HOST = flagValue("--host") || process.env.CORTEX_DASHBOARD_HOST || "127.0.0.1";
+if (!Number.isInteger(PORT) || PORT < 1 || PORT > 65535) {
+  console.error(`[cortex-dashboard] Invalid port: ${PORT}`);
+  process.exit(1);
+}
+
+// Single source of truth for the version this server reports. The engine it loads
+// declares itself v2.6 (see its header comment), and the UI reads this value from
+// /api/v1/health rather than hardcoding one, so the two cannot drift again. Bump this
+// together with the engine; there is deliberately no env override — a mismatched
+// environment would reintroduce the drift this removes, and daemon spawns would drop it.
+const VERSION = "2.6.0-omo";
+// Major.minor form for prose in payloads and logs, so those strings track VERSION too.
+const VERSION_SHORT = `v${/^\s*(\d+\.\d+)/.exec(VERSION)?.[1] || VERSION}`;
 const MEM_AGENTS_ROOT = path.join(HOME, ".omo", "memory", "agents");
 const GATEWAY_DIR = path.join(HOME, ".omo", "agent", "gateway");
-const PID_FILE = path.join(GATEWAY_DIR, "cortex-dashboard.pid.json");
+// One PID file per port: a dashboard started on an alternate port must not take over the
+// record of the default one, or --status / --stop would point at the wrong process.
+const PID_FILE = path.join(GATEWAY_DIR, `cortex-dashboard.${PORT}.pid.json`);
+const PID_FILE_LEGACY = path.join(GATEWAY_DIR, "cortex-dashboard.pid.json");
 const PEERS_FILE = path.join(GATEWAY_DIR, "agentbridge-peers.json");
 const SUB_USAGE_FILE = path.join(HOME, ".omo", "agent", "subscription-usage.json");
-const EXT_PATH = path.join(HOME, ".omo", "agent", "extensions", "cortex-memory.js");
+// The engine path is overridable so the unavailable-engine diagnostic can be exercised
+// against a non-existent file without touching the installed OmO extension.
+const EXT_PATH =
+  flagValue("--engine") || process.env.CORTEX_DASHBOARD_ENGINE || path.join(HOME, ".omo", "agent", "extensions", "cortex-memory.js");
+
+// Evidence lives in this repo's own .omo directory, not in the live memory stores, so
+// harness notes and snapshots never contaminate an agent's memory git repo.
+const EVIDENCE_DIR = path.resolve(__dirname, "..", ".omo", "evidence");
+const HARNESS_LOG = path.join(EVIDENCE_DIR, "dashboard-harness-runs.json");
+const NOTES_FILE = path.join(EVIDENCE_DIR, "dashboard-notes.json");
+const SNAPSHOT_DIR = path.join(EVIDENCE_DIR, "snapshots");
+const HARNESS_SOURCE = "dashboard-harness";
+const MAX_HARNESS_RUNS = 60;
+const MAX_NOTES_BYTES = 200 * 1024;
+
+// Optional Cortex REST API (src/index.ts). The file engine has no dream cycle and no
+// procedural layer, so those two harness tests proxy to it. Unset means "not available"
+// — the harness reports that honestly instead of pretending a result.
+const API_BASE_URL = flagValue("--api") || process.env.CORTEX_DASHBOARD_API_URL || "";
+const API_PROBE_TTL_MS = 10000;
 
 const LABILE_WINDOW_MS = 60 * 60 * 1000; // 1-hour labile reconsolidation window (matches cortex-memory.js)
 
@@ -61,6 +138,47 @@ function readJsonSafe(filePath, fallback = null) {
   return fallback;
 }
 
+// Writes go through a sibling temp file so a crash mid-write cannot truncate a note,
+// a snapshot index, or the harness log that the Vitals panel reads.
+function writeJsonAtomic(filePath, data) {
+  const tmp = `${filePath}.tmp-${process.pid}`;
+  fs.mkdirSync(path.dirname(filePath), { recursive: true });
+  fs.writeFileSync(tmp, JSON.stringify(data, null, 2), "utf8");
+  fs.renameSync(tmp, filePath);
+}
+
+// OmO's `cortex-dashboard` command and pre-existing daemons used the un-suffixed file, so
+// it is still read for the default port and still mirrored when writing the default port.
+function readPidInfo() {
+  const own = readJsonSafe(PID_FILE, null);
+  if (own?.pid) return own;
+  const legacy = readJsonSafe(PID_FILE_LEGACY, null);
+  if (legacy?.pid && (legacy.port || 3100) === PORT) return legacy;
+  return null;
+}
+
+function writePidInfo(info) {
+  fs.mkdirSync(GATEWAY_DIR, { recursive: true });
+  const json = JSON.stringify(info, null, 2);
+  fs.writeFileSync(PID_FILE, json, "utf8");
+  if (PORT === 3100) fs.writeFileSync(PID_FILE_LEGACY, json, "utf8");
+}
+
+function removePidInfo(pid) {
+  for (const file of [PID_FILE, PORT === 3100 ? PID_FILE_LEGACY : null]) {
+    if (!file || !fs.existsSync(file)) continue;
+    const info = readJsonSafe(file, null);
+    // Never delete a record that belongs to a different instance or a different port.
+    if (pid && info?.pid && info.pid !== pid) continue;
+    if (info?.port && info.port !== PORT) continue;
+    try {
+      fs.unlinkSync(file);
+    } catch {
+      // ignore
+    }
+  }
+}
+
 async function checkHttpAlive(port = PORT) {
   return new Promise((resolve) => {
     const req = http.get(`http://127.0.0.1:${port}/api/v1/health`, { timeout: 1500 }, (res) => {
@@ -76,9 +194,9 @@ async function checkHttpAlive(port = PORT) {
 }
 
 // ─── CLI Daemon Management ───
-const args = process.argv.slice(2);
+const args = cliArgs;
 if (args.includes("--status")) {
-  const info = readJsonSafe(PID_FILE);
+  const info = readPidInfo();
   const alive = info?.pid && isPidAlive(info.pid) && (await checkHttpAlive(info.port || PORT));
   console.log(
     JSON.stringify(
@@ -96,7 +214,7 @@ if (args.includes("--status")) {
 }
 
 if (args.includes("--stop")) {
-  const info = readJsonSafe(PID_FILE);
+  const info = readPidInfo();
   if (info?.pid && isPidAlive(info.pid)) {
     try {
       process.kill(info.pid);
@@ -104,19 +222,25 @@ if (args.includes("--stop")) {
       // ignore
     }
   }
-  try {
-    if (fs.existsSync(PID_FILE)) fs.unlinkSync(PID_FILE);
-  } catch {
-    // ignore
-  }
+  removePidInfo(info?.pid);
   console.log("[cortex-dashboard] Stopped.");
   process.exit(0);
 }
 
 if (args.includes("--daemon")) {
-  const info = readJsonSafe(PID_FILE);
-  if (info?.pid && isPidAlive(info.pid) && (await checkHttpAlive(info.port || PORT))) {
-    console.log(`[cortex-dashboard] Already running (PID ${info.pid}) at http://127.0.0.1:${info.port || PORT}`);
+  const info = readPidInfo();
+  const recordedPort = info?.port || PORT;
+  if (info?.pid && isPidAlive(info.pid) && (await checkHttpAlive(recordedPort))) {
+    if (recordedPort !== PORT) {
+      // One PID file tracks one daemon: refuse to orphan the running instance.
+      console.error(
+        `[cortex-dashboard] A daemon is already running on port ${recordedPort} (PID ${info.pid}). ` +
+          `Stop it first (node dashboard/server.mjs --stop) before starting port ${PORT}, or point ` +
+          `the API server at a different port instead (CORTEX_API_PORT).`
+      );
+      process.exit(1);
+    }
+    console.log(`[cortex-dashboard] Already running (PID ${info.pid}) at http://127.0.0.1:${recordedPort}`);
     process.exit(0);
   }
   fs.mkdirSync(GATEWAY_DIR, { recursive: true });
@@ -126,7 +250,9 @@ if (args.includes("--daemon")) {
   if (process.platform === "win32") {
     try {
       const { execFileSync } = await import("node:child_process");
-      const cmdLine = `cmd.exe /c ""${process.execPath}" "${__filename}" >> "${logFile}" 2>&1"`;
+      // Forward the resolved config as flags: the detached cmd.exe child would otherwise
+      // inherit only the parent environment and silently fall back to 3100.
+      const cmdLine = `cmd.exe /c ""${process.execPath}" "${__filename}" --port "${PORT}" --host "${HOST}" >> "${logFile}" 2>&1"`;
       const psScript =
         `$r = Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{ CommandLine = '${cmdLine.replace(/'/g, "''")}'; CurrentDirectory = '${__dirname.replace(/'/g, "''")}' }; ` +
         `if ($r.ReturnValue -eq 0) { Write-Output $r.ProcessId } else { exit 1 }`;
@@ -143,11 +269,11 @@ if (args.includes("--daemon")) {
 
   if (!spawnedPid) {
     const logOut = fs.openSync(logFile, "a");
-    const child = spawn(process.execPath, [__filename], {
+    const child = spawn(process.execPath, [__filename, "--port", String(PORT), "--host", HOST], {
       detached: true,
       stdio: ["ignore", logOut, logOut],
       windowsHide: true,
-      env: { ...process.env, CORTEX_DASHBOARD_PORT: String(PORT) },
+      env: { ...process.env, CORTEX_DASHBOARD_PORT: String(PORT), CORTEX_DASHBOARD_HOST: HOST },
     });
     child.unref();
     spawnedPid = child.pid;
@@ -167,9 +293,46 @@ if (args.includes("--daemon")) {
   process.exit(1);
 }
 
-// ─── Load Live Cortex v2.4 Engine ───
-const cortexMod = await import(pathToFileURL(EXT_PATH).href);
-const { CortexLocalGraph, sparseOverlap, analyzeValence, extractTokens } = cortexMod;
+// ─── Load Live Cortex Engine (see VERSION for the reported build) ───
+// A missing or unreadable engine must not take the whole dashboard down: the operator
+// needs to see which file failed and why, so the import is guarded and every route that
+// needs the engine answers 503 with the captured reason.
+let CortexLocalGraph = null;
+let sparseOverlap = null;
+let analyzeValence = null;
+let extractTokens = null;
+let dgEncodeText = null;
+let computeKuramotoPhase = null;
+let engineError = null;
+try {
+  if (!fs.existsSync(EXT_PATH)) {
+    throw new Error(`engine file not found at ${EXT_PATH}`);
+  }
+  const cortexMod = await import(pathToFileURL(EXT_PATH).href);
+  CortexLocalGraph = cortexMod.CortexLocalGraph;
+  sparseOverlap = cortexMod.sparseOverlap;
+  analyzeValence = cortexMod.analyzeValence;
+  extractTokens = cortexMod.extractTokens;
+  dgEncodeText = cortexMod.dgEncodeText;
+  computeKuramotoPhase = cortexMod.computeKuramotoPhase;
+  if (typeof CortexLocalGraph !== "function" || typeof sparseOverlap !== "function") {
+    throw new Error("engine loaded but does not export CortexLocalGraph/sparseOverlap");
+  }
+} catch (err) {
+  engineError = err;
+  console.error(`[cortex-dashboard] Cortex engine unavailable: ${err?.message || err}`);
+}
+
+function engineStatus() {
+  return {
+    loaded: !engineError,
+    path: EXT_PATH,
+    error: engineError ? String(engineError.message || engineError) : null,
+    hint:
+      "Install or repair the OmO Cortex memory extension, then restart the dashboard " +
+      "(node dashboard/server.mjs --stop && node dashboard/server.mjs --daemon).",
+  };
+}
 
 // ─── Semantic Category & Provenance Classifier ───
 const CATEGORY_KEYWORDS = {
@@ -246,6 +409,47 @@ function classifyProvenance(node) {
   return "fact";
 }
 
+// Five cognitive domains for the visualizer's colour lens. The file engine stores no
+// explicit type, so this reads provenance, source path, and wording — the same evidence
+// the provenance classifier already trusts. `fact` is the deliberate fallback.
+const DOMAIN_PATTERNS = [
+  [
+    "procedural",
+    /^(?:playbook\/)/i,
+    /\b(workflow|procedure|playbook|sop|checklist|run ?book|steps?\s*:|how to|recipe)\b/i,
+  ],
+  [
+    "decision",
+    /^(?:iron-laws\/|reconsolidated:)/i,
+    /\b(decided|decision|ruling|i choose[ds]?|we choose[ds]?|chose|opted|must|never|always|prefer(?:ence)?|agreed|constraint|policy|mandate)\b/i,
+  ],
+  [
+    "relationship",
+    /^(?:relationship|social|contacts?)\//i,
+    /\b(relationship|with [A-Z][A-Za-z]+|colleague|teammate|partner|friend|spouse|family|contact|person|stakeholder|Arlo)\b/i,
+  ],
+  [
+    "observation",
+    /^(?:transcripts?|session|telegram|screen|limitless|observation|audit\/|openwiki\/)/i,
+    /\b(observed|noticed|saw that|during the session|it appeared|measured|logged|watched|detected|screenshot)\b/i,
+  ],
+];
+
+function classifyDomain(node, provenance, category) {
+  const src = String(node.source || "");
+  const txt = String(node.content || "").slice(0, 800);
+  if (provenance === "user_ruling") return "decision";
+  if (provenance === "ace_playbook") return "procedural";
+  if (category === "communication" && /\b(relationship|with [A-Z][A-Za-z]+)\b/.test(txt)) return "relationship";
+  for (const [domain, sourceRe] of DOMAIN_PATTERNS) {
+    if (sourceRe.test(src)) return domain;
+  }
+  for (const [domain, , textRe] of DOMAIN_PATTERNS) {
+    if (textRe.test(txt)) return domain;
+  }
+  return "fact";
+}
+
 function friendlyAgentLabel(slug) {
   const base = String(slug || "").replace(/-[0-9a-f]{8}$/i, "");
   const map = {
@@ -279,6 +483,7 @@ function discoverAgentSlugs() {
 }
 
 function getOrLoadGraph(slug) {
+  if (engineError || !CortexLocalGraph) return null;
   const dir = path.join(MEM_AGENTS_ROOT, slug);
   if (!fs.existsSync(dir)) return null;
   let g = agentGraphs.get(slug);
@@ -362,9 +567,10 @@ function extractTopEntities(nodes, topN = 16) {
     .map(([name, count]) => ({ name, count }));
 }
 
-function buildSynapses(decoratedNodes, minSynapse = 0.22, maxNeighborsPerNode = 6) {
+function buildSynapses(decoratedNodes, minSynapse = 0.22, maxNeighborsPerNode = 6, refMs = Date.now()) {
   const n = decoratedNodes.length;
   const adj = Array.from({ length: n }, () => []);
+  const fresh = decoratedNodes.map((nd) => freshEngram(nd, refMs));
 
   for (let i = 0; i < n; i++) {
     const ni = decoratedNodes[i];
@@ -406,6 +612,9 @@ function buildSynapses(decoratedNodes, minSynapse = 0.22, maxNeighborsPerNode = 
           memoryB: decoratedNodes[bIdx].id,
           connectionType: e.type,
           connectionStrength: Number(e.sim.toFixed(4)),
+          // The file store keeps no synapse rows, so an edge's novelty is derived from the
+          // age of its endpoints instead of a stored creation timestamp.
+          novel: fresh[aIdx] || fresh[bIdx],
         });
       }
     }
@@ -414,7 +623,55 @@ function buildSynapses(decoratedNodes, minSynapse = 0.22, maxNeighborsPerNode = 
   return [...edgeMap.values()].sort((a, b) => b.connectionStrength - a.connectionStrength);
 }
 
-function buildGraphPayload(agentIdParam, { limit = 1500, minSynapse = 0.22 } = {}) {
+// An engram counts as new inside the same 1-hour window the reconsolidation gate uses,
+// so "fresh" edges and labile nodes light up together instead of on separate clocks.
+function freshEngram(node, refMs) {
+  const createdMs = Number(node?.createdMs ?? node?._raw?.createdMs ?? 0) || 0;
+  return createdMs > 0 && refMs - createdMs <= LABILE_WINDOW_MS && refMs - createdMs >= 0;
+}
+
+// cortex-nodes.json retains every superseded version with valid_from / valid_until, so an
+// "as of T" view is reconstructed from stored history. Sparse codes are re-encoded through
+// the graph's own IDF map, which keeps restored engrams comparable to the live ones.
+function reconstructSupersededAt(slug, g, refMs) {
+  const custom = readJsonSafe(path.join(MEM_AGENTS_ROOT, slug, "runtime", "cortex-nodes.json"), []);
+  if (!Array.isArray(custom) || !dgEncodeText || !extractTokens) return [];
+  const activeIds = new Set(g.nodes.map((nd) => Number(nd.id)));
+  const idfMap = g.idfMap instanceof Map ? g.idfMap : null;
+  const out = [];
+
+  for (const item of custom) {
+    if (!item || typeof item.content !== "string" || item.status !== "superseded") continue;
+    const createdMs = Number(item.createdMs) || Date.parse(item.valid_from || "") || 0;
+    const untilMs = item.valid_until ? Date.parse(item.valid_until) : null;
+    if (!createdMs || createdMs > refMs) continue;
+    if (untilMs !== null && untilMs <= refMs) continue;
+    if (activeIds.has(Number(item.id))) continue;
+    const toks = extractTokens(item.content);
+    const valence = analyzeValence(item.content);
+    out.push({
+      id: Number(item.id),
+      source: String(item.source || "superseded"),
+      content: item.content,
+      createdMs,
+      priority: Number(item.priority ?? 1),
+      resonance: Number(item.resonance ?? 6.5),
+      sparse: dgEncodeText(toks, idfMap),
+      tfMap: new Map(),
+      docLen: toks.length,
+      emotionalBoost: Number(valence.salience.recallBoost ?? 0),
+      decayResistance: Number(valence.salience.decayResistance ?? 0),
+      kuramoto: computeKuramotoPhase ? computeKuramotoPhase(`${item.source} ${item.content}`) : null,
+      aceReliability: item.aceReliability ?? null,
+      lastRecalledAt: null,
+      validUntilMs: untilMs,
+      restored: true,
+    });
+  }
+  return out;
+}
+
+function buildGraphPayload(agentIdParam, { limit = 1500, minSynapse = 0.22, at = null } = {}) {
   const allSlugs = discoverAgentSlugs();
   const isAll = !agentIdParam || agentIdParam === "all";
   const targetSlugs = isAll ? allSlugs : allSlugs.includes(agentIdParam) ? [agentIdParam] : [];
@@ -424,13 +681,18 @@ function buildGraphPayload(agentIdParam, { limit = 1500, minSynapse = 0.22 } = {
   }
 
   const now = Date.now();
+  const refMs = Number.isFinite(at) && at > 0 ? at : now;
+  const isHistorical = refMs !== now;
   const decorated = [];
   let totalArchived = 0;
+  let hiddenAfterDate = 0;
+  let restoredSuperseded = 0;
   let latestReflection = null;
   let latestFacts = null;
   const sourceBreakdown = {};
   const provenanceBreakdown = {};
   const categoryBreakdown = {};
+  const domainBreakdown = {};
   const agentBreakdown = {};
 
   for (const slug of targetSlugs) {
@@ -445,22 +707,36 @@ function buildGraphPayload(agentIdParam, { limit = 1500, minSynapse = 0.22 } = {
       latestFacts = { ...meta.lastFacts, agentSlug: slug };
     }
 
-    for (const rawNode of g.nodes) {
+    const liveNodes = isHistorical
+      ? [...g.nodes, ...reconstructSupersededAt(slug, g, refMs)]
+      : g.nodes;
+
+    for (const rawNode of liveNodes) {
+      // Scrubbing back in time hides every engram that did not exist yet at that instant.
+      if (isHistorical && rawNode.createdMs > refMs) {
+        hiddenAfterDate++;
+        continue;
+      }
       const prov = classifyProvenance(rawNode);
       const cat = classifyCategory(rawNode.content, rawNode.source);
+      const dom = classifyDomain(rawNode, prov, cat);
       const val = analyzeValence(rawNode.content);
-      const ageDays = Math.max(0, Math.floor((now - rawNode.createdMs) / 86400000));
-      const isLabile = Boolean(rawNode.lastRecalledAt && now - rawNode.lastRecalledAt <= LABILE_WINDOW_MS);
+      const ageDays = Math.max(0, Math.floor((refMs - rawNode.createdMs) / 86400000));
+      const isLabile = Boolean(
+        rawNode.lastRecalledAt && refMs - rawNode.lastRecalledAt <= LABILE_WINDOW_MS && refMs >= rawNode.lastRecalledAt
+      );
       const labileRemainingSec = isLabile
-        ? Math.max(0, Math.ceil((LABILE_WINDOW_MS - (now - rawNode.lastRecalledAt)) / 1000))
+        ? Math.max(0, Math.ceil((LABILE_WINDOW_MS - (refMs - rawNode.lastRecalledAt)) / 1000))
         : 0;
 
       const compositeId = `${slug}::${rawNode.id}`;
       const entities = extractTopEntities([rawNode], 6).map((x) => x.name);
+      if (rawNode.restored) restoredSuperseded++;
 
       sourceBreakdown[prov] = (sourceBreakdown[prov] || 0) + 1;
       provenanceBreakdown[prov] = (provenanceBreakdown[prov] || 0) + 1;
       categoryBreakdown[cat] = (categoryBreakdown[cat] || 0) + 1;
+      domainBreakdown[dom] = (domainBreakdown[dom] || 0) + 1;
       agentBreakdown[slug] = (agentBreakdown[slug] || 0) + 1;
 
       decorated.push({
@@ -474,10 +750,11 @@ function buildGraphPayload(agentIdParam, { limit = 1500, minSynapse = 0.22 } = {
         sourceType: prov,
         provenance: prov,
         category: cat,
+        domain: dom,
         entities,
         priority: rawNode.priority,
-        resonanceScore: Number(rawNode.resonance.toFixed(2)),
-        emotionalBoost: Number(rawNode.emotionalBoost.toFixed(3)),
+        resonanceScore: Number(Number(rawNode.resonance ?? 0).toFixed(2)),
+        emotionalBoost: Number(Number(rawNode.emotionalBoost ?? 0).toFixed(3)),
         decayResistance: Number((rawNode.decayResistance || 0).toFixed(3)),
         kuramoto: rawNode.kuramoto
           ? {
@@ -497,11 +774,14 @@ function buildGraphPayload(agentIdParam, { limit = 1500, minSynapse = 0.22 } = {
           urgency: Number(val.vector.urgency.toFixed(3)),
           intensity: Number(val.salience.intensity.toFixed(3)),
         },
-        activeNeurons: rawNode.sparse.indices.length,
-        docLen: rawNode.docLen,
+        activeNeurons: rawNode.sparse?.indices?.length ?? 0,
+        docLen: rawNode.docLen ?? 0,
         createdAt: new Date(rawNode.createdMs).toISOString(),
         ageDays,
+        isNew: freshEngram(rawNode, refMs),
         isLabile,
+        restored: Boolean(rawNode.restored),
+        validUntil: rawNode.validUntilMs ? new Date(rawNode.validUntilMs).toISOString() : null,
         labileRemainingSec,
         lastRecalledAt: rawNode.lastRecalledAt ? new Date(rawNode.lastRecalledAt).toISOString() : null,
         _raw: rawNode,
@@ -511,7 +791,15 @@ function buildGraphPayload(agentIdParam, { limit = 1500, minSynapse = 0.22 } = {
 
   decorated.sort((a, b) => a.priority - b.priority || b.resonanceScore - a.resonanceScore);
   const limited = decorated.slice(0, limit);
-  const synapses = buildSynapses(limited, minSynapse, 6);
+
+  // Only the highest-priority `limit` engrams reach the renderer, so a workspace can be
+  // counted in the totals yet contribute no nodes at all. Report that instead of letting
+  // the UI imply the whole brain is on screen.
+  const renderedSlugs = new Set(limited.map((n) => n.agentSlug));
+  const hiddenAgents = targetSlugs
+    .filter((slug) => !renderedSlugs.has(slug))
+    .map((slug) => friendlyAgentLabel(slug));
+  const synapses = buildSynapses(limited, minSynapse, 6, refMs);
 
   const degreeMap = new Map();
   for (const s of synapses) {
@@ -526,6 +814,7 @@ function buildGraphPayload(agentIdParam, { limit = 1500, minSynapse = 0.22 } = {
   const labileCount = limited.filter((n) => n.isLabile).length;
   const userRulingCount = limited.filter((n) => n.provenance === "user_ruling").length;
   const crossAgentSynapses = synapses.filter((s) => s.connectionType === "cross_agent_bridge").length;
+  const novelSynapses = synapses.filter((s) => s.novel).length;
   const orphanCount = limited.filter((n) => !degreeMap.get(n.id)).length;
   const topEntities = extractTopEntities(limited, 16);
 
@@ -545,10 +834,14 @@ function buildGraphPayload(agentIdParam, { limit = 1500, minSynapse = 0.22 } = {
     stats: {
       totalActive: decorated.length,
       returnedNodes: cleanNodes.length,
+      renderCap: limit,
+      truncated: decorated.length > limited.length,
+      hiddenAgents,
       totalArchived,
       totalNodes: decorated.length + totalArchived,
       totalSynapses: synapses.length,
       crossAgentSynapses,
+      novelSynapses,
       orphanCount,
       labileCount,
       userRulingCount,
@@ -556,7 +849,11 @@ function buildGraphPayload(agentIdParam, { limit = 1500, minSynapse = 0.22 } = {
       sourceBreakdown,
       provenanceBreakdown,
       categoryBreakdown,
+      domainBreakdown,
       agentBreakdown,
+      asOf: isHistorical ? new Date(refMs).toISOString() : null,
+      hiddenAfterDate,
+      restoredSuperseded,
       topEntities,
       health: "healthy",
       lastReflection: latestReflection,
@@ -565,8 +862,25 @@ function buildGraphPayload(agentIdParam, { limit = 1500, minSynapse = 0.22 } = {
   };
 }
 
-function buildVitalsPayload(agentIdParam) {
-  const graphData = buildGraphPayload(agentIdParam, { limit: 1500, minSynapse: 0.22 });
+// A page load asks for graph, vitals, and cognition, and all three decorate the same node
+// set. The synapse pass is O(n^2), so rebuilding it three times cost 23-34s at the 5000-node
+// cap measured on 2026-11-06. This memo lets one load compute it once; every route that can
+// change what is recalled, stored, or superseded clears it, so a cached payload is never
+// served after a mutation.
+const GRAPH_CACHE_TTL_MS = 5000;
+const graphPayloadCache = new Map(); // `agentId:limit:minSynapse` -> { at, payload }
+
+function buildGraphPayloadCached(agentIdParam, { limit = 1500, minSynapse = 0.22, at = null } = {}) {
+  const key = `${agentIdParam}:${limit}:${minSynapse}:${at || "now"}`;
+  const hit = graphPayloadCache.get(key);
+  if (hit && Date.now() - hit.at < GRAPH_CACHE_TTL_MS) return hit.payload;
+  const payload = buildGraphPayload(agentIdParam, { limit, minSynapse, at });
+  graphPayloadCache.set(key, { at: Date.now(), payload });
+  return payload;
+}
+
+function buildVitalsPayload(agentIdParam, { limit = 1500, minSynapse = 0.22, at = null } = {}) {
+  const graphData = buildGraphPayloadCached(agentIdParam, { limit, minSynapse, at });
   if (!graphData) return null;
 
   const warnings = [];
@@ -641,6 +955,18 @@ function buildVitalsPayload(agentIdParam) {
     );
   }
 
+  // 4b. Render-cap truncation: which workspaces are absent from the canvas
+  if (graphData.stats.truncated) {
+    warnings.push({
+      id: "render_cap_truncated",
+      severity: "info",
+      title: `${graphData.stats.totalActive - graphData.stats.returnedNodes} engrams hidden by the ${graphData.stats.renderCap}-node render cap`,
+      detail: graphData.stats.hiddenAgents?.length
+        ? `Workspaces with nothing rendered: ${graphData.stats.hiddenAgents.join(", ")}. Select one workspace to see its full graph.`
+        : "Every workspace contributes nodes; only the lowest-priority engrams are left out.",
+    });
+  }
+
   // 5. Live OmO Peer Mesh & Subscription / Cache Status
   const peersDb = readJsonSafe(PEERS_FILE, { peers: {} });
   const livePeers = Object.values(peersDb?.peers || {}).filter((p) => p && isPidAlive(p.pid));
@@ -659,7 +985,8 @@ function buildVitalsPayload(agentIdParam) {
   }
 
   // 6. OmO Background Facts / Reflection Receipts
-  // 6a. Cortex v2.6 recall telemetry (last 24h): injection rate and context-novelty gate activity
+  // 6a. Recall telemetry (last 24h): injection rate and context-novelty gate activity
+  let recallBudget = null;
   {
     let decisions = 0;
     let injectedTurns = 0;
@@ -692,9 +1019,10 @@ function buildVitalsPayload(agentIdParam) {
     }
     okChecks.push(
       decisions > 0
-        ? `Cortex v2.6 recall (24h): ${injectedTurns}/${decisions} turns injected (${chunks} chunks), ${redundantSkipped} already-in-context chunks suppressed by the novelty gate`
-        : "Cortex v2.6 recall telemetry: no live recall decisions in the last 24h yet"
+        ? `Cortex ${VERSION_SHORT} recall (24h): ${injectedTurns}/${decisions} turns injected (${chunks} chunks), ${redundantSkipped} already-in-context chunks suppressed by the novelty gate`
+        : `Cortex ${VERSION_SHORT} recall telemetry: no live recall decisions in the last 24h yet`
     );
+    recallBudget = { windowHours: 24, decisions, injectedTurns, chunks, redundantSkipped };
   }
   if (graphData.stats.lastFacts) {
     okChecks.push(
@@ -705,6 +1033,60 @@ function buildVitalsPayload(agentIdParam) {
     okChecks.push(
       `Latest reflection (${graphData.stats.lastReflection.runId}): ${graphData.stats.lastReflection.event} at ${graphData.stats.lastReflection.at.slice(0, 19)}Z`
     );
+  }
+
+  // 4c. Novelty of the rendered circuit: edges that touch an engram inside the labile window.
+  okChecks.push(
+    `Novelty markers: ${graphData.stats.novelSynapses ?? 0} of ${graphData.stats.totalSynapses} edges touch an engram formed or recalled within the 1-hour window`
+  );
+
+  // 7. Playground harness outcomes. A failed proof is a real memory-integrity signal, so it
+  // degrades health; an unavailable backend is only an advisory.
+  const harnessRuns = readHarnessRuns();
+  const harnessSummary = summarizeHarnessRuns(harnessRuns);
+  if (harnessSummary.total > 0) {
+    okChecks.push(
+      `Playground harness (24h): ${harnessSummary.passed} pass / ${harnessSummary.failed} fail / ${harnessSummary.unavailable} unavailable / ${harnessSummary.refused} awaiting confirmation` +
+        (harnessSummary.lastRun ? `; last run ${harnessSummary.lastRun.test} -> ${harnessSummary.lastRun.verdict}` : "")
+    );
+    const dayAgo = Date.now() - 24 * 3600 * 1000;
+    // Only tests that prove something about the memory itself can degrade cognitive health.
+    // vitals_check reports the health verdict, so counting its own failures would be a loop:
+    // one degraded reading would keep every later reading degraded.
+    const INTEGRITY_TESTS = new Set(["ingest_proof", "reconsolidate_before_after", "temporal_scrub"]);
+    const failures = harnessRuns.filter(
+      (r) => r?.verdict === "fail" && INTEGRITY_TESTS.has(r.test) && Date.parse(r.at) >= dayAgo
+    );
+    const otherFailures = harnessRuns.filter(
+      (r) => r?.verdict === "fail" && !INTEGRITY_TESTS.has(r.test) && Date.parse(r.at) >= dayAgo
+    );
+    if (failures.length > 0) {
+      warnings.push({
+        id: "harness_failures",
+        severity: "warn",
+        title: `${failures.length} memory-integrity test(s) failed in the last 24h`,
+        detail: failures.slice(0, 3).map((f) => `${f.test}: ${f.summary}`).join(" | "),
+      });
+    }
+    if (otherFailures.length > 0) {
+      warnings.push({
+        id: "harness_other_failures",
+        severity: "info",
+        title: `${otherFailures.length} other harness test(s) reported a problem in the last 24h`,
+        detail: otherFailures.slice(0, 3).map((f) => `${f.test}: ${f.summary}`).join(" | "),
+      });
+    }
+    const unavailable = harnessRuns.filter((r) => r?.verdict === "unavailable" && Date.parse(r.at) >= dayAgo);
+    if (unavailable.length > 0) {
+      warnings.push({
+        id: "harness_backends_unavailable",
+        severity: "info",
+        title: `${unavailable.length} harness test(s) could not run for lack of a backend`,
+        detail: unavailable.slice(0, 3).map((f) => `${f.test}: ${f.summary}`).join(" | "),
+      });
+    }
+  } else {
+    okChecks.push("Playground harness: no runs recorded in the last 24h (open the Test Harness tab to prove each mechanism)");
   }
 
   const health = warnings.some((w) => w.severity === "critical")
@@ -719,10 +1101,12 @@ function buildVitalsPayload(agentIdParam) {
     warnings,
     okChecks,
     livePeers,
+    harness: harnessSummary,
+    recallBudget,
   };
 }
 
-function buildCognitionPayload(agentIdParam) {
+function buildCognitionPayload(agentIdParam, { limit = 1500, at = null } = {}) {
   const allSlugs = discoverAgentSlugs();
   const isAll = !agentIdParam || agentIdParam === "all";
   const targetSlugs = isAll ? allSlugs : allSlugs.includes(agentIdParam) ? [agentIdParam] : [];
@@ -779,7 +1163,7 @@ function buildCognitionPayload(agentIdParam) {
     .sort((a, b) => String(b.created).localeCompare(String(a.created)))
     .slice(0, 40);
 
-  const vitals = buildVitalsPayload(agentIdParam);
+  const vitals = buildVitalsPayload(agentIdParam, { limit, at });
 
   return {
     agentId: isAll ? "all" : targetSlugs[0],
@@ -832,6 +1216,674 @@ function runHybridSearchAcross(agentIdParam, query, limit = 12) {
 
   merged.sort((a, b) => b.scores.hybrid - a.scores.hybrid);
   return merged.slice(0, limit);
+}
+
+// ─── Playground: capabilities, test harness, timeline, notes ───
+// Two backends exist and they are not interchangeable. The OmO file engine answers
+// ingest / search / reconsolidate / timeline directly; the dream cycle and procedural
+// layer only exist in the PostgreSQL Cortex API, so those tests proxy and report
+// honestly when no API is wired up. Nothing here invents a result it cannot obtain.
+function parseTimeParam(value) {
+  if (!value) return null;
+  const asNumber = Number(value);
+  if (Number.isFinite(asNumber) && asNumber > 1e12) return asNumber;
+  const parsed = Date.parse(String(value));
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
+function parseRenderQuery(urlObj) {
+  return {
+    limit: Math.min(Math.max(parseInt(urlObj.searchParams.get("limit") || "1500", 10), 10), 5000),
+    minSynapse: Math.min(Math.max(parseFloat(urlObj.searchParams.get("minSynapse") || "0.22"), 0.1), 0.9),
+    at: parseTimeParam(urlObj.searchParams.get("at")),
+  };
+}
+
+const HARNESS_TESTS = [
+  {
+    id: "ingest_proof",
+    title: "Ingest a sample fact and prove it becomes recallable",
+    mechanism: "CA1 novelty gate + Dentate Gyrus encoding",
+    backend: "omo-file",
+    mutates: true,
+    whatSuccessLooksLike:
+      "A new engram id is returned, the node shows up in the graph payload, and a search for its nonce ranks it with a real DG similarity.",
+  },
+  {
+    id: "search_breakdown",
+    title: "Run a query and inspect the hybrid score factors",
+    mechanism: "6-factor recall (semantic, DG, BM25, recency, emotional, Kuramoto phase)",
+    backend: "omo-file",
+    mutates: false,
+    whatSuccessLooksLike:
+      "Ranked hits with every factor broken out. When a Cortex API is wired up, the PostgreSQL 7-factor score (cosine, text, recency, resonance, priority, emotional, CA3) is shown beside it.",
+  },
+  {
+    id: "reconsolidate_before_after",
+    title: "Reconsolidate one engram and measure the change",
+    mechanism: "1-hour labile window + belief update, old version kept in history",
+    backend: "omo-file",
+    mutates: true,
+    whatSuccessLooksLike:
+      "A successor id replaces the target, resonance/priority/degree are reported before and after, and the previous text stays reachable through the time slider.",
+  },
+  {
+    id: "dream_mini_cycle",
+    title: "Run a mini dream cycle (SWS or REM only)",
+    mechanism: "resonance decay, adaptive pruning, consolidation, free association",
+    backend: "cortex-api",
+    mutates: true,
+    whatSuccessLooksLike:
+      "DreamStats come back: phase1_resonanceUpdated, phase2 pruned counts, phase4_novelSynapses, plus memory/synapse totals before and after.",
+  },
+  {
+    id: "procedural_recall",
+    title: "Recall procedural memory for a task context",
+    mechanism: "trigger / domain / semantic match with proficiency and success rate",
+    backend: "cortex-api",
+    mutates: false,
+    whatSuccessLooksLike:
+      "Matches with matchType, relevanceScore, proficiency, executionCount, and successRate.",
+  },
+  {
+    id: "temporal_scrub",
+    title: "Rebuild the graph as of a past instant",
+    mechanism: "valid_from / valid_until reconstruction from stored history",
+    backend: "omo-file",
+    mutates: false,
+    whatSuccessLooksLike:
+      "Node and edge counts change across checkpoints, and superseded engrams reappear at timestamps before their supersession.",
+  },
+  {
+    id: "vitals_check",
+    title: "Recompute hippocampal vitals",
+    mechanism: "novelty separation, synapse density, provenance federation, recall telemetry",
+    backend: "omo-file",
+    mutates: false,
+    whatSuccessLooksLike: "A health verdict with the warning and ok-check lists the panel shows.",
+  },
+];
+
+function harnessCatalog() {
+  return HARNESS_TESTS.map((t) => ({ ...t, available: t.backend === "omo-file" ? !engineError : true }));
+}
+
+function readHarnessRuns() {
+  const runs = readJsonSafe(HARNESS_LOG, []);
+  return Array.isArray(runs) ? runs : [];
+}
+
+// The stored log is read on every vitals build, so it keeps a compact view: long result
+// arrays are sampled and big strings clipped. The HTTP response still carries full detail.
+function compactDetail(detail) {
+  if (!detail || typeof detail !== "object") return detail;
+  const CLIP = 240;
+  const walk = (value, key) => {
+    if (Array.isArray(value)) {
+      const keep = ["attempts", "samples", "local", "results", "warnings", "okChecks", "hiddenAgents"];
+      if (keep.includes(key)) return value.slice(0, 3).map((v) => walk(v, ""));
+      return value.map((v) => walk(v, ""));
+    }
+    if (value && typeof value === "object") {
+      const out = {};
+      for (const [k, v] of Object.entries(value)) out[k] = walk(v, k);
+      return out;
+    }
+    if (typeof value === "string" && value.length > CLIP) {
+      return `${value.slice(0, CLIP)}...`;
+    }
+    return value;
+  };
+  return walk(detail, "");
+}
+
+function appendHarnessRun(run) {
+  try {
+    const runs = readHarnessRuns();
+    runs.unshift({ ...run, detail: compactDetail(run.detail), stored: true });
+    writeJsonAtomic(HARNESS_LOG, runs.slice(0, MAX_HARNESS_RUNS));
+  } catch (err) {
+    console.error(`[cortex-dashboard] harness log write failed: ${err?.message || err}`);
+  }
+  return run;
+}
+
+function summarizeHarnessRuns(runs, withinMs = 24 * 3600 * 1000) {
+  const cutoff = Date.now() - withinMs;
+  const recent = runs.filter((r) => Date.parse(r?.at) >= cutoff);
+  const count = (v) => recent.filter((r) => r.verdict === v).length;
+  return {
+    total: recent.length,
+    passed: count("pass"),
+    failed: count("fail"),
+    unavailable: count("unavailable"),
+    refused: count("refused"),
+    lastRun: recent[0] || null,
+  };
+}
+
+let apiProbeCache = { at: 0, payload: null };
+
+async function fetchJsonWithTimeout(url, options = {}, timeoutMs = 4000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const res = await fetch(url, { ...options, signal: controller.signal });
+    const text = await res.text();
+    let body = null;
+    try {
+      body = JSON.parse(text);
+    } catch {
+      body = { raw: text.slice(0, 400) };
+    }
+    return { ok: res.ok, status: res.status, body };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+// baseUrl resolution order: request body/param, then CORTEX_DASHBOARD_API_URL / --api.
+async function probeApiBackend(baseUrl = API_BASE_URL) {
+  const root = String(baseUrl || "").replace(/\/+$/, "");
+  if (!root) {
+    return {
+      configured: false,
+      reachable: false,
+      error: "no Cortex API configured (start one, then pass --api http://127.0.0.1:4000 or set CORTEX_DASHBOARD_API_URL)",
+    };
+  }
+  if (apiProbeCache.payload && apiProbeCache.baseUrl === root && Date.now() - apiProbeCache.at < API_PROBE_TTL_MS) {
+    return apiProbeCache.payload;
+  }
+  let payload;
+  try {
+    const health = await fetchJsonWithTimeout(`${root}/api/v1/health`, {}, 2500);
+    if (!health.ok) throw new Error(`health responded ${health.status}`);
+    let dbConnected = null;
+    try {
+      const status = await fetchJsonWithTimeout(`${root}/api/v1/status?agentId=${encodeURIComponent("cortex")}`, {}, 4000);
+      dbConnected = status.ok;
+    } catch {
+      dbConnected = false;
+    }
+    payload = { configured: true, reachable: true, baseUrl: root, health: health.body, dbConnected, error: null };
+  } catch (err) {
+    payload = {
+      configured: true,
+      reachable: false,
+      baseUrl: root,
+      dbConnected: false,
+      error: `${root} unreachable: ${err?.name === "AbortError" ? "timed out" : err?.message || err}`,
+    };
+  }
+  apiProbeCache = { at: Date.now(), baseUrl: root, payload };
+  return payload;
+}
+
+function capabilitiesPayload(baseUrl = API_BASE_URL) {
+  return {
+    engine: engineStatus(),
+    fileEngine: {
+      backend: "omo-file",
+      ingest: !engineError,
+      search: !engineError,
+      reconsolidate: !engineError,
+      timeline: !engineError,
+      dreamCycle: false,
+      procedural: false,
+      note:
+        "The OmO file engine has no dream cycle and no procedural layer; those live in the PostgreSQL Cortex API and are proxied when reachable.",
+    },
+    api: { configured: Boolean(API_BASE_URL), baseUrl: API_BASE_URL || null },
+    harness: harnessCatalog(),
+    evidence: { dir: EVIDENCE_DIR, harnessLog: HARNESS_LOG, notes: NOTES_FILE, snapshots: SNAPSHOT_DIR },
+    version: VERSION,
+  };
+}
+
+function pickHarnessAgent(agentIdParam) {
+  const slugs = discoverAgentSlugs();
+  if (agentIdParam && agentIdParam !== "all" && slugs.includes(agentIdParam)) return agentIdParam;
+  return slugs[0] || null;
+}
+
+// Cheap per-node snapshot for before/after harness comparisons. Synapse degree here is
+// neighbours above the default 0.22 DG threshold inside the same workspace, which costs one
+// O(n) pass instead of rebuilding the whole multi-workspace graph payload per attempt.
+function nodeSnapshotsOf(slug, ids) {
+  const g = getOrLoadGraph(slug);
+  if (!g) return [];
+  const wanted = new Set(ids.map((id) => Number(id)));
+  const out = [];
+  for (const nd of g.nodes) {
+    if (!wanted.has(Number(nd.id))) continue;
+    let degree = 0;
+    for (const other of g.nodes) {
+      if (other.id === nd.id) continue;
+      if (sparseOverlap(nd.sparse, other.sparse) >= 0.22) degree++;
+    }
+    const prov = classifyProvenance(nd);
+    out.push({
+      id: `${slug}::${nd.id}`,
+      numericId: nd.id,
+      preview: String(nd.content || "").slice(0, 220),
+      priority: nd.priority,
+      resonanceScore: Number(Number(nd.resonance ?? 0).toFixed(2)),
+      emotionalBoost: Number(Number(nd.emotionalBoost ?? 0).toFixed(3)),
+      degree,
+      provenance: prov,
+      domain: classifyDomain(nd, prov, classifyCategory(nd.content, nd.source)),
+      createdAt: new Date(nd.createdMs).toISOString(),
+    });
+  }
+  return out;
+}
+
+async function runHarnessTest(testId, opts = {}) {
+  const started = Date.now();
+  // Read-only tests describe every workspace, so "all" has to reach the builders instead of
+  // silently collapsing to whichever workspace happens to sort first. Mutating tests need a
+  // concrete store, which pickHarnessAgent resolves.
+  const ALL_SAFE = ["vitals_check", "temporal_scrub", "search_breakdown"];
+  const requested = String(opts.agentId || "all");
+  const agentId = ALL_SAFE.includes(testId) ? requested : pickHarnessAgent(requested);
+  const base = { id: `run-${started}-${Math.random().toString(36).slice(2, 7)}`, at: new Date(started).toISOString(), test: testId, agentId };
+
+  const finish = (verdict, summary, detail = {}, extra = {}) =>
+    appendHarnessRun({ ...base, verdict, summary, durationMs: Date.now() - started, detail, ...extra });
+
+  if (!HARNESS_TESTS.some((t) => t.id === testId)) {
+    return finish("fail", `unknown harness test '${testId}'`, { known: HARNESS_TESTS.map((t) => t.id) });
+  }
+
+  const needsEngine = ["ingest_proof", "search_breakdown", "reconsolidate_before_after", "temporal_scrub", "vitals_check"].includes(testId);
+  if (needsEngine && engineError) {
+    return finish("unavailable", `Cortex engine unavailable: ${engineStatus().error}`, engineStatus());
+  }
+  if (!agentId) return finish("fail", "no agent memory workspace found on disk", {});
+  if (ALL_SAFE.includes(testId) && discoverAgentSlugs().length === 0) {
+    return finish("fail", "no agent memory workspace found on disk", {});
+  }
+
+  if (testId === "ingest_proof" || testId === "reconsolidate_before_after") {
+    if (opts.confirm !== true) {
+      return finish("refused", "write not confirmed: this test mutates the live memory store", {
+        requirement: "send confirm: true to run it",
+        agentIdNote: `target resolved to '${agentId}' (first workspace on disk); pass agentId to choose another`,
+      }, { needsConfirm: true });
+    }
+  }
+
+  // Only the two mutating tests need a concrete graph instance; the read-only ones go through
+  // the builders, which understand "all".
+  const needsConcreteGraph = testId === "ingest_proof" || testId === "reconsolidate_before_after";
+  const g = needsConcreteGraph ? getOrLoadGraph(agentId) : null;
+  if (needsConcreteGraph && !g) return finish("fail", `workspace '${agentId}' could not be indexed`, {});
+
+  try {
+    if (testId === "ingest_proof") {
+      const nonce = `harness-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+      const content =
+        opts.content?.trim() ||
+        `Dashboard harness verification ${nonce}: the playground ingest path encoded, gated, and stored this engram, ` +
+        `and recall can still find it by its nonce token (source: agent suggestion, not a user decision).`;
+      const before = g.nodes.length;
+      const res = g.ingest(content, HARNESS_SOURCE);
+      g.ensureIndexed(g.agentDir);
+      graphPayloadCache.clear();
+
+      if (res.status === "refused_duplicate") {
+        return finish("pass", "CA1 novelty gate refused a near-duplicate instead of storing it", {
+          gate: "refused_duplicate",
+          noveltyScore: res.noveltyScore,
+          existingId: res.existingId,
+          existingPreview: res.existingPreview,
+        }, { gateRefused: true });
+      }
+
+      // Proof of memory: the engram must be indexed, findable, and rendered.
+      let inGraph = null;
+      let searchHit = null;
+      const attempts = [];
+      for (let attempt = 0; attempt < 4; attempt++) {
+        const nodes = nodeSnapshotsOf(agentId, [res.id]);
+        inGraph = nodes.find((n) => n.numericId === res.id) || null;
+        const hits = runHybridSearchAcross(agentId, nonce, 10).filter((h) => h.numericId === res.id);
+        searchHit = hits[0] || null;
+        attempts.push({ attempt, indexed: Boolean(inGraph), recalled: Boolean(searchHit) });
+        if (inGraph && searchHit) break;
+        await new Promise((r) => setTimeout(r, 250));
+      }
+      // One rendered check, because this is the expensive call in the test.
+      const renderedPayload = buildGraphPayload(agentId, { limit: opts.limit || 1500, minSynapse: 0.22 });
+      const renderedNode = renderedPayload?.nodes?.find((n) => n.numericId === res.id && n.agentSlug === agentId) || null;
+
+      const passed = Boolean(inGraph && searchHit && renderedNode);
+      return finish(
+        passed ? "pass" : "fail",
+        passed
+          ? `engram ${agentId}::${res.id} stored, rendered, and recalled by nonce in ${Date.now() - started}ms`
+          : `engram ${agentId}::${res.id} stored but ${!renderedNode ? "is not in the rendered graph" : inGraph ? "was not recalled by nonce" : "was never indexed"}`,
+        {
+          ingestedId: res.id,
+          salience: res.salience,
+          nodesBefore: before,
+          nodesAfter: g.nodes.length,
+          nonce,
+          indexed: inGraph,
+          rendered: renderedNode,
+          recall: searchHit,
+          attempts,
+        },
+        { cleanup: { agentSlug: agentId, id: res.id, source: HARNESS_SOURCE } }
+      );
+    }
+
+    if (testId === "search_breakdown") {
+      const query = String(opts.query || "cortex architecture decision").trim();
+      const local = runHybridSearchAcross(agentId, query, opts.limit || 10);
+      const qualified = local.filter((h) => h.qualified).length;
+      const api = await probeApiBackend(opts.apiBaseUrl || API_BASE_URL);
+      let remote = null;
+      if (api.reachable) {
+        try {
+          const res = await fetchJsonWithTimeout(
+            `${api.baseUrl}/api/v1/search`,
+            { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ agentId: opts.apiAgentId || agentId, query, limit: opts.limit || 10 }) },
+            8000
+          );
+          remote = res.ok ? res.body : { error: `status ${res.status}`, body: res.body };
+        } catch (err) {
+          remote = { error: String(err?.message || err) };
+        }
+      }
+      return finish(
+        local.length > 0 ? "pass" : "fail",
+        `${local.length} local hits (${qualified} above the 0.34 gate)${remote ? `, ${remote.results?.length ?? 0} from the Cortex API` : ", Cortex API not reachable"}`,
+        { query, weightsUsed: remote ? "postgres 7-factor available" : "file-engine 6-factor only", local, api, remote }
+      );
+    }
+
+    if (testId === "reconsolidate_before_after") {
+      let targetId = Number(opts.memoryId);
+      if (!Number.isFinite(targetId)) {
+        const query = String(opts.query || "dashboard port").trim();
+        const hits = runHybridSearchAcross(agentId, query, 5).filter((h) => h.agentSlug === agentId);
+        if (hits.length === 0) return finish("fail", `no existing engram to reconsolidate for query '${query}'`, { query });
+        targetId = hits[0].numericId;
+      }
+      const [before] = nodeSnapshotsOf(agentId, [targetId]);
+      if (!before) return finish("fail", `engram ${agentId}::${targetId} is not in the current graph`, { targetId });
+
+      const targetRaw = g.nodes.find((nd) => Number(nd.id) === Number(targetId));
+      const wasLabile = Boolean(
+        targetRaw?.lastRecalledAt && Date.now() - targetRaw.lastRecalledAt <= LABILE_WINDOW_MS
+      );
+      const nextContent =
+        opts.content?.trim() ||
+        `${before.preview} (reconsolidated by the dashboard harness at ${new Date().toISOString()} to prove belief update, not append.)`;
+      const res = g.reconsolidate(targetId, nextContent);
+      g.ensureIndexed(g.agentDir);
+      graphPayloadCache.clear();
+
+      if (res.status !== "reconsolidated") {
+        return finish("fail", `reconsolidation returned status '${res.status}'`, { targetId, res });
+      }
+      const after = nodeSnapshotsOf(agentId, [res.newId]);
+      const successor = after.find((n) => n.numericId === res.newId) || null;
+      const changed = successor && successor.numericId !== before.numericId;
+      return finish(
+        changed ? "pass" : "fail",
+        changed
+          ? `${agentId}::${before.numericId} superseded by ::${res.newId}; resonance ${before.resonanceScore} to ${successor.resonanceScore}, degree ${before.degree} to ${successor.degree}`
+          : "successor id returned but it is not rendered in the graph",
+        {
+          targetId,
+          successorId: res.newId,
+          artifactId: res.artifactId,
+          wasLabile,
+          before,
+          after: successor,
+          delta: successor
+            ? {
+                resonance: Number((successor.resonanceScore - before.resonanceScore).toFixed(2)),
+                priority: successor.priority - before.priority,
+                degree: successor.degree - before.degree,
+                emotionalBoost: Number((successor.emotionalBoost - before.emotionalBoost).toFixed(3)),
+              }
+            : null,
+          previousTextStillReachable: "yes: scrub the time slider to a timestamp before this run",
+        }
+      );
+    }
+
+    if (testId === "temporal_scrub") {
+      const timeline = buildTimelinePayload(agentId);
+      const nowPayload = buildGraphPayload(agentId, { limit: 5000, minSynapse: 0.22 });
+      const samples = [];
+      const checkpoints = (timeline.markers || []).slice(0, 6);
+      for (const mark of checkpoints) {
+        const past = buildGraphPayload(agentId, { limit: 5000, minSynapse: 0.22, at: mark.atMs });
+        samples.push({
+          at: new Date(mark.atMs).toISOString(),
+          marker: mark.label,
+          nodes: past ? past.stats.returnedNodes : 0,
+          edges: past ? past.stats.totalSynapses : 0,
+          restored: past ? past.stats.restoredSuperseded : 0,
+          hiddenAfterDate: past ? past.stats.hiddenAfterDate : 0,
+        });
+      }
+      const varies = samples.some((s) => s.nodes !== (nowPayload ? nowPayload.stats.returnedNodes : 0));
+      return finish(
+        samples.length > 0 ? "pass" : "fail",
+        `${samples.length} historical checkpoints; ${varies ? "node counts change across time" : "counts identical so far (little stored history)"}`,
+        {
+          now: nowPayload ? { nodes: nowPayload.stats.returnedNodes, edges: nowPayload.stats.totalSynapses } : null,
+          samples,
+          note: "pre/post SWS and pre/post REM markers only exist for dream cycles captured through the Cortex API; without it the timeline shows real consolidation runs",
+        }
+      );
+    }
+
+    if (testId === "vitals_check") {
+      const vitals = buildVitalsPayload(agentId, { limit: opts.limit || 1500, minSynapse: opts.minSynapse || 0.22 });
+      if (!vitals) return finish("fail", "vitals could not be computed", {});
+      return finish(
+        vitals.health === "healthy" ? "pass" : "fail",
+        `health ${vitals.health}: ${vitals.warnings.length} advisory, ${vitals.okChecks.length} checks passed`,
+        vitals
+      );
+    }
+
+    if (testId === "dream_mini_cycle") {
+      const cycleType = ["sws_only", "rem_only", "resonance_only", "pruning_only", "consolidation_only", "full"].includes(opts.cycleType)
+        ? opts.cycleType
+        : "sws_only";
+      const api = await probeApiBackend(opts.apiBaseUrl || API_BASE_URL);
+      if (!api.reachable) {
+        return finish("unavailable", `dream cycle needs the Cortex API (${api.error})`, {
+          cycleType,
+          howToEnable: "npx tsx src/index.ts, then node dashboard/server.mjs --api http://127.0.0.1:4000 --daemon",
+          requires: "CORTEX_API_PORT database + embedding keys; the OmO file engine has no dream cycle",
+        });
+      }
+      const before = await fetchJsonWithTimeout(`${api.baseUrl}/api/v1/status?agentId=${encodeURIComponent(opts.apiAgentId || agentId)}`, {}, 6000);
+      const res = await fetchJsonWithTimeout(
+        `${api.baseUrl}/api/v1/dream`,
+        { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ agentId: opts.apiAgentId || agentId, cycleType }) },
+        120000
+      );
+      const after = await fetchJsonWithTimeout(`${api.baseUrl}/api/v1/status?agentId=${encodeURIComponent(opts.apiAgentId || agentId)}`, {}, 6000);
+      const ok = res.ok && res.body?.stats;
+      return finish(
+        ok ? "pass" : "fail",
+        ok ? `${cycleType} cycle completed in ${res.body.stats.totalDurationMs ?? "?"}ms` : `dream cycle failed: ${res.status} ${JSON.stringify(res.body).slice(0, 160)}`,
+        { cycleType, stats: res.body?.stats || null, apiError: res.body?.error || null, before: before.body || null, after: after.body || null }
+      );
+    }
+
+    if (testId === "procedural_recall") {
+      const taskContext = String(opts.taskContext || opts.query || "deploy the dashboard alongside the API server").trim();
+      const api = await probeApiBackend(opts.apiBaseUrl || API_BASE_URL);
+      if (!api.reachable) {
+        return finish("unavailable", `procedural recall needs the Cortex API (${api.error})`, {
+          taskContext,
+          howToEnable: "npx tsx src/index.ts with a pgvector database, then pass --api http://127.0.0.1:4000",
+          requires: "procedural_memories table; the OmO file engine has no procedural layer",
+        });
+      }
+      const res = await fetchJsonWithTimeout(
+        `${api.baseUrl}/api/v1/procedural/retrieve`,
+        { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ agentId: opts.apiAgentId || agentId, taskContext, limit: opts.limit || 5 }) },
+        15000
+      );
+      const results = res.body?.results || [];
+      return finish(
+        res.ok ? "pass" : "fail",
+        res.ok ? `${results.length} procedural matches for '${taskContext.slice(0, 48)}'` : `procedural retrieve failed: ${res.status} ${JSON.stringify(res.body).slice(0, 140)}`,
+        { taskContext, results }
+      );
+    }
+
+    return finish("fail", `unknown harness test '${testId}'`, { known: HARNESS_TESTS.map((t) => t.id) });
+  } catch (err) {
+    return finish("fail", `harness test threw: ${err?.message || err}`, { stack: String(err?.stack || "").slice(0, 800) });
+  }
+}
+
+// Timeline positions come from things that actually happened: consolidation receipts, the
+// OmO dream marker, and every stored supersession. Nothing is interpolated.
+function buildTimelinePayload(agentIdParam) {
+  const slugs = discoverAgentSlugs();
+  const isAll = !agentIdParam || agentIdParam === "all";
+  const targetSlugs = isAll ? slugs : slugs.includes(agentIdParam) ? [agentIdParam] : [];
+  if (!isAll && targetSlugs.length === 0) return null;
+
+  const markers = [];
+  let oldestMs = null;
+  let newestMs = null;
+  let supersededTotal = 0;
+
+  for (const slug of targetSlugs) {
+    const g = getOrLoadGraph(slug);
+    for (const nd of g ? g.nodes : []) {
+      if (!Number.isFinite(nd.createdMs)) continue;
+      if (oldestMs === null || nd.createdMs < oldestMs) oldestMs = nd.createdMs;
+      if (newestMs === null || nd.createdMs > newestMs) newestMs = nd.createdMs;
+    }
+    const meta = readAgentRuntimeMeta(slug);
+    supersededTotal += meta.supersededCount;
+
+    for (const r of meta.receipts) {
+      const atMs = Date.parse(r?.at || "");
+      if (!Number.isFinite(atMs)) continue;
+      markers.push({
+        atMs,
+        kind: `consolidation:${r.kind}`,
+        label: `${r.kind} ${r.event}${r.runId ? ` (${String(r.runId).slice(0, 18)})` : ""}`,
+        agentSlug: slug,
+        detail: r.reason || r.sha || null,
+      });
+    }
+
+    for (const art of meta.artifacts) {
+      const atMs = Date.parse(art?.supersededAt || "");
+      if (!Number.isFinite(atMs)) continue;
+      markers.push({
+        atMs,
+        kind: "reconsolidation",
+        label: `superseded ::${art.memoryId}${art.wasLabile ? " (labile)" : " (stable)"}`,
+        agentSlug: slug,
+        detail: String(art.previousContent || "").slice(0, 120),
+      });
+    }
+
+    const dreamState = readJsonSafe(path.join(MEM_AGENTS_ROOT, slug, "runtime", "dream", "state.json"), null);
+    const dreamMs = Date.parse(dreamState?.last_dream_at || "");
+    if (Number.isFinite(dreamMs)) {
+      markers.push({
+        atMs: dreamMs,
+        kind: "dream",
+        label: `last OmO consolidation run (${String(dreamState.lastRunId || "unknown").slice(0, 24)})`,
+        agentSlug: slug,
+        detail: "file-store reflection pass; SWS/REM phases are a Cortex API concept and are not recorded here",
+      });
+    }
+  }
+
+  markers.sort((a, b) => b.atMs - a.atMs);
+  const capped = markers.slice(0, 200);
+  const now = Date.now();
+
+  return {
+    agentId: isAll ? "all" : targetSlugs[0],
+    now: new Date(now).toISOString(),
+    oldest: oldestMs ? new Date(oldestMs).toISOString() : null,
+    newest: newestMs ? new Date(newestMs).toISOString() : null,
+    oldestMs,
+    newestMs,
+    supersededTotal,
+    markers: capped.map((m) => ({ ...m, at: new Date(m.atMs).toISOString() })),
+    phasesAvailable: false,
+    note:
+      "Scrubbing rebuilds the graph from valid_from / valid_until history. SWS/REM phase markers appear only after a dream cycle run through the Cortex API.",
+  };
+}
+
+function readNotes() {
+  const doc = readJsonSafe(NOTES_FILE, null);
+  if (doc && typeof doc.text === "string") return doc;
+  return { updatedAt: null, text: "", runs: [] };
+}
+
+// Removes only engrams the harness itself created, matched by their source tag, so a
+// playground experiment can be rolled back without ever touching a real memory. Reconsolidation
+// history (cortex-artifacts.json) is left intact: it is the record of what happened.
+function cleanupHarnessNodes(agentSlug, ids) {
+  if (engineError) return { ok: false, error: engineStatus().error };
+  const slugs = discoverAgentSlugs();
+  if (!slugs.includes(agentSlug)) return { ok: false, error: `workspace '${agentSlug}' not found` };
+  const wanted = new Set((ids || []).map((id) => Number(id)).filter(Number.isFinite));
+  if (wanted.size === 0) return { ok: false, error: "no ids supplied" };
+
+  const file = path.join(MEM_AGENTS_ROOT, agentSlug, "runtime", "cortex-nodes.json");
+  const custom = readJsonSafe(file, []);
+  if (!Array.isArray(custom)) return { ok: false, error: `${file} is not readable as a list` };
+
+  const isHarnessOwned = (item) => {
+    const src = String(item?.source || "");
+    return src === HARNESS_SOURCE || src.startsWith(`reconsolidated:${HARNESS_SOURCE}`);
+  };
+  const kept = custom.filter((item) => !(isHarnessOwned(item) && wanted.has(Number(item.id))));
+  const removed = custom.length - kept.length;
+
+  if (removed > 0) writeJsonAtomic(file, kept);
+
+  // Supersession records for the removed engrams would otherwise point at ids that no
+  // longer exist, leaving phantom markers on the timeline.
+  const artifactsFile = path.join(MEM_AGENTS_ROOT, agentSlug, "runtime", "cortex-artifacts.json");
+  const arts = readJsonSafe(artifactsFile, []);
+  let removedArtifacts = 0;
+  if (Array.isArray(arts) && arts.length > 0) {
+    const keptArts = arts.filter((art) => !isHarnessOwned({ source: art?.previousSource }));
+    removedArtifacts = arts.length - keptArts.length;
+    if (removedArtifacts > 0) writeJsonAtomic(artifactsFile, keptArts);
+  }
+
+  const g = getOrLoadGraph(agentSlug);
+  if (g) {
+    g.lastIndexedMs = 0;
+    g.lastSignature = "";
+    g.ensureIndexed(g.agentDir);
+  }
+  graphPayloadCache.clear();
+  return {
+    ok: true,
+    removed,
+    removedArtifacts,
+    remainingHarnessNodes: kept.filter(isHarnessOwned).length,
+    file,
+  };
 }
 
 // ─── HTTP Helpers ───
@@ -917,22 +1969,46 @@ const server = http.createServer(async (req, res) => {
     }
 
     // REST API v1
+    // With no engine, every memory-touching route would throw deep inside the indexer.
+    // Health, capabilities, and the harness stay live so the operator sees the reason.
+    if (
+      engineError &&
+      pathname.startsWith("/api/v1/") &&
+      pathname !== "/api/v1/health" &&
+      pathname !== "/api/v1/capabilities" &&
+      pathname !== "/api/v1/harness/run" &&
+      !pathname.startsWith("/api/v1/notes")
+    ) {
+      sendJson(res, 503, { error: "cortex_engine_unavailable", ...engineStatus() });
+      return;
+    }
+
     if (req.method === "GET" && pathname === "/api/v1/health") {
-      const slugs = discoverAgentSlugs();
+      const slugs = engineError ? [] : discoverAgentSlugs();
       let totalNeurons = 0;
       for (const s of slugs) {
         const g = getOrLoadGraph(s);
         if (g) totalNeurons += g.nodes.length;
       }
       sendJson(res, 200, {
-        status: "ok",
-        service: "CORTEX v2.5 Live 3D Hippocampal Dashboard",
-        version: "2.5.0-omo",
+        status: engineError ? "engine_unavailable" : "ok",
+        service: "CORTEX Live 3D Hippocampal Dashboard",
+        version: VERSION,
         enginePath: EXT_PATH,
+        engine: engineStatus(),
         agentsCount: slugs.length,
         totalActiveNeurons: totalNeurons,
+        apiBackend: { configured: Boolean(API_BASE_URL), baseUrl: API_BASE_URL || null },
         pid: process.pid,
       });
+      return;
+    }
+
+    if (req.method === "GET" && pathname === "/api/v1/capabilities") {
+      const payload = capabilitiesPayload();
+      const probe = await probeApiBackend(urlObj.searchParams.get("apiBaseUrl") || API_BASE_URL);
+      payload.api = { ...payload.api, ...probe };
+      sendJson(res, 200, payload);
       return;
     }
 
@@ -970,9 +2046,8 @@ const server = http.createServer(async (req, res) => {
 
     if (req.method === "GET" && pathname === "/api/v1/graph") {
       const agentId = urlObj.searchParams.get("agentId") || "all";
-      const limit = Math.min(Math.max(parseInt(urlObj.searchParams.get("limit") || "1500", 10), 10), 5000);
-      const minSynapse = Math.min(Math.max(parseFloat(urlObj.searchParams.get("minSynapse") || "0.22"), 0.1), 0.9);
-      const payload = buildGraphPayload(agentId, { limit, minSynapse });
+      const { limit, minSynapse, at } = parseRenderQuery(urlObj);
+      const payload = buildGraphPayloadCached(agentId, { limit, minSynapse, at });
       if (!payload) {
         sendJson(res, 404, { error: `Agent '${agentId}' not found` });
         return;
@@ -983,7 +2058,7 @@ const server = http.createServer(async (req, res) => {
 
     if (req.method === "GET" && pathname === "/api/v1/vitals") {
       const agentId = urlObj.searchParams.get("agentId") || "all";
-      const payload = buildVitalsPayload(agentId);
+      const payload = buildVitalsPayload(agentId, parseRenderQuery(urlObj));
       if (!payload) {
         sendJson(res, 404, { error: `Agent '${agentId}' not found` });
         return;
@@ -994,7 +2069,7 @@ const server = http.createServer(async (req, res) => {
 
     if (req.method === "GET" && pathname === "/api/v1/cognition") {
       const agentId = urlObj.searchParams.get("agentId") || "all";
-      const payload = buildCognitionPayload(agentId);
+      const payload = buildCognitionPayload(agentId, parseRenderQuery(urlObj));
       if (!payload) {
         sendJson(res, 404, { error: `Agent '${agentId}' not found` });
         return;
@@ -1014,6 +2089,8 @@ const server = http.createServer(async (req, res) => {
       }
       const t0 = performance.now();
       const results = runHybridSearchAcross(agentId, query, limit);
+      // Qualified hits open their 1-hour labile window, so truncation and labile counts move.
+      graphPayloadCache.clear();
       const elapsedMs = Number((performance.now() - t0).toFixed(2));
       sendJson(res, 200, {
         query,
@@ -1046,6 +2123,7 @@ const server = http.createServer(async (req, res) => {
       }
       const result = g.ingest(content, source);
       g.ensureIndexed(g.agentDir);
+      graphPayloadCache.clear();
       sendJson(res, 200, { agentId, ...result });
       return;
     }
@@ -1077,10 +2155,135 @@ const server = http.createServer(async (req, res) => {
       }
       const result = g.reconsolidate(rawId, content);
       g.ensureIndexed(g.agentDir);
+      graphPayloadCache.clear();
       sendJson(res, 200, {
         agentId,
         compositeNewId: `${agentId}::${result.newId}`,
         ...result,
+      });
+      return;
+    }
+
+    if (req.method === "GET" && pathname === "/api/v1/harness") {
+      const runs = readHarnessRuns();
+      const agentId = urlObj.searchParams.get("agentId") || "all";
+      sendJson(res, 200, {
+        tests: harnessCatalog(),
+        runs: runs.slice(0, 20),
+        summary: summarizeHarnessRuns(runs),
+        evidence: { log: HARNESS_LOG, sourceTag: HARNESS_SOURCE },
+        apiBaseUrl: urlObj.searchParams.get("apiBaseUrl") || API_BASE_URL || null,
+        mutatingTests: HARNESS_TESTS.filter((t) => t.mutates).map((t) => t.id),
+        agentId,
+      });
+      return;
+    }
+
+    if (req.method === "POST" && pathname === "/api/v1/harness/run") {
+      const body = await readBodyJson(req);
+      const testId = String(body?.test || "").trim();
+      if (!testId) {
+        sendJson(res, 400, { error: "test is required", known: HARNESS_TESTS.map((t) => t.id) });
+        return;
+      }
+      const run = await runHarnessTest(testId, {
+        agentId: body?.agentId,
+        query: body?.query,
+        content: body?.content,
+        memoryId: body?.memoryId,
+        cycleType: body?.cycleType,
+        taskContext: body?.taskContext,
+        limit: body?.limit,
+        confirm: body?.confirm === true,
+        apiBaseUrl: body?.apiBaseUrl,
+        apiAgentId: body?.apiAgentId,
+      });
+      // A write-invalidated cache would otherwise show the pre-test graph for up to 5s.
+      graphPayloadCache.clear();
+      sendJson(res, 200, run);
+      return;
+    }
+
+    if (req.method === "POST" && pathname === "/api/v1/harness/cleanup") {
+      const body = await readBodyJson(req);
+      const result = cleanupHarnessNodes(String(body?.agentSlug || ""), Array.isArray(body?.ids) ? body.ids : []);
+      sendJson(res, result.ok ? 200 : 400, result);
+      return;
+    }
+
+    if (req.method === "GET" && pathname === "/api/v1/timeline") {
+      const agentId = urlObj.searchParams.get("agentId") || "all";
+      const payload = buildTimelinePayload(agentId);
+      if (!payload) {
+        sendJson(res, 404, { error: `Agent '${agentId}' not found` });
+        return;
+      }
+      sendJson(res, 200, payload);
+      return;
+    }
+
+    if (pathname === "/api/v1/notes") {
+      if (req.method === "GET") {
+        sendJson(res, 200, readNotes());
+        return;
+      }
+      if (req.method === "POST") {
+        const body = await readBodyJson(req);
+        const text = typeof body?.text === "string" ? body.text : "";
+        if (Buffer.byteLength(text, "utf8") > MAX_NOTES_BYTES) {
+          sendJson(res, 413, { error: `notes exceed ${MAX_NOTES_BYTES} bytes`, path: NOTES_FILE });
+          return;
+        }
+        const doc = { updatedAt: new Date().toISOString(), text, session: body?.session || null };
+        try {
+          writeJsonAtomic(NOTES_FILE, doc);
+        } catch (err) {
+          sendJson(res, 500, { error: `failed to write notes: ${err?.message || err}`, path: NOTES_FILE });
+          return;
+        }
+        sendJson(res, 200, { ...doc, path: NOTES_FILE });
+        return;
+      }
+    }
+
+    if (req.method === "POST" && pathname === "/api/v1/snapshot") {
+      const body = await readBodyJson(req);
+      const agentId = String(body?.agentId || "all");
+      const limit = Math.min(Math.max(parseInt(String(body?.limit ?? 1500), 10) || 1500, 10), 5000);
+      const minSynapse = Math.min(Math.max(parseFloat(String(body?.minSynapse ?? 0.22)) || 0.22, 0.1), 0.9);
+      const at = parseTimeParam(body?.at);
+      const payload = buildGraphPayload(agentId, { limit, minSynapse, at });
+      if (!payload) {
+        sendJson(res, 404, { error: `Agent '${agentId}' not found` });
+        return;
+      }
+      const stamp = new Date().toISOString().replace(/[:.]/g, "-");
+      const file = path.join(SNAPSHOT_DIR, `dashboard-snapshot-${agentId}-${stamp}.json`);
+      const doc = {
+        capturedAt: new Date().toISOString(),
+        asOf: payload.stats.asOf,
+        version: VERSION,
+        engine: engineStatus(),
+        capabilities: capabilitiesPayload(),
+        vitals: buildVitalsPayload(agentId, { limit, minSynapse, at }),
+        timeline: buildTimelinePayload(agentId),
+        graph: payload,
+      };
+      try {
+        writeJsonAtomic(file, doc);
+      } catch (err) {
+        sendJson(res, 500, { error: `snapshot write failed: ${err?.message || err}`, dir: SNAPSHOT_DIR });
+        return;
+      }
+      sendJson(res, 200, {
+        path: file,
+        bytes: fs.statSync(file).size,
+        nodes: payload.stats.returnedNodes,
+        edges: payload.stats.totalSynapses,
+        // The dashboard can hand the same document to the browser as a download, which is
+        // several megabytes, so it is opt-in rather than always attached.
+        ...(body?.respond === true ? { snapshot: doc } : {}),
+        note: "Snapshot lives under .omo/evidence/snapshots so it never lands in a memory repo.",
       });
       return;
     }
@@ -1091,36 +2294,41 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
+server.on("error", (err) => {
+  if (err?.code === "EADDRINUSE") {
+    console.error(
+      `[cortex-dashboard] Port ${PORT} is already in use. The CORTEX REST API defaults to 4000, so ` +
+        `this is not the API unless CORTEX_API_PORT or PORT was set to ${PORT}. If a dashboard ` +
+        `daemon holds it, see it with "--status" and release it with "--stop". To move ports, use ` +
+        `--port <n> or CORTEX_DASHBOARD_PORT — one PID file tracks one daemon, so stop the running ` +
+        `daemon before starting one on another port.`
+    );
+  } else {
+    console.error("[cortex-dashboard] Listen failed:", err?.message || err);
+  }
+  cleanupPid();
+  process.exit(1);
+});
+
 server.listen(PORT, HOST, () => {
   try {
-    fs.mkdirSync(GATEWAY_DIR, { recursive: true });
-    fs.writeFileSync(
-      PID_FILE,
-      JSON.stringify(
-        {
-          pid: process.pid,
-          host: HOST,
-          port: PORT,
-          url: `http://${HOST}:${PORT}`,
-          startedAt: new Date().toISOString(),
-        },
-        null,
-        2
-      ),
-      "utf8"
-    );
+    writePidInfo({
+      pid: process.pid,
+      host: HOST,
+      port: PORT,
+      url: `http://${HOST}:${PORT}`,
+      startedAt: new Date().toISOString(),
+    });
   } catch {
     // ignore
   }
-  console.log(`[cortex-dashboard] CORTEX v2.4 Live 3D Dashboard running at http://${HOST}:${PORT} (PID ${process.pid})`);
+  console.log(`[cortex-dashboard] CORTEX ${VERSION} Live 3D Dashboard running at http://${HOST}:${PORT} (PID ${process.pid})`);
 });
 
 function cleanupPid() {
   try {
-    const info = readJsonSafe(PID_FILE);
-    if (info?.pid === process.pid && fs.existsSync(PID_FILE)) {
-      fs.unlinkSync(PID_FILE);
-    }
+    const info = readPidInfo();
+    if (info?.pid === process.pid) removePidInfo(process.pid);
   } catch {
     // ignore
   }
