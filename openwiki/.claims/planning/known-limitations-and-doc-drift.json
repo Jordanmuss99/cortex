@@ -1,0 +1,136 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:504f9f963710caa4be5dc8613cce1c50231be749c1c0faf47089941e61fdd82b",
+  "claims": [
+    {
+      "id": "claim_ee18c662505544efb85f04d88a34e8d6",
+      "statement": "README's five-factor scoring formula is stale: the controlling live SQL uses six weights including a 0.10 emotional recall-boost term, and src/api/search.ts's own doc-comment repeats the stale weights.",
+      "evidence": [
+        {
+          "resource": "repo://README.md#L225-L237",
+          "version": "repo-lines-v1:sha256:df345ceb0717007fc45b0852410fd44783dcfd4b012e868972d7ca833b5799ff:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJkMWE4Y2RhODMzYjM2OTVkYTk3YmVhYzRjYjMyOWNiN2ViY2YyYjg3NjA3OWRmOGUwZjZjYzExN2Y3MWE0MmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVmNDk4MWI0NGQ3ZDE0YTVjZWVhYzNmYjI4YjU0NWM2NGYwNGEyMzBjN2MxYzk3MGVkYzI5YmNlMDQ4MzU5N2MiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJkYjdjMjY2OTM2ZTJiMDE5ZmQ3MmY0NWQ0ZGJmNmNjMWE5YjEwNTcyNDk2ODQ0MjVhOGNhYThlMThiMjhlNjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE4ZTllMGU1ZWM0NTdjZmZjZDFjZDQwNjMxOTE4YTk3MjZkOTU0ZDM5N2JmODJkZjZkODc5NjhiZGM5ZTRkNjQifQ"
+        },
+        {
+          "resource": "repo://src/api/search.ts#L86-L91",
+          "version": "repo-lines-v1:sha256:f7248687d03b9bdcbc54a4609688f4fb476391e42fdac59cfd9bcd3e5a367168:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDYxZWJmNzQyYTIyZjMwNzE0YzY2M2FmYjJkMjhjNWIzZmMxNjc3ZTA3NDVkNjUzZjVmZjI4YjRjMmZjODExOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjU3NTQyNzZmZDU3OGEyZGQ0NDk2NTU1OGE5NTQwYzU3YzJmYTI2MGI5Y2IxMzhkODMyNmQxNTI0Y2IyMTZjNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjZlNGNkNDdlNjYzNzVlOTVjNDczM2UzMzg0MzQ2ODUyZTlhNGYyYWVlOGVmZThmZmQwNjM1YWUzN2RiMWIwNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTdlZWYzY2E2OTg3NjE1ZTU1Njc1ZmI5YzYwNjEwMTdhYzU1M2YyOWM2ODY3ZjVjYmY4Yjc0MWNkYmRmMmQwMSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_b7a53498dc8e493ab9dc1743b661ff68",
+      "statement": "README documents cortex_procedural_store/retrieve tools that do not exist; the registered names are cortex_skill_store/retrieve/executed/refine.",
+      "evidence": [
+        {
+          "resource": "repo://README.md#L199-L204",
+          "version": "repo-lines-v1:sha256:4cc566b4763b2bf137eed2cccceb12c513ce4ae33746cc20adad8ab5e91083ea:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWE3YzlhNzY0ZWJhNzRjZGM0NzM3M2Q2NTE2NTJkMGMzYTdkZjY3YzZhYTY3OTVmZGJiZjFhYjZjZjIxZTg0ZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzNkOThkODY3ZjdmOGE3YjMxZDVmYjg0MDAwODI2MmJlM2Q1ZTZkNTIxM2EzMTcxNDg4ZDNhMzcyNWEzMWZlZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYmZkMTRlMWFhOTBjMjkxNjUzOWMzNjQyMjI0OTcxMTJkYzJiOWNkZjU1NDc4MWJkNDFlZjlhYTNjY2Y0YWVhNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDU3M2Q3ZWZiOTY2OTZmNDM5OGEyNzZlMTRiNTZjYThhMjI2OTg1N2FhZDMxZjQ0ZDE4NjUzYWExOTRkMGM2MSJ9"
+        },
+        {
+          "resource": "repo://src/mcp/server.ts#L1157-L1249",
+          "version": "repo-lines-v1:sha256:2a12284702e58d7b72fb01d7de8dfe07ac1ab0f0a2e86e82f952cfd1daf74713:eyJzZWxlY3RlZExpbmVDb3VudCI6OTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZlMWQwYTgxNzhhZmVkZjU2NWI0N2ZmMDI2M2IwZjM3OTJkNzFkMjIyYjMwMDUyZTgyMmE2MDYwYjQ0OTE3NjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlYjcwMjU3NTkzZGEwNmY2ODJhM2RkZGE1NGE5ZDI2MGQ0ZmM1MTRmNjQ1MjM3ZjVjYTc0YjA4ZjhkYTYxYTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjllNzAzZmRlMjgxYTUyOTllODY1MDcyYTNiOTM2MjQ5NzI5YTYzZTRlZThjZGM2MzFmZmJlZDMxYWM1M2U5MDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdmYTc4NzM1MGFjYWVmNGY3MDMzNzNlY2Y4MzQyNTVlZTU5ZjUzZDhkZTVjY2FkZDdkMDQ0MzI5ZDNlNGZhMDcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b5add902514642ba8755e907d149b376",
+      "statement": "Production-scale claims (5,000+ memories, 1.9M+ synapses per agent, 6+ months, 0.00 identity drift) and the 500/500 LongMemEval headline have no in-tree verifiable evidence and the latter conflicts with the v2.4 paper's 89.4 R@1, remaining unresolved.",
+      "evidence": [
+        {
+          "resource": "repo://BENCHMARKS.md#L13-L18",
+          "version": "repo-lines-v1:sha256:1a8ed8f0ed210c544b5ec06fb5a12fb4fc1a281e1907c8af4ae8200d5c37f260:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZmUwNzE3NmMxZWJiZmNkZGMzMjQyOTM3MWQzNTBlYzA2OGE4ODlkYTZlMWNiY2Q5NzI1ZmFjMTE2ZDMwNzU4ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGMxYzM4Y2M5ZTVmYjVhOTVhZjM0NzM5NDVjYWM2ZTExZjI2MDRkMWE2ODk3OGE0M2M1MDJjYTI1NjNhODRmMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzE2NTMyMGUwMDkxZTFlNDhjYTJiODQ1MGUwZDc5MjcwMDg3YzllMzMwNjdlOGY0YjRiNGVmZTc0NjMxNDY3NiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTUzZmIwN2MzZGRhZGMyYTQ2MTRiMjNjYTI4Y2I0ZjVkNmY1ZDM2NzgxZjZkNjY1NGNiZDRmNjI1Y2ExZmIyNiJ9"
+        },
+        {
+          "resource": "repo://README.md#L23-L23",
+          "version": "repo-lines-v1:sha256:c889ded8d4d008c9db345d2286853c4328195f703d6b72eeb8a75cca0630c934:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzg4OWRlZDhkNGQwMDhjOWRiMzQ1ZDIyODY4NTNjNDMyODE5NWY3MDNkNmI3MmVlYjhhNzVjY2EwNjMwYzkzNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzg4OWRlZDhkNGQwMDhjOWRiMzQ1ZDIyODY4NTNjNDMyODE5NWY3MDNkNmI3MmVlYjhhNzVjY2EwNjMwYzkzNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDJhOGY1MTM4OGYxNTNhYjQ4OWJiMTZkMjk0NTg1MzhhYzA3ODA1ODM5M2E5YmQzMjY0NDljMWVkNDhlZDkwMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjU3NjMyYzk2Y2MwMWZiNmEwNWM0NDU3MjhiMjU0OGE3NGNkMDY2NmIzNzlkNjgxN2ZmMTc0ZTBjZDE4ZjNkNiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_139270d9e8744073935222ceda54777f",
+      "statement": "The connector audit remains not clean with eight records in two advisory families: minimatch's only fix is a major bump incompatible with the installed glob 7 contract, and elliptic has no patched release at all.",
+      "evidence": [
+        {
+          "resource": "repo://docs/sdk-dependency-audit-2026-11-03.md#L257-L268",
+          "version": "repo-lines-v1:sha256:6607e962e2bd7bbcd745e75f1f8610f4d351b42035a4d0adc27b8aabf7242df2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI2ZWZkNGU1OWJiZmQ1ZmM1MGE1Y2QzZWRmMTMxMmYxNTk2NWQ5ZjI3MjYwYTQwMGNmOWNhMTAzZDY1NDFkM2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI2ZGZlOGRjMDJmOGQyN2YxYjlkMTU2NzhiZDFiOTRiNTA4NDU4N2NjOGEyNDU5MGVmNDg3ODk3MTRjNTEzODMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgxMWJiN2JjMDlhYmE1ZTVlYzA2ZDliODZiZGZlZjljZjZjZTU1NTlmZjE3MDM5NjgwZjFlNTk1ZTQ1NGNlMTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYxODlmMzI4YzIyZGRlYjE4N2RiOTFmNGJhZjUyMDZhMmRjN2ZkNTZiMWZmZThmZDYzOTI4Nzk1NjMzYTlkODMifQ"
+        },
+        {
+          "resource": "repo://docs/sdk-dependency-audit-2026-11-03.md#L45-L46",
+          "version": "repo-lines-v1:sha256:a892134d9d22b6d5e259590ebd84180ed8ed0424bdd8a2b52a9e77f1632567d1:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTdlNmYzMjMzOTI4MDQzMWIxMDcwNmZiMWE4NWExZGM4YjE0NzcxNGRlNjU5ODk2OWYwNDYwNGM0NzU0Mjg0MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODc0ZjY1Nzc4NmI0OWZlYzBkNTAwOGI2NTI5OTAxYzM2N2E0MTRiMmJhNGY4OTU5MTYxOGE3OThjNTAwMDVlZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDA2ZGNkZGQ2MDk0NDkyZGRlZDMwNDY0YWYxYjllZWI3NTVjOGRlMTBmMTk4NjBlNjJiNDRmNDUwYzU5MjU4OCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjVlMjllYzhiYWJlNjFhNTlkYmJhMDU1ZTI2YWJjODZhZmM5NzU0YmM5MTZkMjAyMTE4MzU1NDExNDI4NWM2MiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_8038287ca2e84675b90fcbcb8cabcd7b",
+      "statement": "The 2026-10-28 offline usage baseline measured strict memory utilisation at 0% equal to the placebo with 72.3% already-in-context redundancy, so answer-level benefit of recall is unproven in the one measured setting.",
+      "evidence": [
+        {
+          "resource": "repo://audit/README.md#L15-L18",
+          "version": "repo-lines-v1:sha256:1e836c5f39e99228e9e727f86f3b22e72e1c80da96fcaffbdf6df53ec8850edb:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDQ4YmZhYTZlN2U5YmZmZDdkODBkNWUxZDJhNGUxYjlkNGU5ODE5NDlmMzVkNGY2ZTYwYmNiMDkyZDljZTQ1YSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWI2Mzk4ZjY5MTg3NGI2Njc3NGQyMTZhZjAxMjFkMTgzN2ZmYjVlYjI3MjZiZTljNWI2OWQ2Mzc5MjU1NzdiYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNGJmM2JjN2MxMTA5YzdiNjJhMjIwZDY2NTI5ZTk2Y2M2YTkwYmZjYTI5NWMwOGRmYTZjNTUxMGM5OWZiYjRiNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjEsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOWZlNWQ4N2I3Mjc5NzE1NmVlZWYzN2M1NDcxODM0MGVmYjY4YmZlNTgzZmYzMDJmNDlhZWQ5MzZiMzRhNGY4ZCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_47c46496a8d64e7eb8238d3ca05a887a",
+      "statement": "The loud-unwrapped markLabile design exists because a silent markLabile failure caused a recorded 7+ day procedural memory stall in April 2026.",
+      "evidence": [
+        {
+          "resource": "repo://src/api/search.ts#L110-L121",
+          "version": "repo-lines-v1:sha256:cd58a7a8b37a9cdd59c2cced9ed1c00a5ed45d865a1a4a8522060bcf3c0e9c23:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3ZmY5NWUxNDk5NWQzMzNhMWNlOWRjMWJkZWI4MWY2OTY1ZTBlMDM3YTFjNjc0ZTRjYmY5OWJlNjIwZDM3YjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNmMGM1ZGE3MGJhMWI3ZTU3OTIzMGQ3M2M4MTAxZmYzNzM1OGNlYzY4Y2UwZmYwNzk1NGY1OWYyMTEwYjEzODIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBjZTZmNGM5NTg2MGI5OGY3ZjE4NDM5NmExNGUxMmVkM2RkNzA5NTJiZGYzY2ZlZGQ4YTIwODY3ZGQ2YzU3ZWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU1MmU1ZGEzM2NiZGFhNmYyYzRmMmJjMmVlMGY2NDMxMzE2ZGE4MDIwYTdhNGVmODUzY2EyMWQ2MzYzYTFhMjEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_fe995962e8c9461ab6b02cf3839577e0",
+      "statement": "Screen observation depends on the macOS Peekaboo CLI and converts every command failure into an empty string, so the cortex_observe feature silently degrades to Unknown outside macOS or without Peekaboo.",
+      "evidence": [
+        {
+          "resource": "repo://src/perception/screen-observer.ts#L22-L33",
+          "version": "repo-lines-v1:sha256:cadddd6591496e1457cacb298c1ab584bcdc82e39e4d38fac235901c25ad9f75:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY0OWM3MTRiY2UwY2VjNzU5YWNiMGYyZGE2MDBlNDgzZmMwODFjNjU2NTVhODBlNmVjZGFhZGVlYzE1MmVlZjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY1MzFhZjQ4ZjkwYzY5YTI3NmRiZjIzMDhlMDA0MmQ4YWNhZDU4YzQ5M2ZmN2JjNDFmYTU0ODBjZGY2OWRlZGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI2OGYwM2ZmNWY1MWIzNDI4Zjg3OTJiODM5MzJhZmFhNTEyYjZlNDM5MWU3NjU3Njg3MzIzMWRkYzdjY2I0YzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAzYTU1M2VmOGJlNmZiY2FmMzdiZWZiN2YzMDE2YzFmNDg4MDYyZWQ3Y2RiMTkxZmM1MDNhYzBlYWYyZGM2ZGEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_394016a693424733ab9470c1152f1551",
+      "statement": "Operational background threads no-op without OpenClaw cron and relational threads no-op until the relationship graph is seeded, per the runner's own contract.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/run-metacognition.ts#L6-L10",
+          "version": "repo-lines-v1:sha256:a83545e02b1a4b8ac30048c0a22f680b92a7f71ea42d27eec6f837e56a6f4976:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNGE3ZmE0NzAzYTAxYTk5YzMxMmYzYjgzMmUxOTAzNGFjNjMyZjcyMDc1ZmYzMDMxNmQ5MGM3OGM1OWYyODgyZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzI2OGY1ODExNmVhOTA0YzViYzQyZGQ5OGVhNmRkNDRkYTk4MzhhOTUxNmRkMTFhNWZmNzE1MTIzM2FjMjI4NCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzQ0Y2ZiYWIzYzMxYTI0ZGMwZmJmZjFmNDQ4M2VlYTk3ZGRmZjU3ZjNmZDlkZmJiNTE1YmFhMGU1YzZmNjBhYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTU5NmVmMjZjODg4MTA4ZTIxNWMyNzRkYWMwNjg3MWFiZmMzOTU1NWRmODQxOTBiYzU5ZmU2MjM0ZWRiNWI0YyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_84e6407ffe514bcbac083f7d21c6bd35",
+      "statement": "The compose cortex service omits CORTEX_MCP_TOKEN and OAuth variables, so the /mcp surface fails closed on that topology until they are added explicitly.",
+      "evidence": [
+        {
+          "resource": "repo://docker-compose.yml#L19-L22",
+          "version": "repo-lines-v1:sha256:e139540c74856f5e6ca06273a408d81c39cbd9db0d771ef55f103b9262f4a452:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMmU2OGM5NjcwYWM0OGIzM2U0YzJlYmMxYzE1NTEyMjNmMDA3OTdmNWI3ODBmZWNjMjVjM2UwZjJjNzlhMmNjMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjhjYzI4ODdhYzE1MGQ1MGVkOTgyOTE1N2I4YjYwNzc5MTU5NWY5ZWFlM2M4ZWJhZDQ5YjMyZjRlNTdhYzQzMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiN2ZmMjcwZGI0MjdhNjQyNDc4ZjkyY2MwMWVlNjFmNGNhMGQxY2JlYWIxYzFiODk0NjRiOTJjYmEzYTVjMzA5MiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjM0NzczM2E0ZTg5OGRlM2E1MmZiYjk3OTcxYzBkM2Y5NWFjNmQ2MTdkMjc4YmFjODZkMDNjNjcwMGJlM2U4ZSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_1b25380a86f14dc2add71923747a5664",
+      "statement": "The integration plan labels its original planning sections historical context whose dependency assumptions, process IDs and infrastructure state must not be treated as current operational instructions or authorization.",
+      "evidence": [
+        {
+          "resource": "repo://docs/superhuman-go-mcp-integration-plan.md#L23-L25",
+          "version": "repo-lines-v1:sha256:127837951cacf122dd4bf9d77f6c6e2f6a2a4fcaf7ff81863bb1e31d9275a797:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYWEzMTM0NDljZTZlYjhhOTA3ZDJjNDcyNjU4Mjg0ODg5NGJlNDc5NDA1NjJiZjhjOGRlZjI4NTQwN2JjNDQzZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTYzM2IwYmZlNWNhNGU5ZWNiZTk0YjM4YTc0ZGZiOTE3M2NhZDE0Y2MyYzZjMWQ0ZjBlNjY4NzAwMTU4ZTI1MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYmU5YjcwMGIyNzIwNDgxOGJkYjgzODE0ZDQwZjljYzhhNjA3YTIwNmM0MjFiODM3ODg2M2FlYTkxNmYwM2Y0YiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZGUxNzFiNTE1YTI0ZDE2N2QyYzQxZDkzMzIxOTZlYTYyZGNkYWZiNzllMTQ2MmI3MzEzNWY3M2UzMmE2M2U5MyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_f68c55c6daf449d1a599b7da8fd461c4",
+      "statement": "MCP read-only annotations describe contracts; server-side enforcement, not annotations or model instructions, is the security boundary.",
+      "evidence": [
+        {
+          "resource": "repo://integrations/README.md#L63-L64",
+          "version": "repo-lines-v1:sha256:6bc9fcacfee78fc81c3971a8b6e51a2080cd0b5534ea25d39814e62600e33e1a:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjEyMTdhOGNlYWY1YjkwNjM0MTZiYzhhZmMxNWVhODRlMmViNzU1MzcyN2MyZGRmYTE1ODU1ZDg2YmQ5OTNjYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDIzZDFlMmY5ZDUyNWJiZjhiMDBlYmE5YWY1MWQ2MDg4MmVjNmI2YjEyYmFhNmFjYzYzMGZmOGExOTEyMzNmYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDBhODY4ZjA5NmE3OTkyMzdkZGVmMTZiZDdhOWY4Yjk3MGZkM2QxZDg3NDExZTZmNTM3ZWM2N2Q3NmFjNTc4ZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzZmMjRlOWQ1M2VhYmU4MTFhYzc4MDEwM2RkMzRjNjNiN2U0YzllNDZkMmUyZmE4NjMwMTY0Y2ViMmIwZDdjMCJ9"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.7.2",
+    "at": "2026-11-06T04:24:03.200Z"
+  }
+}

@@ -1,0 +1,154 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:cf13517cdbf6d102328ceccf1cd94bf2e661339b592312c07178201d7a511862",
+  "claims": [
+    {
+      "id": "claim_b4927322fb5a43bc9dc8c2eeb676c158",
+      "statement": "The Express app enables CORS, caps request bodies at 10 MB, mounts eight /api/v1 routers plus the OAuth metadata and POST /mcp handlers, and listens on CORTEX_API_PORT || PORT defaulting to 4000.",
+      "evidence": [
+        {
+          "resource": "repo://src/index.ts#L19-L39",
+          "version": "repo-lines-v1:sha256:f0d355af9547f6eec8d7d83a7321191fd5240a95b1d05f171b3bf61c2ac4adae:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUzYjJjN2QyYzUyNGZmZDAwYzIyNzdiZDBhNzM4OTI5ODljM2FlOTRkOTA4ZDQ1M2U0MzhmZTFlNjUyYmVkYjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcwN2E1NGYwYTQyNWY1M2U1ODBiMDRlMzI0Y2RhYTNmMWJhYmYwZjIwNGY2YThlM2E4NzUzYmY2NTlhYTBjZGYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk2YmQxODMzZWY3MDRjODNhMGM4MjEyMzA4M2E5ZjdhY2M1ZDE1YmY0YTdmMTMyNDg0YzEyYmJiOWE2ZjRjZmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRjYzJmYzM5Y2UyNmZmMDE0YjFmNzA4ZmE4YWU3MjViNmU5NGM5NGViZjNlZDczYjFjODRhZWIzNDUwMTk4MjMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_72d188ed4d6e4fa686e754145d5742ec",
+      "statement": "REST search is the only surface that runs CA3 pattern completion blending and the only one that calls markLabile, opening reconsolidation windows; MCP-only usage therefore never makes memories labile.",
+      "evidence": [
+        {
+          "resource": "repo://src/api/search.ts#L98-L145",
+          "version": "repo-lines-v1:sha256:dd08c9693429a21c7fd4769037ec0757c48f7b5aa96d9835e89b0df0b053e018:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVjNTQ1M2VjOGMwYTMzZjkxZGQ2YWIyMWI5YjBmZGQxYWJkN2I0NzQyN2Y5YzA2OWIzYzQ3MjEwNTUxNWI4MzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxMzQ1MTgwMTA1YjBjNjZhNzdkYWQ1MWJiMzc5MDFhMzczMmM5NjU0YmE0ZGUzOTgxZjgxZTE4MTc1MjQ4YmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU1NTgwMzI2NmIyMDMzYmQ5YjQ0N2NhNGFmZWUwMTlmYTEzN2VmZTY4ZjlhZjM2ZWY1NGI3YjJkNjA0NzBmNjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlhOGEzMmE3YTA0NjcyYmY2N2NmZmNhNDU3MzQ4NWQ2MmY2Y2M5NWJlMmQyNzMyZmI2NGExMDVjZDJmNjc4ZGQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_6743b8a3d9f04734a517054c05e35355",
+      "statement": "REST routers resolve agents by external_id directly and answer 404 for unknown agents without ever provisioning, unlike the stdio MCP resolveAgent auto-create path.",
+      "evidence": [
+        {
+          "resource": "repo://src/api/ingest.ts#L37-L45",
+          "version": "repo-lines-v1:sha256:71ef81ef3b8a923c49c11a221782944584f93d501b5d63073f869c9a209d6483:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNGRiNGJkMTUyZDA4ZDM5ZThhZjQ5OWJjOWFkOGZlNmQ3YTY0MTZiYWI3Nzg3N2ZhMzNkNTIzZGE1MGFjMzFiMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTQxOWE2ZGNjMDRlMjEzYTNjN2E3N2E0NTZiMDFlNzZkMWVmNzhjZDAwYmJlYzFkOGY4MTQ1OGZlOTNlZGM1NiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWQxZjZlYTY3MzUwMGEyZjRiMjk4OTMyNTM2ZTI5NDA3NjQ4MGFhYzBkOWJhMmRiZmViNjQwYzc3MzQ2NmU4OCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjU3NzBmODA3MDMzYzRjNGE2OTliN2M0MzViOGFlNjg1Yzk3ZDY4YzMwZGExYzI2YTYxYjQ5OWNhMDhlM2Q4NSJ9"
+        },
+        {
+          "resource": "repo://src/api/search.ts#L211-L219",
+          "version": "repo-lines-v1:sha256:71ef81ef3b8a923c49c11a221782944584f93d501b5d63073f869c9a209d6483:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNGRiNGJkMTUyZDA4ZDM5ZThhZjQ5OWJjOWFkOGZlNmQ3YTY0MTZiYWI3Nzg3N2ZhMzNkNTIzZGE1MGFjMzFiMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTQxOWE2ZGNjMDRlMjEzYTNjN2E3N2E0NTZiMDFlNzZkMWVmNzhjZDAwYmJlYzFkOGY4MTQ1OGZlOTNlZGM1NiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWQxZjZlYTY3MzUwMGEyZjRiMjk4OTMyNTM2ZTI5NDA3NjQ4MGFhYzBkOWJhMmRiZmViNjQwYzc3MzQ2NmU4OCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzg4YjdlYWI2MzcxOTI5MzQ2NzI1ZmUzMjIwNzNhYmE0NmYyNWNmMjBiMjdhZTUxMzNhNmQ4MTY4MTIxY2ZmZiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_1bcd2bc371934287a8966e28271ae72d",
+      "statement": "POST /api/v1/ingest runs the full cognitive pipeline as its own inline copy including hippocampal encoding and valence, and merges caller-provided entities and semantic tags with auto-extracted ones.",
+      "evidence": [
+        {
+          "resource": "repo://src/api/ingest.ts#L47-L117",
+          "version": "repo-lines-v1:sha256:5ba518ed107fb0f56bc77bd7f89ef0d9b53967f061e2de1cb480456613fa6ee3:eyJzZWxlY3RlZExpbmVDb3VudCI6NzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcyODM2M2QyMmUzZGM5MjA0ODRhOWRjNWE1YmE0M2QxOTc2ZTdmNWNmNjhiZDU1ZGFjN2YzMDVkYjIyNzJkMWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE0MTlhNmRjYzA0ZTIxM2EzYzdhNzdhNDU2YjAxZTc2ZDFlZjc4Y2QwMGJiZWMxZDhmODE0NThmZTkzZWRjNTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYzMjg4ZDQ0N2I0YjcxYTIzN2U4OTRiM2NhOTQ4OTgyNjRjYmQ0N2MzMDI0OTBiNWFlYWYyOWM1YjU4ZWRlYTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI1OTI2MWVhYTkxZTFkZGQ5OTNkMTA4YWYzYzA4OTFmNmJiY2FkNjRlMGI1YTcwMTMyMmRhODA1MjY3M2I3NzIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_5ed5722c3a8d4f029b278ddc072de4a4",
+      "statement": "REST recall fetches 50 candidates, reserves 80% of the token budget for memories and the rest for up to five recent cognitive artifacts, and returns both the assembled context and per-item token accounting.",
+      "evidence": [
+        {
+          "resource": "repo://src/api/recall.ts#L54-L115",
+          "version": "repo-lines-v1:sha256:74c1cbed01ac9524a1e4145df4c4da0d8cfc748df9eeaa1b07ceb460b8c9e824:eyJzZWxlY3RlZExpbmVDb3VudCI6NjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU4ODgzY2IwZTM5Y2U5NzkyYWZlZTdhN2U1YzUwMWJmZWQ4MTcxYmY3YTc2ZGVhNzdjOTMwZTQzZWRjNTBkOWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE0MTlhNmRjYzA0ZTIxM2EzYzdhNzdhNDU2YjAxZTc2ZDFlZjc4Y2QwMGJiZWMxZDhmODE0NThmZTkzZWRjNTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYzMjg4ZDQ0N2I0YjcxYTIzN2U4OTRiM2NhOTQ4OTgyNjRjYmQ0N2MzMDI0OTBiNWFlYWYyOWM1YjU4ZWRlYTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRjMDY0Y2QxZDViMDJlODMyNjM4YjQ5OTI1OTEyZTJlNGU3NjJiZjA3NWEwYmYzYjIyZDllNjA0MDVmNjVmYjQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_eb6e3b37ca8a401ca5131bc366186438",
+      "statement": "The reconsolidate router maps not_found to HTTP 404 and both not_labile and window_closed to 409 with distinct recovery messages.",
+      "evidence": [
+        {
+          "resource": "repo://src/api/reconsolidate.ts#L39-L53",
+          "version": "repo-lines-v1:sha256:53ae4b7438ddc3fead3db1d49d171c0cb252774d2e25b23e8d583807462ff6b3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI5MmVjODZkMWMzZmQyOWMyMGE2MjJmYWU2OTdlN2NkMjUyNWI4YWJiOGZiZGUwYmI1ZjBiOGY3ZDEwZDE4ZWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE0MTlhNmRjYzA0ZTIxM2EzYzdhNzdhNDU2YjAxZTc2ZDFlZjc4Y2QwMGJiZWMxZDhmODE0NThmZTkzZWRjNTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI1ZWNmOWU4MDRiMmZjMmNjNjAxYmNmZTFhYmUyNGJiNmMwMWMzY2FmNDgzN2JlMGE0YzJkNDFhMjEyYTY4M2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkyNTg3MjU3ZWZlNTgxZWEwM2RhMzAxYjc2MTQyMTJhOGVkMTdhNmRjMzg1MzMwMDdhNWM0NWNmMGI2OWEwYzQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_bc10621e6e244894a13b47a526d212a8",
+      "statement": "GET /api/v1/graph returns the full node-and-edge memory graph for the 3D dashboard with a default 15,000-node limit hard-capped at 50,000, fetching priority-first and classifying nodes into eight keyword categories with mapped source types.",
+      "evidence": [
+        {
+          "resource": "repo://src/api/graph.ts#L61-L88",
+          "version": "repo-lines-v1:sha256:4e672f94413760c7b7ff8e8b16f43d8c3dd79db02bc5a82dd025dd58a38add44:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ1ZDVhYmFjYTIyNjgwYWU5NTMzNjcwMGRmNzY2MzYxOTdhN2NiNmMwMDRmNGNkNzlhYzFiMWZkMmYwYWM0YTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI2YjkzYTYzNTQyMDlkYWNiNWU4OWZlMzMyYzBiYzM5NDhjZTUxZmQ1N2YwMjJmMjY2MDEyODllY2FlMTM3YWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQxZjMyNjI5ZmM2MTUwYWFjZWE3N2JmMzVmODhiNzQ0ZDkyMjdjYjMyODlkMTQzOTg2MTQ4NTZhM2JjYTllODIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk3MmUwNGRhNjViMTliMzVjOWM3MzVhNTM1MGNhY2FjZmNmODZhZWQwYzY5NDU5MTAxOTZlOTA4ZGJkODcyNzYifQ"
+        },
+        {
+          "resource": "repo://src/api/graph.ts#L7-L59",
+          "version": "repo-lines-v1:sha256:34f185f80de99b7ae5fa35fe668363f0522c125968bfccc1617bef24790a9b89:eyJzZWxlY3RlZExpbmVDb3VudCI6NTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ3YTRlMjc4YmY2ZWJlNjk3Y2ZkOTgyNDVhOWVjNTBiMzhlMmNmYmVmYjI3MWYxYzVjY2U5N2ViOGU2ZjZiMWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyMmZhYTUzNWJkMmVhM2Q1MmU3NDFlZDQ1NDQzNWI3ZmU0OWU4MzU4NmU5NDNkOThkODJiYmZiMjRkMWY1YzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA3NGMyMTYxYzY5YmFkZDM1Mzc5YmI0ODFlYzAyYjE1OWU1YWE2MWVjZTMyYjcyZGI3ZDQzOWZmODkzNWE1ZDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg0Nzg2NjgzNTg1Nzc4OGRkMjlkNjQ4NjNkZjM2ZWY0NDU3Zjc0NzEzNTg0NGFlNWM0NzZhN2JhNmE5MDc2YjgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_1d34fc8919a84eeca3bc96198f3b8d90",
+      "statement": "The dream route resolves the agent without provisioning, validates cycleType against the six engine values with a 400 on anything else, and returns the completed cycle stats synchronously.",
+      "evidence": [
+        {
+          "resource": "repo://src/api/dream.ts#L25-L53",
+          "version": "repo-lines-v1:sha256:6f86811d7684d3569dfced3125d33c2ea1454408fdd959759cf24db4ff41922e:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE4ZThjOTIxYzhhNDExMTI3MGRlNDhjNDYyYjQ5MWVlZjYwNGU0MTFjOTUyOGRmM2ZmMjM3YmFjOGI1NTAwNjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhYTBjMzQzOTEyZGY4MmFiNmIwMjFiMDljMDM3MWMyMGVkN2MxNDIzYjk2ODlmOGMxOTNhM2ZhNzI0ODZjYzgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJiOWJjMDFmYzA3NjlhMTRkZGM5NjI1NTAzMDQzOTE1YjVmYWZhMTM1N2Y4ZmM0YThlOTgzNmY5Y2Y0OWNkMjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU2MzlhYzg0MWMzNTBkZjYwODY4MWMzMDc4NTBlNWVmZmU4YWRhNzc4NDc3NWU4M2U1NDFlNTYyNWM0YjcyMmQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_994f69721d7c4383832b97279e46f644",
+      "statement": "REST version reporting is centralized: root descriptor, health and status all derive version from the single PACKAGE_VERSION constant in src/lib/version.ts rather than hardcoded strings.",
+      "evidence": [
+        {
+          "resource": "repo://src/api/health.ts#L13-L18",
+          "version": "repo-lines-v1:sha256:e26b47dec9263acf9e5d9df561d68ebc662416a2f140ba53c8ac4fa03f8c61d7:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjRlMzVmZWFlMGIwNDEyNGZkY2I2ZTMzNjBhNGNmNGE1NGQzNjFiOGZmMDAyZjFkZjE2YzU0ZTlhN2Q3N2VlMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjA4YjY5YjEyMzFlNzUwMzM1ZDlkZDFmNzlkNzg2ZWM4ZDMyMTNlNDYwNGYzNGEwYTEyZGNlNGMwMzRlMGVhMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZWE3N2JlNDU4ZGJlZjVlNmM2NzNiODhhNmE2YjlkODY1NTU4YTA1YjVkYmFkNmEwMzg3ZmExNjYxODRlM2EyNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzY1MjM2ZWVlMmVlNGZiZWE0ZmM4NzBhZWY1ZmU4YmFkOTg5ZDU5NmFiNjk3NTljODMwNjkxYmE5OTI4MWQ3OCJ9"
+        },
+        {
+          "resource": "repo://src/index.ts#L42-L46",
+          "version": "repo-lines-v1:sha256:c65b182e630ac4245bc08b2365b1dffb51f78bd2c2ee698fc9afaed65c81101e:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMmUyNjc5ZDBlMmI2Yjk2MzVhYmZkYjNlOTk4ODU3NjAzNGM3ZGU5ODVmZTE5OWNjNjU0NWUyZDMxYTE3YzY3ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOWQ5ODhkZjJhYmFjNzE0NDlmZDNhMTc4NzI2OGMyYzAwOWExYjFjZjc0NDcxOTgzYWNkMDA2ZDM5NDU3OTViNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDY1NDY4YzE3MDBjY2VkYWY4MjE5YWU5ZTc4MWFhYTkwODkyZDE1NDk4MDA5MGE1NDNjOWE2ODZhMWU0MWNlMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjY1NTkxMGQ1YjIzNmMxNWM2NzczYjUyNTE2MDY3ZWM4YzQwOGZkN2Y3MGFmNGQyNTExY2RmZmQ1MzdmNTg3ZCJ9"
+        },
+        {
+          "resource": "repo://src/lib/version.ts#L16-L33",
+          "version": "repo-lines-v1:sha256:9400e7d7b5af8b56b275c27c75ac03e0a02ff1c913de9de26d66a20f4f3dd4aa:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdmNGMxNDU0NmE5MDc3ODcxNjJkOThlZjA0ZDY0NjY5MDUyYzAwNTNiNmY3NjQ5YmE0YmZkYjAwZDUwM2FlNTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhmOTAzNTU1NWZkYTNkYWM1MWM0MGIxMmRiNmFkZjBmNjMxYzUwNDY2OWU2NTdmMzQzZWE4OTU5MzEzMDhjMDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQzY2ZkMTI5NjI3OTdiYTBhOWI3NTZiNjA1NWNmNzZmNTY4OTNjNjZhOWUxOTM0Zjk2ZDE1MjJmYmUyOGQ3OWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_2201bb7d91254995892cc1c1ad7bcf60",
+      "statement": "No authentication middleware guards the /api/v1 routers; only the /mcp handler authenticates, so REST is a trusted-local or self-managed-exposure surface by construction.",
+      "evidence": [
+        {
+          "resource": "repo://src/index.ts#L26-L39",
+          "version": "repo-lines-v1:sha256:16a9e33428c65331f020535626689be559e48260ac285be553c7b6003c671298:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFjY2FlNGQ1ZmU4N2Q1M2U2MTA1YmU1OGYxYWI0MDUyMTlkMjIyMmU0ZmI3YjU2Y2M4N2Q1ZGYwNjY1NzY3NDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcwN2E1NGYwYTQyNWY1M2U1ODBiMDRlMzI0Y2RhYTNmMWJhYmYwZjIwNGY2YThlM2E4NzUzYmY2NTlhYTBjZGYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZmNDZjY2JhNzliZjFhOWM2NjUzMDk1NjJkMTg3YWU1YjFlNDBiODVlNGJkZjI0YjUyZDc4ZGJjZTA0YzA1ZmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRjYzJmYzM5Y2UyNmZmMDE0YjFmNzA4ZmE4YWU3MjViNmU5NGM5NGViZjNlZDczYjFjODRhZWIzNDUwMTk4MjMifQ"
+        },
+        {
+          "resource": "repo://src/mcp/http-server.ts#L50-L65",
+          "version": "repo-lines-v1:sha256:460a24346454d0ae8f944bbd4b8da53c84c65eb74e47c1fd5e03191c54c7110d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMzYWRhZDFlYzIwMDkwMjU5MTk1NWU0ZTU1MTg4MzEzZTJmYzgxOGNlZjMxYzE0NTA5MDY4NTFiNmNkMjIxZmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxMzQ1MTgwMTA1YjBjNjZhNzdkYWQ1MWJiMzc5MDFhMzczMmM5NjU0YmE0ZGUzOTgxZjgxZTE4MTc1MjQ4YmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNjMjUyMjkyNTE5MjRkYWRhYWY4NmRlYzc0ODBhZWNkNTA2ZjQ2MDEwNWExMTk4NjhhYmJiNjA2YzE0MjQ4OTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlmNmM5Nzc1ZWU0ZmZjYjczNDhkMGIxMzg5YzJmMDQ1ZWNkNWI3ZjE2NzAyNjcwN2FhYTE5ZTZhMzZmZGE2NDcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_69f6b42197c44b2586318e78b318741e",
+      "statement": "The procedural router exposes listing, storing, retrieving, recording execution and refining skills over REST in addition to the MCP skill tools, delegating to the same src/procedural functions.",
+      "evidence": [
+        {
+          "resource": "repo://src/api/procedural.ts#L13-L80",
+          "version": "repo-lines-v1:sha256:547e400fbbf4a49e264d1e1571e4f9b546d07033953ff3e7e9428d2c6162e620:eyJzZWxlY3RlZExpbmVDb3VudCI6NjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ1ZDVhYmFjYTIyNjgwYWU5NTMzNjcwMGRmNzY2MzYxOTdhN2NiNmMwMDRmNGNkNzlhYzFiMWZkMmYwYWM0YTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVmOTdiNzVlNjZhNDYzMzQzOTc4YmE4NTFhMzU1YWM2YzVhNDRjN2NiOWY4NTY3NjA2ZjMwYmNiMjE5NTg3MDQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA3NGMyMTYxYzY5YmFkZDM1Mzc5YmI0ODFlYzAyYjE1OWU1YWE2MWVjZTMyYjcyZGI3ZDQzOWZmODkzNWE1ZDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM2NmQ5OWVmMzVhM2ExNGU5ODZhOGZjYjQ1YmNlMTFmZWRhOTU1MmIxMjM0OGU4Mjg2ZmY4MDc0MGE4N2NjMzYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e4f1d01843284b24be4564b28214382e",
+      "statement": "POST /api/v1/reconsolidate resolves the requesting agent and answers 404 for unknown agents before delegating with the numeric agent scope, matching the no-provision convention of the other routers.",
+      "evidence": [
+        {
+          "resource": "repo://src/api/reconsolidate.ts#L14-L54",
+          "version": "repo-lines-v1:sha256:21bf4027214b2619ad97332f815f1bed6a0ca0aabbb6dd0f8e335c71d4c8bc8e:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE4ZThjOTIxYzhhNDExMTI3MGRlNDhjNDYyYjQ5MWVlZjYwNGU0MTFjOTUyOGRmM2ZmMjM3YmFjOGI1NTAwNjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlYjcwMjU3NTkzZGEwNmY2ODJhM2RkZGE1NGE5ZDI2MGQ0ZmM1MTRmNjQ1MjM3ZjVjYTc0YjA4ZjhkYTYxYTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImEwNzRlNjJiNGQxYWUzMTcwZTFjNDlkM2I3ZjUwNjViYTdhN2I5YjI1NTEwODg3ZmEyOGZlMWZhYjIyYjlhYTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBjMmYzZGY2NzE1N2RmN2EzYzIxNmVkYTQ0OWM1MWQ2MTc3ZjcyMDBlZGM0MmVkNTk0OTQ4NWU0ZmYwNzRmZTcifQ"
+        },
+        {
+          "resource": "repo://src/reconsolidation/index.ts#L100-L141",
+          "version": "repo-lines-v1:sha256:cffd34e3619ed1e99100be38b60d6e6eaf34e20084f76a4f5e4e72082b2017c1:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc2YWI0M2NhOWE0ZDVlNzk2MDM4ZWY2ZTVjZTQ2OWRkNjIzN2U3ZThjMDJmYmNkNmUzMTQzZjlhZGIzYmUxOGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxMzQ1MTgwMTA1YjBjNjZhNzdkYWQ1MWJiMzc5MDFhMzczMmM5NjU0YmE0ZGUzOTgxZjgxZTE4MTc1MjQ4YmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImEzOGMyMjkwOWFkMTViNjViZjQ3ODE2OWZkZTk0MmRlNjQzNGIzZTJhMzZhMTQzNzg3ZWE3MjYzMTQzYjcxMmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdlYWZkM2IxOGI5YmIxMTE5ZjVhMjQxMDRhNWYyYTNlMjVhNDYwNjMyOGNkMzE4MDJmZDVhZjE0Y2IxZjkwMTgifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.7.2",
+    "at": "2026-11-06T04:24:03.200Z"
+  }
+}

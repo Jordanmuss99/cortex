@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:d03280e4414090128db73c7ffa9f64322a2b2159976d160c58e892530cc7456a",
+  "claims": [
+    {
+      "id": "claim_adc9a4ca15f645d3a27a1888df49dc99",
+      "statement": "The temporal-validity columns valid_from, valid_until and superseded_by were added by the Build 7 idempotent startup migration and are declared in the Drizzle schema.",
+      "evidence": [
+        {
+          "resource": "repo://src/db/index.ts#L111-L115",
+          "version": "repo-lines-v1:sha256:67dcee9901c282520e50780459326fb972426c47ab57ab862302a036492f7606:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiM2U1Njg0ZjUxMmVlMDg1MzhhMDMxYTg4MDA3MjcyZWRhOTZmYmJiMWFlYmQ1MmExMDQ1Y2ZhMjQ1MzMwNzg1ZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzNiYzE2NDc0YjA0OTFmOTczMGUwMDg3OWY0ZDRlNWM0OGEyZWRmYjQ1ODgyMTI0ODY0NDk5N2JhMmE0MDNmYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMmQ3MjdmZDIyMzY0YzNlZjNlYTZhNjczOGM0NjkwYThkODAwZGI4OGRlZjQwODNhMDRhMGUwMjQxZjNiNWMzYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTRjZTlkN2IzNGM0MzBhMDNkODllOTIzNzU0YWY0NjAwOWRhNjAxN2RlM2E0ZjVmYzhkYzQ5NGFkZDE2NzM4MyJ9"
+        },
+        {
+          "resource": "repo://src/db/schema.ts#L70-L73",
+          "version": "repo-lines-v1:sha256:e5ce28619cc71e41a9ab2c3cd7b6ebbc9b8b210188c5e9994924452690b3e94c:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjZiNzg5OTg2ZDMzYTJhNGI4NmNjODczYjM0MDMwYzQxYTliNWNkODVjMmE0YzkxMTAyOWRlOGFiNDQ1N2VjZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGU3M2NiMzFlM2I3YzE0M2I3M2YwYzg2NWUzM2YyZDU4NzIxZGJiNjhhOTFkZTNjMWQ4NmRjODVmZTE3OTAyYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjViYWZiZTczNTEwODFlMWZkMGQ4YWY2ZTA0NTJhNTY3MTU5MTYyNDUyOTFjNGMwYmQzOTRmN2RkNDczNWMxMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDZmOGZiZjZmZGI2Njk5YzkwYWZlZThlZDdlYjE3MzNhMDY0NDRlZDMxZjVhZGQzMDZhMzBhY2U0OWRiZTY4OCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_fb404bac8ee347e59606f76a02f3d3df",
+      "statement": "reconsolidate() rewrites the same row in place with valid_from = NOW(), valid_until = NULL and last_recalled_at = NULL, so the persisted state is one updated memory whose validity restarted; since 2026-11-06 no intermediate valid_until = NOW() write exists at all, and no closed-old-version row is produced.",
+      "evidence": [
+        {
+          "resource": "repo://src/reconsolidation/index.ts#L187-L201",
+          "version": "repo-lines-v1:sha256:cb03e21d199eaa35a9cf3055db98a153d885c7021e94b047033269aba8d4f300:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3NGE5ZTM5YTRlNDRiMDE4YzM4MjE5ZDQ1MmRhZTc4MDJmZTgzMTU3Y2Y3NzMwMWQ5MjU1MDQ5YjQ3ZTJiYzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVjZmM2MjhlNzU3NWI1MzMzNWFlOTZhZDIzNDM0NjYxODFjOGVmZDI0NzQ5NGM4ZDU5ODVjMzQ4ZWM5OGM5MDUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg1ZWFlZmYxYzc4ZWVjNWFmMzgzODIyYTAyNjc3OWZmMWE0ZDhmNjVkMzhhMDFmMzJhZTFmNTQ3ZmRhMTI3YjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM0OTBhYzU5YzFjNzA2YTliY2UxYTI0YjM4MjNiZGMwYjY0NDZlYzgxMTI4YjczMzA1OWUyZTk3ZWNlZWJmNGUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_3787961a7d8646dbb04c4af1657fba19",
+      "statement": "The replaced content is preserved as a cognitive_artifacts row of type correction containing memoryId, originalContent, newContent, reason and reconsolidatedAt at resonance 3.0, which is the actual audit trail of a belief update.",
+      "evidence": [
+        {
+          "resource": "repo://src/reconsolidation/index.ts#L143-L162",
+          "version": "repo-lines-v1:sha256:89b5f24759fc0d1648bc799a77b4c1c617c06bdf5549d5285f6b0407ef26b803:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjViMzI1NmUwZWIwNTExYTk0MGE5M2RmYWU2MWYxNTRmNDdjMThmM2U4NTAwN2Y0OTM0YzNlMjljNGQwOWNlYzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY4NzJjMTRiOWVjMzMxZjE3MzNkM2I2YTc2MzZlNGM1OGMwYTg0YTY1MTI0OTg3NTMyNDIwYjZkODEzOGFmMjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFlNTZmNzlhMmVlYTg0ZGExNGY5NGE4MjEzYmM1ZjBkMTNjYWUwYWQ1OTg5Yzg3NjY0Y2FiZTE1ZjA2MjA2YzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU0Y2I0NGQxMjkxNjdiOGY2ZGQxNjllZDNmYTkxMmZmYmE1OWU0MmE2MDgxYTU2M2QzZWI4MzRkMTVlZTFjNjEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_69c533b161ea4a8a87d13eb5f9ff4bd1",
+      "statement": "reconsolidate enforces lability with distinct statuses: not_found for missing, inactive or out-of-agent-scope rows, not_labile when last_recalled_at is NULL, and window_closed when recall is older than the 1-hour LABILE_WINDOW_MS.",
+      "evidence": [
+        {
+          "resource": "repo://src/reconsolidation/index.ts#L100-L141",
+          "version": "repo-lines-v1:sha256:cffd34e3619ed1e99100be38b60d6e6eaf34e20084f76a4f5e4e72082b2017c1:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc2YWI0M2NhOWE0ZDVlNzk2MDM4ZWY2ZTVjZTQ2OWRkNjIzN2U3ZThjMDJmYmNkNmUzMTQzZjlhZGIzYmUxOGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxMzQ1MTgwMTA1YjBjNjZhNzdkYWQ1MWJiMzc5MDFhMzczMmM5NjU0YmE0ZGUzOTgxZjgxZTE4MTc1MjQ4YmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImEzOGMyMjkwOWFkMTViNjViZjQ3ODE2OWZkZTk0MmRlNjQzNGIzZTJhMzZhMTQzNzg3ZWE3MjYzMTQzYjcxMmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdlYWZkM2IxOGI5YmIxMTE5ZjVhMjQxMDRhNWYyYTNlMjVhNDYwNjMyOGNkMzE4MDJmZDVhZjE0Y2IxZjkwMTgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_7d5b91de130148fd9bbb30d67fdf05aa",
+      "statement": "A successful reconsolidation clears last_recalled_at to NULL in the same UPDATE, restabilizing the memory and closing its labile window.",
+      "evidence": [
+        {
+          "resource": "repo://src/reconsolidation/index.ts#L198-L198",
+          "version": "repo-lines-v1:sha256:c82066719ff77b0b65c92a490ded8eaef06ef1e2550d0909553f9d0b4e8c45ff:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzgyMDY2NzE5ZmY3N2IwYjY1YzkyYTQ5MGRlZDhlYWVmMDZlZjFlMjU1MGQwOTA5NTUzZjlkMGI0ZThjNDVmZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzgyMDY2NzE5ZmY3N2IwYjY1YzkyYTQ5MGRlZDhlYWVmMDZlZjFlMjU1MGQwOTA5NTUzZjlkMGI0ZThjNDVmZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTI1MzEyNzg5NDQwNzE4Y2VlMTQ0MWMxYzc3NzNlNzg5NjhiYmMxMTU5ODFmMjgxNjg1MTk1ODI2N2FjZDU5OCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjBlNzJlZGU0MWUyNjRjODBjYmJhMWZhM2U0YTZiMGZmYTU4ZjhhODA0M2ZmYTg0OGZmNjYxZTQ0MGViOGZiNyJ9"
+        },
+        {
+          "resource": "repo://src/reconsolidation/index.ts#L217-L218",
+          "version": "repo-lines-v1:sha256:d94c1783cdedb433bd52cf75b1e827e93cf48e12710784f43f7663f259329505:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYWQ1ZTQ4ODdiNGVjY2RjMzQxMGNkY2EwZDlkMTI1MTFjMzUwYzczNGMzNWE5Y2FlZTE1YjY5Mjk1ODJlNGFhNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiY2MzNTZlNDNjYjkxYmViZTUzZTMzYjU5NjkwNjU1ODNhZWFjNWEzOWU2NTcwMTFiZGIyNDQwZjQzZGViZjVkYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDg4NWMzYWNiNzdiNTA5MWM4MjE2OTkyY2VlMzQ0YjFlNGM1Nzg0MmNjYTIwNWM3NmM1NmQ3ZjBjNDVhYzMwMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTQ1MjlkY2QzOWVmNGQ5YmM5ZDJmYzI5YzA1YzViOGI5ZGE2YWRiMzhhOGVjOWE5OGUyZGI4Mzg1MTBlYWFmNiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_b86010189af34198aa6c949eb47e7dc2",
+      "statement": "Updating a memory re-runs the full encode path: re-embed, hippocampalEncode (DG + CA1), rewritten entities/tags, resonance +1.5 capped at 10, and delete-then-reinsert of the single hippocampal_codes row.",
+      "evidence": [
+        {
+          "resource": "repo://src/reconsolidation/index.ts#L164-L214",
+          "version": "repo-lines-v1:sha256:42400ecdfa710cd3604e4d01f2c9b4c9388faf370f710d852274a9288560111e:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQxZTdhZjUxOTAyN2M0NzYzOTJiMTUwZjA5NWJlM2Y3ZWY0NWQxMTQxNTQ0Y2YzZjI0MDNiZWJmNDYzNmMxYzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyYmRlNTM2YWE2MWM1NjU3OTJjZWJkNzE4MjIzNzBlYzE4NzFhYjc1OWQ3YWMzYTFlYzRlZTk3ZTQ1ZGZjM2YiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY3M2Q0ODcyMGY5Y2NlM2IwMjRiZWYxYzQ0MWU0MWM5NTIyNWViNDc4YzcyNmY5YmI2Y2Q0MTQ0M2Q0NWFhYzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhlNGQ1NjYwYWRjYzQyZjU1ZGUyMTlhZTc3ZmFiNjY0YjRiMGUzNzkzMTBiNTI1YmYwMzM2YTQ5YzkxMzQ1ODEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_81ce7a4dba6b4052a500624a6918a842",
+      "statement": "getLabileMemories lists active memories recalled within the last hour, backing the cortex_labile tool and the GET /api/v1/reconsolidate/labile endpoint.",
+      "evidence": [
+        {
+          "resource": "repo://src/reconsolidation/index.ts#L238-L249",
+          "version": "repo-lines-v1:sha256:252108cf84061372b50f3ae36785d9a175b8f39ea90fbc916b8c1b0357b910d5:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlkZTViODJiN2VhNTU5NWQxOGMxMjU4ZjA5NTE1YjJhZTg4MzBlZTFmZjc0NjJiMTNhOWRjZmIxNDVhYmRmMDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVjZmM2MjhlNzU3NWI1MzMzNWFlOTZhZDIzNDM0NjYxODFjOGVmZDI0NzQ5NGM4ZDU5ODVjMzQ4ZWM5OGM5MDUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU5OWE3ZmE4MWM2ZDFmNGVhZTM2YjViNjk0MjAwMmY3OGMwMDg0NDlmMjVlOGEyOTcxNjM5MzI3OTIxMDEyYjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQxYjM3MzJiMTYxOWZlZDYzYmNjNDBmNWUzYzBmMTU2MjgwNGU3ZmI1MGQ0OTQzOTIzNjU4YzlhNGRjYjUzMzEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_5ccbaedfbdd54535bff207186e83e375",
+      "statement": "Verbose cortex_search renders Valid: from - until and a rightarrow superseded-id suffix, reading columns that no code path writes beyond valid_from, so displayed chains are effectively always current/none.",
+      "evidence": [
+        {
+          "resource": "repo://src/mcp/server.ts#L124-L126",
+          "version": "repo-lines-v1:sha256:91df20ad636a9ad71a089ffe33addfb4e5a26037c37d496fac04168910bb5f97:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjc3YTljNzVlODk5NjY4NjIxYTQ1YjEzODZlZTdiMzYyN2UwZmNlYjVmZDg3YTgyMmI4YjI0NTVlNTA4Yjk5ZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzUwZDk2NmZkMmZlNzA1MDQyOThiNmFlNWM2N2UyNjZiM2RhMWNmMjBlZjFlNDQ3ZmVkZDcxMzg1NTU3ZGY4MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjZiMDAwNzIzYTM1ZDYwNTZiMzlmNjU0ZjIxNTRjNTZmOTcyOGQ0YTVmNjJhYzJmZDU0ODU0MDc3M2E5OTVmMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOWU3ZjEzNGU0YjVlNTBkNmI4NzkxMjkwZmUzOTdiNDUxNzljMzA2MDdmZTJhNGNhNjVmM2FlNTVhOGNhNTc4OCJ9"
+        },
+        {
+          "resource": "repo://src/mcp/server.ts#L237-L241",
+          "version": "repo-lines-v1:sha256:4ef9eeff733e612b3e214c7ed8d687c23a5a405a0d316353d0f61ad24118426e:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTY0YzViMDA4ZDdhMDMwODg4OGExNDYwODY0Y2UzMTViYzc2Nzc1MDI3MDIyNmQyNWU1N2NlNDkyMzBjY2YxMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMmEwN2QxNmFkM2ZhNTg0ZTI5NzZjZWYwMDk5ZjkxOWViYWYyOTg0NDcwODk2OTA1MzZlMjEyMmUwZDVmNWNjOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNGM1NGU1NTA0ZWZkM2E4MGE1ODA4NWZlMmU3MDQwMGRjMjIxMTlkYjk2ODAyNjIyZmI4MTIzMjM4ZmI5Y2RiOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTY2YTk2MTFhNTE2ZWRjMzA5Y2IxZTIzZDQ3ZDNhNzViYWRhZmFiNTE2ZGQzODM3OGIzNjc5Yjc2NTlhMjc5ZiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_be6388a7d83545308d210d6846b49e73",
+      "statement": "superseded_by is read in queries and displayed but never assigned by any repository code, making the README's replacement-chain description documentation drift against the implementation.",
+      "evidence": [
+        {
+          "resource": "repo://README.md#L99-L103",
+          "version": "repo-lines-v1:sha256:e0f7c74f4a5729f62c130a36e8ae126b70533d349deecea3e3c88019e4178296:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDQ1ODhhNDFjNzYxMzUyYTI2MDNlNWNhMDFmNDA2Mzc5Y2MwNmM0NGQwODVlYjI4ZDk4NGI5NjhlZjRmNTc5ZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTNmZDI1ZDE4MjEwMDY4OWFjMTA2OWI2MjBkNjU2NDdjOWNiMWNlNGI4NDQwZDAwMDNiMmZlNzdiMWM0NzEwZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNmM3MTRjNjA1ZTc5OWNkYjM2YzI4YzBiMGRjNzRhNjIzNjU0ZTA2YWI4YjM1YTQ4ZTc5Y2FkZGY1OGJlMWJmZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzk1MzA0MTNjMzZlMTE5Y2YzZDUzNjczMTE4YmJmODQxODM1MTJlY2JlY2Q2MGQ2ZjQ1ZDJhZDEzMjIyMDc5YSJ9"
+        },
+        {
+          "resource": "repo://src/__tests__/reconsolidation.test.ts#L143-L150",
+          "version": "repo-lines-v1:sha256:5906de4e580c1d7ce57dacce66c00b5a72f2117de055ead279d33a196a9d8671:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOWI3Mjg0ZTJkYzM4NGRlNDZlODE0YThmMWE3MjNmMmRiZGQ0NmE1ZDM2ZDEyMjM3ZTkxODAxYTEyNTg4MDdlNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTI3YjJjZTFkODVhN2M0NzQyNjZjOTI5NmEyNTVkMmIwNDYyYjU1MjlhOGYxMTAzOWZhYmUxN2I4ZWZiZmI3ZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiM2E1MDlmNWU3NjhmM2RlM2MzYzM5ZjQxZjNkNzQ0MmJhNGFkMmU1N2U5MTA1YWNlZWFjMzliYjcxYTg2N2I5NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDk3N2FhMjdkMjdjNTVmYzk2YTZlZDM3MDcwYTllMjg5NTExZGZlMmI0NmYxNWZlOTM3ZDY3YTBjNDY1OTExOCJ9"
+        },
+        {
+          "resource": "repo://src/reconsolidation/index.ts#L100-L214",
+          "version": "repo-lines-v1:sha256:40d2bfe59496ccd83730c01bc5818ce4c05fac63847876cef2db58ed31affa19:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI3NmFiNDNjYTlhNGQ1ZTc5NjAzOGVmNmU1Y2U0NjlkZDYyMzdlN2U4YzAyZmJjZDZlMzE0M2Y5YWRiM2JlMThlIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJiMmJkZTUzNmFhNjFjNTY1NzkyY2ViZDcxODIyMzcwZWMxODcxYWI3NTlkN2FjM2ExZWM0ZWU5N2U0NWRmYzNmIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJhMzhjMjI5MDlhZDE1YjY1YmY0NzgxNjlmZGU5NDJkZTY0MzRiM2UyYTM2YTE0Mzc4N2VhNzI2MzE0M2I3MTJlIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI4ZTRkNTY2MGFkY2M0MmY1NWRlMjE5YWU3N2ZhYjY2NGI0YjBlMzc5MzEwYjUyNWJmMDMzNmE0OWM5MTM0NTgxIn0"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.7.2",
+    "at": "2026-11-06T04:24:03.200Z"
+  }
+}

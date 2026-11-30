@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:92f03f1826a6b6292eb8bcd5d7d1d0ea322f56dbdd4a8700fbf221fd207d23f2",
+  "claims": [
+    {
+      "id": "claim_baf1889f0195422298efa4595a80ac4c",
+      "statement": "analyzeValence produces the six-dimension emotional vector purely from case-insensitive lexicon substring counts with density normalization (signals per 100 words), fixed per-dimension scales, and clamping, in under 1ms and with zero API calls.",
+      "evidence": [
+        {
+          "resource": "repo://src/valence/analyzer.ts#L105-L156",
+          "version": "repo-lines-v1:sha256:b250048f4a0120021a2cf90590159972cb118da35001cf2dbe95e779aaa13df9:eyJzZWxlY3RlZExpbmVDb3VudCI6NTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY0NmUyNzJkY2Q2NjlhNDc0NjdkMDQ3NWY5MmQwMzliNDNjNWQ0M2M3ZTU4MTA5OTdiNDNlN2Q2MThkZWVmZGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyMmZhYTUzNWJkMmVhM2Q1MmU3NDFlZDQ1NDQzNWI3ZmU0OWU4MzU4NmU5NDNkOThkODJiYmZiMjRkMWY1YzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQzMDUxMzQzNjI0MDBmM2E1MzRkZTA0NmI2ZGI5ZWRmN2E2ZDdlNjQ0NzRmNDk1NGFkMDUwODY3OGE1MmZhMjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBmZmU5MjdmZGY3NzA0MWQ4NjE1MjYyY2M4MDRiZWM2MjVkMGZkNjgyNTM5MjQwMTg0MGEzMjQ4ZjE3NGVlZmEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e9a763d5b84e4fc7985ac18f27f24139",
+      "statement": "computeSalience derives intensity as the RMS of the six dimensions, and computes decay_resistance and recall_boost as weighted sums that use absolute valence/arousal (sign-insensitive) and weight the relevance dimension highest at 0.3 each.",
+      "evidence": [
+        {
+          "resource": "repo://src/valence/analyzer.ts#L165-L205",
+          "version": "repo-lines-v1:sha256:4380a0c424107a5bcc8dc71f60fe8214beee47739c19a5fdd649c34e58590164:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyNzBkNjcwYjkzZTY1MWI2NzE1MGQ4MWFiNDI1NTQ3NjlkMzZhZDUyZjU5YmY1NDNlODc3NmY0N2M2ZmU4YzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyMmZhYTUzNWJkMmVhM2Q1MmU3NDFlZDQ1NDQzNWI3ZmU0OWU4MzU4NmU5NDNkOThkODJiYmZiMjRkMWY1YzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdjYzE5YWYwNzM3OTkyODU5MmE1N2FkODE5ZDAzNmFiMzlhMzlhOTU1NDM1YjEzOGJmNGUwMjY3MDA1YTcwZmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_11bfb6ef59f64571b5b44ccc24aa8c67",
+      "statement": "emotional_valence stores exactly one row per memory (unique memory_id with cascade FK) holding the six dimensions plus derived intensity, decay_resistance, recall_boost and dominant_dimension.",
+      "evidence": [
+        {
+          "resource": "repo://src/db/schema.ts#L153-L182",
+          "version": "repo-lines-v1:sha256:a5a953b837954708f715d60c31e0150c64eddc9253f11969415b74a83339b26d:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3ZjRjY2M3NTQ0MTAzMDA2YTI3ZDFhYzdiZTc1ZTdkYWY0YjQ3ZDM5NWYyOWNhZmFlYzM1YzA5ZjM2ZWFlOGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU4NmYwNWE0NTRmZTQyMzQ1MzJmNGUxODRiMzNkM2Q3YjMxMjcxZjA3MGYyOWUyODI4MTU5YzRjM2Q3Y2YyNzciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMzMTU2MDM5ZmI4NDdmZmE5ZjE5OGYxMDdkZGY3YjAzNzQwMzEwYTI2ZmQzMWM5MGMwZDQyYjkwMzlhZmIzNDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZkNDY3NDIzMmZjN2U4N2ZiY2M2ZmUxZTFkNjNlOThiMDYyYjkzMzIyNjY0NTc5NjM1MjgyMzc4MDM5Y2ZkODEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_4ca3168b19b644f197a020ada5646f41",
+      "statement": "Hybrid retrieval LEFT JOINs emotional_valence and adds 0.10 times recall_boost (coalesced to 0) to every memory's score, so salient memories outrank neutral ones at equal similarity and untagged memories simply receive no boost.",
+      "evidence": [
+        {
+          "resource": "repo://src/api/search.ts#L84-L93",
+          "version": "repo-lines-v1:sha256:df664a3c2f5fdf390dcb81f4cc94db78cfbaf3a3ec94c7f172aae48095c912a2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQwNjRlZjdkYTg0ZDA0MjQ5MDY5ZDBiM2Y0ZDhhNGVlZGMzZDNiMTYyYmMyNmEzMDA4ZTM0NTBmYWYyZTRkYWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkzYWIxOTM5NzRlM2EyN2U3N2I3YzBhOWY3NzhjY2FhM2MzZWZhYzJkNGIwODA5ZmIzOTljMjIwOGMzMTQ5NDQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRkYTNkNzUzZjJlYzUxMDVhYjFhZGM3OTM4M2Q0YjExNjA3MzAyOGI0MmM5ZDUyMTcyZmM4NjEwNDUwYmQ1NzkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc5OWUzYjY2NjJhMTIxYjdjYzYzZWRiMTU3YTg2MDhiYzVhM2MxZGY4NzI2NTQ1ZGZiNmFmNzQ0OTkyYjIyMTEifQ"
+        },
+        {
+          "resource": "repo://src/mcp/server.ts#L144-L155",
+          "version": "repo-lines-v1:sha256:ea37c28becb4b1c7435755815f5db00fa1f53c7c7761052f9288ea6956f68412:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA2ZGVjOTNkNjdlYTcxOGZhN2I0NDc5MzQxOWMyM2M1YzhhYTcwZDcxNzRjZmE1ZmJlNDJhMmViY2E4MDg0N2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUwZjE2YjQyNmIyN2I5MjJlMDY2MWVlZGNmNDY3YjhkZmY3OGRmNmU2M2U1NTNiYTI1M2MyMGE1NjAzYzFlNTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg0MDBlN2YxZDM5ZTI3YjJjY2RlZDkyYTVmZGVlNjhhZGYyMmI2MzdhMGU0ZTRiMTAzODU5YjUzMmZiNGRiNzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc1YjZlZjMyOTJhZGJkM2VjOWMyZTk4YWU3M2JjM2M0N2YwOGVlNGQ0N2MzOTViZTNmMzg5YjRlNTUyZjI2N2EifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_1f6a62c8e4ac4a3abbddba719ab65dd7",
+      "statement": "Dream pruning protects emotionally salient memories via NOT EXISTS guards: Tier-1 delete skips memories with decay_resistance above 0.5 and Tier-2 archive skips those above 0.4, in addition to the unconditional P0/P1 exclusion.",
+      "evidence": [
+        {
+          "resource": "repo://src/dream/dream-cycle.ts#L262-L291",
+          "version": "repo-lines-v1:sha256:cd5df26d97100a9a762e03d8ae9278f642be5e020235e12f7c40b61414753fb5:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNlNDU3YWQ4MTI2YzZlNWQzMjA1Mzg5M2Y4M2M0MjU2YzRiYTg2NDcyM2UwMmVlN2VmMWJhNjFjMzAzNGM3MzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVjZmM2MjhlNzU3NWI1MzMzNWFlOTZhZDIzNDM0NjYxODFjOGVmZDI0NzQ5NGM4ZDU5ODVjMzQ4ZWM5OGM5MDUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFjZmI3Y2Q2MTlmNWEzY2JjZjNlYzJlYzMyYmRlNThlNjkzNThhYjBhZTRlMThhNGZjOTZlODRjNjk0MmRiOTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImEzNWQ1MzY0ZjQxMjBlM2E3ODhhZTQ0YTc4ZDdlN2I5NzVjMDFlNzc2YTUzZjk1YWVlYWM2ZjRhZmEwZWM5N2UifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e249ec6c7fa046939a1eedf3ccf2f567",
+      "statement": "Both the REST ingest pipeline and the cortex_ingest MCP tool run analyzeValence per chunk and insert the emotional_valence row immediately after storing the memory.",
+      "evidence": [
+        {
+          "resource": "repo://src/ingestion/ingest-markdown.ts#L144-L159",
+          "version": "repo-lines-v1:sha256:48f8ec1f7c3fe6a6c1bc82b8311322d28382239ba48b1c6c5a3fb81480706712:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE4YzI2OGVlMDM2MmI4ODU1ZTRjYTFhMDNkMjJiMmUxZWI4MWZiZGIyMTcxZGQ3NjJhZWE2NGFlNzRjNDNlYjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkxMDU5YzhjZmI1YTA3MmM2ZjY0ZGQzZDFiZmRiYzM1NmZiZWM5M2FlZWM4ODc5MWRhN2VkYmE4OWMwODg1ZGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYzNDY3YjU3ZmYzYzY1MzdlMDM3MzZkMTQyMDEyZjcxM2U4NTA0ZTlkN2UwZTg5MzljMTBkZGIwMDFiOTJmMjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ3NGZlZTQ2M2NmMzg3ZWNkYzYzM2UxMjVlNzQ5MTNmNTYwZTIzOWUzYTNiOWQ2YjgxNzVkM2M2NGI5NzI2YmMifQ"
+        },
+        {
+          "resource": "repo://src/mcp/server.ts#L595-L610",
+          "version": "repo-lines-v1:sha256:5f13ff8b09197f695c2f5424c771eaec8282771dfa5879f833744298fe71be34:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc2ZWFkMmQwNzE1YjEzMjMwMzRhYWZmZDFjMjdhNTM0MmMzNGZmNGQwYTZhMDRlODBmZDFhNmJhZDljNjM5MzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY0NjJmYTU3OTcxMGIzZmY1ZTQyYThlMTAwMDJjNWFlN2JmMDUwOTllN2Y0Yzk5NWE2ODVmNTc2YWM3ODc1OTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJiMGJjNDdiNzVlOTFmYzA5MjJkOTkwYjg4NmE5OWNmNzllYjJlYjZhMmUwZDM0MWJjNzA4N2JlMTgwNTVkMGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI1YmVkZjZlNTNjZjNkYjhkMDNlYTEzNzE0ODIxOWI5MDEwODJjODUyZDNmZTNmNzRmZWQ0ZDViMGYxNDllYTQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_8113c18d3061426e8198d7e7531882aa",
+      "statement": "backfill-valence.ts retroactively computes missing emotional_valence rows with the same zero-API analyzer, targeting corpora ingested before valence was wired into the ingest path.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/backfill-valence.ts#L1-L18",
+          "version": "repo-lines-v1:sha256:575ea76d3e93d1d2a8cac6dd15b3b28719ad4847de6210e21047dff0be6b8838:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ1ZDVhYmFjYTIyNjgwYWU5NTMzNjcwMGRmNzY2MzYxOTdhN2NiNmMwMDRmNGNkNzlhYzFiMWZkMmYwYWM0YTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAyMWEzNWJkZDI1NWVjZDZmYTcyODQ3YTQwZmIwYTAyNDgyOWFlNDk1ODdiOTBlNGQ5ZTJmOTIzMzQ3MGFjNGMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ5ZTYxMDViODhjODk3MTU2NTE0OWE5NjNiNWU4MTYwOTQyMjg0MDcyMTExZDE4Zjg1YzA1MGUwZGU3ZjFhNTAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_4f8e7d3e70ba4eafad6e1d4a57306e48",
+      "statement": "LLM-based nuanced affect analysis is an unimplemented Phase 2; the shipped analyzer is the lexicon heuristic its header estimates to handle 80% of cases.",
+      "evidence": [
+        {
+          "resource": "repo://src/valence/analyzer.ts#L8-L10",
+          "version": "repo-lines-v1:sha256:865d8054ac3559bf476210fe35999ce7b8dfcccc8671ffc4db512296001cdda2:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTEzYTUyODIzYjkwNmYzYWI1MzBkMjA5MTgyM2IwMTBiNDhhZjk3MDMwYjBjOTMyZDJiODJhNzRiMmNiODkyZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODA1Y2E3MzZhZjU5ZTUzZjE2NThlNDI4OTFkYzllMTcyMjA0YjFmNWI5ZWQwMzVjZGI5OGU0ZjIwYmRjMDBkYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZWQzYjFmNTgxOWQ1NTNiOWU2MmNmN2I4MDdlZjU5Y2UxMGQwZTgyNDQwYjBjMTc2YmY1MGYyOGE3ZGMzYTRmNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTRlYzUxMTRlNmRlNjEwMjRiOGNhNThmMWFjMDI2ODBjODhjMDk4MGI5M2YyZDkzMjBlMTlhZmFkOWU0ZWE1MyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_07c947c2b9ff47d29b994100461c982f",
+      "statement": "The project's own CogBench run scores the emotional-recall capability at 0.58 mean with only 4 of 8 scenarios passing, so end-to-end emotional recall advantage is partially demonstrated rather than proven.",
+      "evidence": [
+        {
+          "resource": "repo://benchmarks/cogbench/results.json#L48-L53",
+          "version": "repo-lines-v1:sha256:bb4a3015c48f2df711126996a65b90b22157960336af4675548a4cf89732356e:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2Q1NDJiODQ2ZGZkZmFiMDhlM2M5MGVlNzI3ZjA5NWU0NjhjOTE1MGIzZmNlMjE1NjRlNWIxNDljNjEyOGI2ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTFhYzBmMDI1OTAzZTQ3ZjRmZmQ0MWM2Y2Q4ZTI5MDhhZjFmODFmZDhiZDczYzU5ZTRkNjQzMjliNmI4MzdlZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTRkMWViZjk1NDE0Y2U0MGM4NjZmMmM0ZmRjYzNjMjliZGRmYTU5MzFjMGRhYWY4NGJlNTRmNDE2MzVhMWI4OSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTZkNzJkMmY2NTcwNzM5MTEwMTgzNzBiYjMzNGE4NzA4NWEzMzdlNDZkY2M2NTcwZjkzOGRhZTQyN2VlMDBhOCJ9"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.7.2",
+    "at": "2026-11-06T03:25:06.240Z"
+  }
+}

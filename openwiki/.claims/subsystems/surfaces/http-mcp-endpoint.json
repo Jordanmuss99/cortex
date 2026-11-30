@@ -1,0 +1,136 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:aac8e8b7233ad21ab8edbf189063ae64aedd8cd06d5b7930204f2932575d924b",
+  "claims": [
+    {
+      "id": "claim_ebce3968653b40f2bea50a51c908fa50",
+      "statement": "The remote surface registers the shared tool module through registerTools with CORTEX_READ_ONLY_TOOLS containing exactly cortex_prompt_context, cortex_search, cortex_recall and cortex_init, so no mutating or self-awareness tool is reachable over HTTP.",
+      "evidence": [
+        {
+          "resource": "repo://src/mcp/http-server.ts#L31-L36",
+          "version": "repo-lines-v1:sha256:c7f2df2e752245e49e3bb2bad0d7944ff7984deda04bb712f530a7f65fda1fcb:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDVmMzE2MTkyZTE5MzlkZGVjZjc2YTRkMjdmYWNmM2ZkYmExMDMyMjMwODViMDdkZTViZWZiYTk0NDExODRiYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZWMzNTAwMTMxZDQxMWRhZWJhY2M1YWE0YTNiMTllZTljMjk4ZmM0N2U5NGU0ZDJlNjMzOGVlZDZjNzBmZWQyOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTAwMWJjODUxMjAxMTk1NTNlMzY1MmI0YWZmNjc0NDk5ZmMzNGJjYmQzMTQ2MDI5MDU2MTllODVjOGUwYTFlNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDhiMjRjZGFkMWNlYzdmMzJiZjk0ZmFhYTYwYzNhNzk1NDQxMmIxNjZhMTc1Mzk5YmFjNmIxOGVhYmM0NzRmNyJ9"
+        },
+        {
+          "resource": "repo://src/mcp/http-server.ts#L67-L68",
+          "version": "repo-lines-v1:sha256:8012a606eb233dc0a5b38b851588548009764d9dc263783e5a0c2ab34c898646:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTNkMzliODYxN2Y5YjMyNDk0YTdmNmYzZGUxMzVlM2QzNWEyN2MyNDM1ZTQwMTU2OWU1MWJjZWFiMzgyZmJhMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjQ2MTFmOTg0MjI1YzI3YTYzNjAzZDlhNzFmOTk1ZDg0NGRhZWY4Y2UxNTAzYzgxNTFlZDdiY2FjY2QxYzVmYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjQ2Y2FkOTE5NzM5YzVmYTA2MWNmMzc0YzdhOTZhNzM4MGI5NTgyZmMzYzEyM2ZhMWM2ZmRlMzdmNmMzYTM5MCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGQ5NmQ4MTUzNTllMjc5NDE3YWVmMzYwOWU4YWU5ZDhiODYzMWI2NDVjN2U5ZTMxMDhiNGI5MzM1MDFkOTY4ZiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_1b11a4338a2e4875943d4895e6342801",
+      "statement": "Each request builds a fresh stateless McpServer and StreamableHTTPServerTransport with sessionIdGenerator undefined and enableJsonResponse true, answering application/json without SSE and closing transport and server on response close.",
+      "evidence": [
+        {
+          "resource": "repo://src/mcp/http-server.ts#L69-L77",
+          "version": "repo-lines-v1:sha256:10835944b47b51f8361fc1c6428aa82c09e1f33b58bdf737d64d62faff8dbc17:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiM2NkNmNjMThiMjAxYTAxNjUxOTgwMDk5NDc1YTU4YmYyYjZjYzY1ZTMyOWU1YTUzNzA4M2Q3MDZhMTczYmI5ZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjA4YjY5YjEyMzFlNzUwMzM1ZDlkZDFmNzlkNzg2ZWM4ZDMyMTNlNDYwNGYzNGEwYTEyZGNlNGMwMzRlMGVhMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOWY2Yzk3NzVlZTRmZmNiNzM0OGQwYjEzODljMmYwNDVlY2Q1YjdmMTY3MDI2NzA3YWFhMTllNmEzNmZkYTY0NyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjFjYWYzMTg4MzZiZjZmYTllZmI1MDMyOTU0ZGU5N2M0N2U4NDYxZDZhYTc3ZDNkMGRjNTNkMTUzZGE1NGU1ZiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_485a745dfffa4d35876cdfb945cc24ca",
+      "statement": "The handler answers OPTIONS with 204, rejects non-POST with 405 and an Allow header, and returns 401 with a WWW-Authenticate header before any tool construction when authentication fails.",
+      "evidence": [
+        {
+          "resource": "repo://src/mcp/http-server.ts#L50-L65",
+          "version": "repo-lines-v1:sha256:460a24346454d0ae8f944bbd4b8da53c84c65eb74e47c1fd5e03191c54c7110d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMzYWRhZDFlYzIwMDkwMjU5MTk1NWU0ZTU1MTg4MzEzZTJmYzgxOGNlZjMxYzE0NTA5MDY4NTFiNmNkMjIxZmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxMzQ1MTgwMTA1YjBjNjZhNzdkYWQ1MWJiMzc5MDFhMzczMmM5NjU0YmE0ZGUzOTgxZjgxZTE4MTc1MjQ4YmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNjMjUyMjkyNTE5MjRkYWRhYWY4NmRlYzc0ODBhZWNkNTA2ZjQ2MDEwNWExMTk4NjhhYmJiNjA2YzE0MjQ4OTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlmNmM5Nzc1ZWU0ZmZjYjczNDhkMGIxMzg5YzJmMDQ1ZWNkNWI3ZjE2NzAyNjcwN2FhYTE5ZTZhMzZmZGE2NDcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c4535a72cf734c0996956a8288c91343",
+      "statement": "The endpoint mounts inside the REST process at POST /mcp with a 1 MB JSON body cap distinct from the API's 10 MB, and Vercel routes both /mcp and /.well-known/oauth-protected-resource to src/index.ts.",
+      "evidence": [
+        {
+          "resource": "repo://src/index.ts#L38-L39",
+          "version": "repo-lines-v1:sha256:3f604b156378b23c8c6ee3a2084ee308f5ecb50454f0fbd0704bbc2f8c8395a9:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmE2N2M3YTgzYWI4ZWRhOWMzODkzODNiZjFkYmVmZjI5YzAwYTVkNzk1MzE0NzkzMDNkYWJlOWFkMmQwZjI0ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzA3YTU0ZjBhNDI1ZjUzZTU4MGIwNGUzMjRjZGFhM2YxYmFiZjBmMjA0ZjZhOGUzYTg3NTNiZjY1OWFhMGNkZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTc2NWI0ODg0ZTE2MDM2ZWVhOTA4YWNhZWViMTkyOWVkOGU2NzU4ZGEwMWQ4MTU3NTMzYzM4Y2IxMTE0YWY5ZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZGNjMmZjMzljZTI2ZmYwMTRiMWY3MDhmYThhZTcyNWI2ZTk0Yzk0ZWJmM2VkNzNiMWM4NGFlYjM0NTAxOTgyMyJ9"
+        },
+        {
+          "resource": "repo://vercel.json#L9-L22",
+          "version": "repo-lines-v1:sha256:ede5c2246ebc580eea525c19136f133307ecb4630522be4d65c548672f03357d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFhOGYxZjM0ZGM3MTIwM2QzYjdhM2JiYjViYjNjYjk2Y2Q2NDQ3NGYxNTIzNTEwMjlkN2UwYWZiYjEwYzc3MmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI3MGU4MzNmM2QyY2ZiMmY2NjVhNThiNTU1ZDRjOTI1NTIwMzA2NDhiOTY3ZmI3NjY3YzI5ODU2MjQ5M2I5OWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRlMzA2NTVhZDEzODBjYzI5NDRiYmZkYTNmMDJmMGNkNDk4Y2Q0NjU2M2RjZTkyYmQyZGUyMjQ3YmUwOGUyNzQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUyMmZhYTUzNWJkMmVhM2Q1MmU3NDFlZDQ1NDQzNWI3ZmU0OWU4MzU4NmU5NDNkOThkODJiYmZiMjRkMWY1YzUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_aed3825edd7047a48f05bbddf65eccbb",
+      "statement": "OAuth verification activates only when both CORTEX_MCP_PUBLIC_URL and CORTEX_OAUTH_ISSUER are set; otherwise, or when a bearer is not a JWT the configured issuer signed, authentication falls back to the timing-safe CORTEX_MCP_TOKEN comparison and fails closed with a single opaque error when nothing matches.",
+      "evidence": [
+        {
+          "resource": "repo://src/mcp/auth.ts#L110-L127",
+          "version": "repo-lines-v1:sha256:37ecc46bb33ddd5e01932a0705fd7c1e4e8ea41c781d3e02a36c36832653b865:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBhYWQ2NzRhYzYzYzNmYzM1MTA4MTYwNTBlNWZlZWZjYWY1OGEzZmQwYzk1MTcxZjg4NTM5NmM1ZWUwNjI5OWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyMmZhYTUzNWJkMmVhM2Q1MmU3NDFlZDQ1NDQzNWI3ZmU0OWU4MzU4NmU5NDNkOThkODJiYmZiMjRkMWY1YzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdjOTI2ODliY2NjMTczOGRjMzgzNGM2MDUwODI0YzU3NTAxNTQyM2E3NzU2Yzk5NzM1NGVmYjA4Y2IxOTUwMjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ5MTU5ODhmZTQ4Y2NkNzRiYjE1OTRlNzBhOGNhOGI2OWViZWVmMWU2ZjYzNzQxNzRiZmVlOGM2ZjYzZDI0N2EifQ"
+        },
+        {
+          "resource": "repo://src/mcp/auth.ts#L36-L42",
+          "version": "repo-lines-v1:sha256:c715ce8b57619cd107fe9eed52fdd7df207103338eb75db700ade5a23893d698:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjY5MjA4ODU3Y2UwMjFlZWJhNzcyOWM0OTM3ZGEwY2JhMjBmNmIyMjZlMTRkZTczMzRiMDE3NDZhNGRkZmNhYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTIyZmFhNTM1YmQyZWEzZDUyZTc0MWVkNDU0NDM1YjdmZTQ5ZTgzNTg2ZTk0M2Q5OGQ4MmJiZmIyNGQxZjVjNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDdmYzZhNWMyYTZlZDM1NTgyNzEyYWZkMzJjYTEwYmQ3MzY4NGFiODgxZTMyNTNhNWQ5YWMyOWY1MjViNDdjMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMGY2MTE0NTFjYWIyMjA4MjUyMTFlZTQ1ZWMxN2I2YjdlNGViNDU2NDg2MzM1MWY0ZmVjNjU4YmZiMjNmMWY2YSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_00d1445969d840eea3f6fe0bbd118392",
+      "statement": "Access-token verification checks issuer, RFC 8707 audience binding against the canonical resource URI, expiry with five seconds tolerance, and signature via jose jwtVerify, so tokens minted for other services are rejected.",
+      "evidence": [
+        {
+          "resource": "repo://src/mcp/auth.ts#L91-L102",
+          "version": "repo-lines-v1:sha256:133950d962a2c71c8047f173281f1b9dbebc7f82dbe6e3cea8617094297cfb0c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE3NzlmMTA4OWRlZDQzZTlmNWEyMWI5Y2M1M2M0M2E1ZGI2YzgzYTlmOTc5NWUxNjVkMDY2ZTQwNjQ1Y2FkNDciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyMmZhYTUzNWJkMmVhM2Q1MmU3NDFlZDQ1NDQzNWI3ZmU0OWU4MzU4NmU5NDNkOThkODJiYmZiMjRkMWY1YzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE0NDk1MTRkODQzY2VjMzU2NTczNzIxOWViZTAwYWRhY2ZmOTY5ZWFiZDQ5MjM0YzIwZjkxMDVjY2MxOTA5MWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjczYWFhMjNjZGE1YWVhZjcwOWE4MTk3MzgyZTkwMzYxZjY2ODUyZTBjY2M2OGQ1MWExMzU3N2NmNmE2Yzg1YTcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_6b92565e068a4942a744aca7cbf00292",
+      "statement": "JWKS is fetched from an explicit CORTEX_OAUTH_JWKS_URI or discovered through RFC 8414 authorization-server metadata and cached per URI with a reset hook for key rotation and tests.",
+      "evidence": [
+        {
+          "resource": "repo://src/mcp/auth.ts#L57-L79",
+          "version": "repo-lines-v1:sha256:457b1141b0820a2269d1d7f60a0ba609b872962361f3bdc9c14e6c5a5c188581:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjViYWY4ZWYyYzc2NDM3MWRkM2VjMTBkNGYxNzBmYWMxOWJmMjlkMDc0NTQ5YmJhMzg0ZTJmY2U5MzhlZDBhNDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyMmZhYTUzNWJkMmVhM2Q1MmU3NDFlZDQ1NDQzNWI3ZmU0OWU4MzU4NmU5NDNkOThkODJiYmZiMjRkMWY1YzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI4ZDNkOGQ3NWJlZGJlMGU4YjQ5NGJkMjczMDUyNjFlMjExYWJkM2QyZDZlYTk3NWJmYmI1MGE3MWNjMTI2ZTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE2YmY4YTJlYzkyMzk1ZTg3YzMxOWY2MDBhYTQxNmZhOTZlZTcwZTg2MzQ1ODM2MzBhZmMxNWIxMmIwYWNmMTYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_1ce8644f3f514a778bf270ab243dc2b1",
+      "statement": "401 challenges point clients at an RFC 9728 protected-resource metadata document containing resource, authorization_servers, header bearer method and mcp:read scope, built from x-forwarded-host when present, and the metadata route deliberately 404s when OAuth is unconfigured.",
+      "evidence": [
+        {
+          "resource": "repo://src/mcp/auth.ts#L129-L157",
+          "version": "repo-lines-v1:sha256:2edc1247290eaeb8709821d6748a0a428ca795ed3d5d242ac22865bf3e53f590:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNmMDI5NmIzMWFkNGNhMjJlOGY0MTdmN2Q4NzQyNzZlODBlZjJlMGU1YzU1OWZlMjlhOTVhNzE5NTZkYmNiZDciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyMmZhYTUzNWJkMmVhM2Q1MmU3NDFlZDQ1NDQzNWI3ZmU0OWU4MzU4NmU5NDNkOThkODJiYmZiMjRkMWY1YzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQwYTViMzU4ZTFjNDk4MDZiZTI4N2QzOGFjNjc1NDFhZjExMzc0NDhhYmFkNTIwNGM3OTE0YzUxNmExN2YzZjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/mcp/http-server.ts#L40-L48",
+          "version": "repo-lines-v1:sha256:9c50dd7a0ed0e8d9cccdcdb4222be079a2cb437aceea89b3d0e92b62626eb737:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzZlOTgxMThmOTlmNzE0NjA0ZWE5OTYyYThlYTM3MDBmNTU4Y2I1ZjgwYWUyOWJmODgwY2Q4MmFjMTllZGJkNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTIyZmFhNTM1YmQyZWEzZDUyZTc0MWVkNDU0NDM1YjdmZTQ5ZTgzNTg2ZTk0M2Q5OGQ4MmJiZmIyNGQxZjVjNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDhiMjRjZGFkMWNlYzdmMzJiZjk0ZmFhYTYwYzNhNzk1NDQxMmIxNjZhMTc1Mzk5YmFjNmIxOGVhYmM0NzRmNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzk5MjlkMDA3OTIyNWZhZjFhMDZjNjlhN2RlNzBlNjhjMGNlMmY5NzhhMTU3YTUwMzkxYmU5MmNlMTY4NzA2ZCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_771fa0b8eeeb47d19d3f20f3f9e94a35",
+      "statement": "The auth suite mints RS256 JWTs locally with an injected key resolver and proves acceptance of matching iss+aud plus rejection of wrong audience, wrong issuer, expired and alg-none tokens, static fallback behavior, and fail-closed when unconfigured.",
+      "evidence": [
+        {
+          "resource": "repo://src/__tests__/mcp-auth.test.ts#L69-L134",
+          "version": "repo-lines-v1:sha256:84ad8dd05db1f0c9ba70590531f0821982729cada846a3311f8dd849c1360fe0:eyJzZWxlY3RlZExpbmVDb3VudCI6NjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1MWEzMTY3ZDc5NDg3ZDE2NTAyOGE4ZTI0NWNiMGVjNTc1ZDM3NmRlNTM2OGU2NDRiNjdkNWE4MmU1NTBiMGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkxMDU5YzhjZmI1YTA3MmM2ZjY0ZGQzZDFiZmRiYzM1NmZiZWM5M2FlZWM4ODc5MWRhN2VkYmE4OWMwODg1ZGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYwNWRkMDQ0OTk5ZTRkNDY3NTA2ODdjNjE1NDA0NDQyZWZjYWQ2NGZjZjZhZjE1ODg0MTdjOGI3NDU5N2ViOTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdlZWExY2ZmMmNkYWU5M2NmNmExODEwNjk5MWMzODQ0MzQ4MWU3NDE1ZGVjZTZhZGJiNGE3NTMwODQyN2Q1M2IifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d563e7a434be45be9ed8976ca09cfc52",
+      "statement": "A loopback HTTP test proves unauthenticated requests receive 401 with a Bearer challenge before any agent lookup or database execute occurs.",
+      "evidence": [
+        {
+          "resource": "repo://src/__tests__/mcp-memory-boundary.test.ts#L172-L184",
+          "version": "repo-lines-v1:sha256:510dfa276ae0029a108dafb3e890e2db801860d29f6fb671579e7609c3395557:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUyMDU3NmNhN2MwMjNjYmVkYjZjYzE4MGNmMDU5NzY1NmNkMWU3NjdmMTA5OGRjNmVjZDkxMzhlZjdkNGYxNWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2ZjViNDBiMTU4NDU3ZDE3ODY0ZjIxNzkwNzg2ZGQ1YTJlY2RiNjRiNjZhNjUxZjc4OGQ0ZTI1Y2QzMzAzZDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiNTgwZTk2NGY4M2E0NzNmNDNkNDQzODQ2Mjk0OWQ2OGI1NjAwZmRhNzg3ZjE2Mzc0NWQwMGRlODljYmYzNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRlY2FmY2Y0OTMzNTU0OTY4YjRmNDhhNzlhYmQ0NjY5MjI0YWVlNmI1ZGJmNjE2MjllYThkODZlMGIxOWUyNzAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_3abd2ae0976345e39cbc78c44001c80f",
+      "statement": "The authenticated subject returned by OAuth verification is not consumed by the request handler, so per-user authorization is not implemented and agent selection remains solely the agent_id parameter.",
+      "evidence": [
+        {
+          "resource": "repo://src/mcp/http-server.ts#L60-L65",
+          "version": "repo-lines-v1:sha256:8ed7ba4b6d744db68ea020bb56877ff679f8563c08b5a13ee47ca1cdca4fc4f4:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZThhNTlkYjgzMWMwY2M2NjlhYmI2Y2FmMGE2YTM2YWI0ZDM5MjJhN2ZhMjRmYWVlOTQxYjlhNGRiOTU4NThiMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzEzNDUxODAxMDViMGM2NmE3N2RhZDUxYmIzNzkwMWEzNzMyYzk2NTRiYTRkZTM5ODFmODFlMTgxNzUyNDhiZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMmYxNmVjNGM5MzNjODE0NDYzZjY2MDQzZGVkMjU0MzI4MjBiZmFkNGQzZTMxMjQ2NWUwN2FlNWFiNmNhNTlmNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOWY2Yzk3NzVlZTRmZmNiNzM0OGQwYjEzODljMmYwNDVlY2Q1YjdmMTY3MDI2NzA3YWFhMTllNmEzNmZkYTY0NyJ9"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.7.2",
+    "at": "2026-11-06T04:24:03.200Z"
+  }
+}

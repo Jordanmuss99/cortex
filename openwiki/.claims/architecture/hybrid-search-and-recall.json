@@ -1,0 +1,154 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:1fe6c7dccddfa99d6749f876d34b95a9317a36fb2ce1f1a7efd8a85f24eadc83",
+  "claims": [
+    {
+      "id": "claim_9c255eddcedb401c8078c807802931f9",
+      "statement": "The hybrid score in force across REST and MCP search paths weights six factors: 0.45 cosine, 0.18 text match, 0.12 recency, 0.10 normalized resonance, 0.05 priority boost, and 0.10 emotional_valence.recall_boost.",
+      "evidence": [
+        {
+          "resource": "repo://src/api/search.ts#L84-L96",
+          "version": "repo-lines-v1:sha256:ea1bf3f0396a86b6182fb3cbcc0f30ea781fb547cefa5b142867a52cff03eba1:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQwNjRlZjdkYTg0ZDA0MjQ5MDY5ZDBiM2Y0ZDhhNGVlZGMzZDNiMTYyYmMyNmEzMDA4ZTM0NTBmYWYyZTRkYWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVjZmM2MjhlNzU3NWI1MzMzNWFlOTZhZDIzNDM0NjYxODFjOGVmZDI0NzQ5NGM4ZDU5ODVjMzQ4ZWM5OGM5MDUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRkYTNkNzUzZjJlYzUxMDVhYjFhZGM3OTM4M2Q0YjExNjA3MzAyOGI0MmM5ZDUyMTcyZmM4NjEwNDUwYmQ1NzkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJhNGQ3ZmFhMTJjNTlmYmQ3N2Q4OTk3MWYzZjNjOTJlZmE2MGQ3MjVmNTgxZWQ5OTgzOGM0MzQxMmZjMDJhMjUifQ"
+        },
+        {
+          "resource": "repo://src/mcp/server.ts#L147-L159",
+          "version": "repo-lines-v1:sha256:6ec1758566be16f1506b7111e9bda2a449b46daea1f0157649ac129e428a6130:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA2ZGVjOTNkNjdlYTcxOGZhN2I0NDc5MzQxOWMyM2M1YzhhYTcwZDcxNzRjZmE1ZmJlNDJhMmViY2E4MDg0N2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJhNWQ0YWRhMTdjYTMyNDkyOTViZTFhMTk2YTE4MDdhNGExNmRkZDk3MWE5MzllMDJjYjdmMjM4NzY4ZWNmYjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg0MDBlN2YxZDM5ZTI3YjJjY2RlZDkyYTVmZGVlNjhhZGYyMmI2MzdhMGU0ZTRiMTAzODU5YjUzMmZiNGRiNzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMwYzZmMjJjZWJiZWY3MDk5ZGJjZTIwMDQ2MmEwNmJlZTI3ZjliYWM4YTE0OWRlZTY2ZWYyN2ZiZjkxNWRiNmYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b7489f6e4f4f451f8b999963647b4061",
+      "statement": "README.md's documented five-factor scoring formula (0.50/0.20/0.15/0.10/0.05, no emotional term) is stale relative to the live six-weight SQL, and the code controls where they disagree.",
+      "evidence": [
+        {
+          "resource": "repo://README.md#L262-L274",
+          "version": "repo-lines-v1:sha256:ad9893805326ccde01fe8c30bd039640a92f0812a40b3a4efd856b678ee73f2c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYyN2MyNTRkYjhiMjM4MmFiYThiMmMyYmU3NTZjYTc4MmJhMjAxZjFhMTcxNTMxODRjOWQwYjhjMGU0MTE4ZTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhYjY4ZWJmMDM2YTRkN2MwYzk2MDFlMjQ4YmIwNjlkYjMyYzVmMWZiMGE4NGMxYzVhZTZlMjU1YzJkMzc2NTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgzZTBkZWY4NzU1MDBhNGNkZDJmZjE5ZmY4NzE4ZWY3MjBlMWY3YjE0OWExNDRiNmJiMWQ3ZDI0MTZiZmUzODciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgzZTBkZWY4NzU1MDBhNGNkZDJmZjE5ZmY4NzE4ZWY3MjBlMWY3YjE0OWExNDRiNmJiMWQ3ZDI0MTZiZmUzODcifQ"
+        },
+        {
+          "resource": "repo://src/api/search.ts#L86-L91",
+          "version": "repo-lines-v1:sha256:f7248687d03b9bdcbc54a4609688f4fb476391e42fdac59cfd9bcd3e5a367168:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDYxZWJmNzQyYTIyZjMwNzE0YzY2M2FmYjJkMjhjNWIzZmMxNjc3ZTA3NDVkNjUzZjVmZjI4YjRjMmZjODExOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjU3NTQyNzZmZDU3OGEyZGQ0NDk2NTU1OGE5NTQwYzU3YzJmYTI2MGI5Y2IxMzhkODMyNmQxNTI0Y2IyMTZjNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjZlNGNkNDdlNjYzNzVlOTVjNDczM2UzMzg0MzQ2ODUyZTlhNGYyYWVlOGVmZThmZmQwNjM1YWUzN2RiMWIwNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTdlZWYzY2E2OTg3NjE1ZTU1Njc1ZmI5YzYwNjEwMTdhYzU1M2YyOWM2ODY3ZjVjYmY4Yjc0MWNkYmRmMmQwMSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_c3c1754c834a4261b79f05d8759c8c14",
+      "statement": "Recency is computed as EXP(-0.023 * age_days) (about a 30-day half-life) and emotional boost is applied on every search via LEFT JOIN, not only in verbose mode as README suggests.",
+      "evidence": [
+        {
+          "resource": "repo://src/api/search.ts#L67-L67",
+          "version": "repo-lines-v1:sha256:27a3f75b4d8ab0a611eec10c66ed6c6d2b16a19ddf5357f60ff2a72faddaac80:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjdhM2Y3NWI0ZDhhYjBhNjExZWVjMTBjNjZlZDZjNmQyYjE2YTE5ZGRmNTM1N2Y2MGZmMmE3MmZhZGRhYWM4MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjdhM2Y3NWI0ZDhhYjBhNjExZWVjMTBjNjZlZDZjNmQyYjE2YTE5ZGRmNTM1N2Y2MGZmMmE3MmZhZGRhYWM4MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDIyOWM1YmI1MTFkNmE0YmI4ZjY3NTk0NzQ0Yjk2YjE5NjA5MGU4ZDEzZjU0ZmZlMTVlM2IzNTE3M2M5NDU1MiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTIwNDM2YzA0MWRiMjg4YWE4OThkOTIyMTJhYjlkMjNkMTFhYTg1MDJlOTZmYjU1ZTNkNTgxZTc0M2U5ZjJkMCJ9"
+        },
+        {
+          "resource": "repo://src/api/search.ts#L86-L91",
+          "version": "repo-lines-v1:sha256:f7248687d03b9bdcbc54a4609688f4fb476391e42fdac59cfd9bcd3e5a367168:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDYxZWJmNzQyYTIyZjMwNzE0YzY2M2FmYjJkMjhjNWIzZmMxNjc3ZTA3NDVkNjUzZjVmZjI4YjRjMmZjODExOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjU3NTQyNzZmZDU3OGEyZGQ0NDk2NTU1OGE5NTQwYzU3YzJmYTI2MGI5Y2IxMzhkODMyNmQxNTI0Y2IyMTZjNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjZlNGNkNDdlNjYzNzVlOTVjNDczM2UzMzg0MzQ2ODUyZTlhNGYyYWVlOGVmZThmZmQwNjM1YWUzN2RiMWIwNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTdlZWYzY2E2OTg3NjE1ZTU1Njc1ZmI5YzYwNjEwMTdhYzU1M2YyOWM2ODY3ZjVjYmY4Yjc0MWNkYmRmMmQwMSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_67f571866cfe4b5c9dad27db3b22ce9c",
+      "statement": "CA3 pattern completion runs only in the REST hybridSearch path, where it blends final = hybrid_score + 0.3 * ca3_activation and re-sorts; the MCP cortex_search/cortex_recall/prompt-context paths perform no CA3 completion.",
+      "evidence": [
+        {
+          "resource": "repo://src/api/search.ts#L165-L194",
+          "version": "repo-lines-v1:sha256:7887ae92850408f41d5b3f422a4884c371cbc178e2a1afae8da405146eed0c0c:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZiNGFhOGYwY2I3Y2NkYjhlYjVlNGRhM2IzYTNkYzVjOTA5MWMyMTNjZTQyMDQ3NGFmNjZiNWQ4NjA3NzliNDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJiOTFjY2RlZDkyMTMwMWFiODRmOWE4Y2Y3NWY1YjBjMTcxYWZjNmE4MDVmZmVjZGUzYTNhY2RkNjkxNjE3ZWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM4ZjdiZTViNGRlMDJkOGFlNjFmNjQwMTJmZjAyYjk2Y2Y5YTJiM2Q2YTA1Y2RmY2QxZTQzZjBiMGMzM2U5MmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg2MzYzYjkzODlkNGM2OTQ1NTU2YjdjMGU0Y2YxNjljN2ZhYjFlZGU5OTNlZmJlMTZlMjNiZGM5ZTExY2NhODYifQ"
+        },
+        {
+          "resource": "repo://src/api/search.ts#L98-L108",
+          "version": "repo-lines-v1:sha256:a91a570fd30f793a6302e31ca8c1ca0b2df557a8e48e4370bb8250aced54441d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVjNTQ1M2VjOGMwYTMzZjkxZGQ2YWIyMWI5YjBmZGQxYWJkN2I0NzQyN2Y5YzA2OWIzYzQ3MjEwNTUxNWI4MzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxMzQ1MTgwMTA1YjBjNjZhNzdkYWQ1MWJiMzc5MDFhMzczMmM5NjU0YmE0ZGUzOTgxZjgxZTE4MTc1MjQ4YmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU1NTgwMzI2NmIyMDMzYmQ5YjQ0N2NhNGFmZWUwMTlmYTEzN2VmZTY4ZjlhZjM2ZWY1NGI3YjJkNjA0NzBmNjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVmNmU2ODYzOWIxY2RjNGNjMTY5MjZhOTA2OGQ0N2Q1OTZmNjYzYmY2ZDFkYWQwZGY3NGNkNmE5ZWU3ZTk5YzkifQ"
+        },
+        {
+          "resource": "repo://src/mcp/server.ts#L200-L202",
+          "version": "repo-lines-v1:sha256:79341728ea037c1dff5df0f35e50219f35589bf3ef2622eeb613d45e70d9dfcf:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmNhYTNjMDU4OThkZDMxZWQ4YTAzZWRlMzA3ZGFjZDk5MGExYTVhY2E2OWQxOTdlNDI0YzIwZWVjYWZhNmNhOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNmM2ZTFkMTg3MzQ4OTMzOGY2YzUwNmY0OTFiYmQxMjIwOGQxN2NkZGUzOGRhZjYyNTEyMDU2ZmM5Zjc1MWJhMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYmJhYTAyNTI0ZjdhNDBjOWY0MTU3OGUwM2EzOTBkOWU5MWQyMTk0MzQ4NTU5NDVmMDdmNzZiZDZkMGU5NWE2MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZWI5MGMzNzc0ODFmNTNkYjU3NGVhMmIwYzZkZTIzNzZmZDE0MGUyMzU2ZjYxM2Y0ZTQ0YjE2YmQ3Mjc4ODcxMyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_acef7f2f774a42eaab1abf9e4871f56c",
+      "statement": "patternComplete encodes the query through the DG, takes the top-20 sparse-overlap activations, and spreads activation for 2 recurrent iterations with beta 0.3 over synapses of strength at least 0.15, pulling in neighbors above 0.5 strength outside the initial set.",
+      "evidence": [
+        {
+          "resource": "repo://src/hippocampus/ca3-pattern-completion.ts#L29-L31",
+          "version": "repo-lines-v1:sha256:896c9bc9416d396a7d66eb8db4841f4a69020ca4e15f4a69e795d1e7d2f45eae:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTk3YWRiNDhlMWYzOTg0MDkyMTAxNzcxZTUzM2IwMTUyMDBmMGRjMjkxMGVmYTJhZTM1YTJjOTFlN2RiNjM3NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTY4OWU4YTBiY2U2NGQ3MmIxMDRkZGYwZGFiYTdmMzg2YjY2MDE5OTc4ZDM4ZDRiZDRlZTkzNzllZWJkYzU4NCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNGU4M2MwOTRjMGRhOWNiODkzMTYyNGFiY2UzNWEwMWVjZjE2ZjhlZTA0MmJhZjQwMTM1ZGMxMDhkMDg1NzlmZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzY1ODkxOTNhZjcwOTNkNDBhNjc0OTQyMGMxNzJlNDc4Nzk0MjZmYjc0MzExYTY2ZjJlZTZhNGE1ZjY0M2MxNiJ9"
+        },
+        {
+          "resource": "repo://src/hippocampus/ca3-pattern-completion.ts#L42-L112",
+          "version": "repo-lines-v1:sha256:cceab8b779e007f331a5f59e0569f9f6c6ed49fec5320e8022bdc58e880de57c:eyJzZWxlY3RlZExpbmVDb3VudCI6NzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEzZDVhMDdiY2IxMzc4NGRmZjJkNDUxZTg5ZjVjZWY3NGY4ZmYwODkzNTliNDI5OTg5OTRiMWM0M2Y3NWM1ZjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxMzQ1MTgwMTA1YjBjNjZhNzdkYWQ1MWJiMzc5MDFhMzczMmM5NjU0YmE0ZGUzOTgxZjgxZTE4MTc1MjQ4YmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk1ZDUzYTBmMTIyNGYwODVkYTk2NjkwZDU0Mjg5NGJlNjNiNzI1NTM5NTdiNDk4NmMzYmQ0OTQ0YWJkMDQwMDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJmMDU4MWE1YjUwOTg0Y2RkNTFkOGNmMjMyOGE0Y2MwOGY5ODljNGM5ZWUwODdiZTQxNWExNjc3MzA1Yzg1ZTQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_4cb4da1c94b14ca4802d55e8be48c981",
+      "statement": "REST search splits side effects by failure semantics: access-count telemetry is best-effort in try/catch, while markLabile is deliberately unwrapped because silent markLabile failure caused a recorded 7+ day memory stall in April 2026.",
+      "evidence": [
+        {
+          "resource": "repo://src/api/search.ts#L127-L145",
+          "version": "repo-lines-v1:sha256:5d4fd28424a3443377cd5c7a5e132056567b52de4f79d2873b67e77302e2eab8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMzYWMxZDUxNzBlZmUzZmI5Y2QxYzdjNzE3M2Q1MDM0NGZkNWJjODM0ZWY2ODQ3NmNlODJlNTI4MDNlNjk1Y2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxMzQ1MTgwMTA1YjBjNjZhNzdkYWQ1MWJiMzc5MDFhMzczMmM5NjU0YmE0ZGUzOTgxZjgxZTE4MTc1MjQ4YmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBmMDgwN2RjM2I1NDAyYjI2ZjdlNDVlNTg4YmZjNTFjYTEzZjAwN2E3ZTllZjJjMzBkY2YwMTcwMjk0ODgwZTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlhOGEzMmE3YTA0NjcyYmY2N2NmZmNhNDU3MzQ4NWQ2MmY2Y2M5NWJlMmQyNzMyZmI2NGExMDVjZDJmNjc4ZGQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f4e50bdb4cf44a289af860bca43bff5c",
+      "statement": "MCP cortex_search updates access counters only on the unrestricted stdio path (when no tool allowlist is passed); the HTTP read-only subset performs no counter writes and no agent provisioning.",
+      "evidence": [
+        {
+          "resource": "repo://src/mcp/http-server.ts#L31-L36",
+          "version": "repo-lines-v1:sha256:c7f2df2e752245e49e3bb2bad0d7944ff7984deda04bb712f530a7f65fda1fcb:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDVmMzE2MTkyZTE5MzlkZGVjZjc2YTRkMjdmYWNmM2ZkYmExMDMyMjMwODViMDdkZTViZWZiYTk0NDExODRiYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZWMzNTAwMTMxZDQxMWRhZWJhY2M1YWE0YTNiMTllZTljMjk4ZmM0N2U5NGU0ZDJlNjMzOGVlZDZjNzBmZWQyOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTAwMWJjODUxMjAxMTk1NTNlMzY1MmI0YWZmNjc0NDk5ZmMzNGJjYmQzMTQ2MDI5MDU2MTllODVjOGUwYTFlNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDhiMjRjZGFkMWNlYzdmMzJiZjk0ZmFhYTYwYzNhNzk1NDQxMmIxNjZhMTc1Mzk5YmFjNmIxOGVhYmM0NzRmNyJ9"
+        },
+        {
+          "resource": "repo://src/mcp/server.ts#L204-L224",
+          "version": "repo-lines-v1:sha256:11cb00756dbb6f77ba4f29a62c52b43c48a53acf99f06c776a2e909602c2e722:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAwYjQzZjkzMjBkYzg0MGNmODUwNTQ0ZDdjN2QzMGM4OTZkNThhMWJjMDNhYjlhZjdiYTkzZmZmZGYzNjliMTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE0MTlhNmRjYzA0ZTIxM2EzYzdhNzdhNDU2YjAxZTc2ZDFlZjc4Y2QwMGJiZWMxZDhmODE0NThmZTkzZWRjNTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM5OTBkYzBiOTA3MzY4OGMyNTdkZDIzMWNmYWU1NTdlYTRiNDg1ZmVkYjU1ZTBhYThiOTFkZTQ4ZWYzODMwZWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjEyMjE4OWMzNDVjYWE4MTY1MjliYTJmM2JkZDhkMWM2YTU1MzFlNmRkNjVlMzBhNTQ0NzhiZmFjMDBlOWFjMDQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_da51ff85260a48e19016656ea54c95f4",
+      "statement": "runHybridSearch in src/mcp/server.ts is the single read-only scoring source for cortex_search, cortex_prompt_context and (since the 2026-11-06 reconciliation) cortex_recall; REST hybridSearch remains the only separate implementation.",
+      "evidence": [
+        {
+          "resource": "repo://src/api/search.ts#L39-L39",
+          "version": "repo-lines-v1:sha256:a4d9d35b82042a699bb5f5877b0568cb718f01f6b8ee53176204cec05f0b37bb:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTRkOWQzNWI4MjA0MmE2OTliYjVmNTg3N2IwNTY4Y2I3MThmMDFmNmI4ZWU1MzE3NjIwNGNlYzA1ZjBiMzdiYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTRkOWQzNWI4MjA0MmE2OTliYjVmNTg3N2IwNTY4Y2I3MThmMDFmNmI4ZWU1MzE3NjIwNGNlYzA1ZjBiMzdiYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjc0ZWU1YzBiZmU0NmNlMWY0ZWQwM2VkMjdiMDIwY2I5ODI2YTZiNGNjZDc1MzRkNGY5NDIyZjdhOWEwOTAzYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDIxZmEwMDc4ODk2OGM3ZTFhNWIwYWMxMzRiNmMyNzk5MGMyMzVlMjcxYWUyMWJiYjBhMWM3OGY1MjJiZjQ0MyJ9"
+        },
+        {
+          "resource": "repo://src/mcp/server.ts#L101-L159",
+          "version": "repo-lines-v1:sha256:59c227ed45d7ec4ccc4b42206bd81f3849fd9258e2048864500838c469791c6d:eyJzZWxlY3RlZExpbmVDb3VudCI6NTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyYjlmYzdjNjU1N2I2YmZmOWRkYzBjYWE4NGIwNDg0OWI4ZDZlMDk0NGRlOWJjODFiYzc1Nzk4YjAwYjc4NDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJhNWQ0YWRhMTdjYTMyNDkyOTViZTFhMTk2YTE4MDdhNGExNmRkZDk3MWE5MzllMDJjYjdmMjM4NzY4ZWNmYjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZmZGMyMjU4NmFhYTNjMmQ5NWZkZTU5YjUwNzU3YzFjZjkxMGFlODFjZGE3ZjUzNDlhODYxMzliMmY5YjVmYmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMwYzZmMjJjZWJiZWY3MDk5ZGJjZTIwMDQ2MmEwNmJlZTI3ZjliYWM4YTE0OWRlZTY2ZWYyN2ZiZjkxNWRiNmYifQ"
+        },
+        {
+          "resource": "repo://src/mcp/server.ts#L283-L283",
+          "version": "repo-lines-v1:sha256:e0067c360a651feb0df62225e8f5be8dd370580149d561efbbaae50c5ac7b308:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTAwNjdjMzYwYTY1MWZlYjBkZjYyMjI1ZThmNWJlOGRkMzcwNTgwMTQ5ZDU2MWVmYmJhYWU1MGM1YWM3YjMwOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTAwNjdjMzYwYTY1MWZlYjBkZjYyMjI1ZThmNWJlOGRkMzcwNTgwMTQ5ZDU2MWVmYmJhYWU1MGM1YWM3YjMwOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZWUwOTY5MmNmYmYxN2ZiMTM1MDcwM2JkZjNhNDA1OTE2ZjcyZDNlYzU0NGIxZWZhMWRlZjE3OGQ4Yzc2ZWU1NiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYWU3ZmI1MDVkOTM5ZmUzNmNhZWY1Nzc3NTI5MDdhMzVlYjdkNzBhMGJkMWYwM2Y1OTk2YTU1ZjVlMWE3MTBkYSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_daa417e3145844108eb25ca3a2e06b43",
+      "statement": "Bulk id updates in search and reconsolidation use sql.raw with an explicit ARRAY[...]::int[] literal because drizzle-orm serializes JS number arrays as composite ROW types Postgres refuses to cast to int[].",
+      "evidence": [
+        {
+          "resource": "repo://src/api/search.ts#L123-L137",
+          "version": "repo-lines-v1:sha256:657be5237b639e64202649cfae4ec081a50121ce45f25e421ff0ba07f3cca4ad:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ2YmQyNWUxYjIzMzJmMDhlZGY1Yjk4NjIyM2JiZjczODNlNmUxYmI5NDRjYjdhZGQ3ZTc1NDgyOTcwMmI1ZjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkwNWIzNGEzOTYxMzMzZjEzMzkwMGVmMTM2ZTAyYTRkOGNkMzU1ODY5Y2JmMTFhYmIzOGFiM2IwMWFiZWVjMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNkOGY2ZWRlMzYyYjk0MWQ5MzJmODg3YmJlODM5Zjc4NWJjMDRjODdkNDkxMGJhM2I1MzJiM2UxMzhhOTYxN2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY4ZmRkNjUwYzE4NzQ4MmI3MzViZTUxMTZhOTQwOGI1NTNiZTEzYTdmM2MyNTAwM2Q2YTU4YzVhZTc0MDg0NWUifQ"
+        },
+        {
+          "resource": "repo://src/reconsolidation/index.ts#L42-L66",
+          "version": "repo-lines-v1:sha256:a4eceb8211a225c7ccb0fe8fe091c9ca57700318cca203eb27d30d77da9c1800:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ1ZDVhYmFjYTIyNjgwYWU5NTMzNjcwMGRmNzY2MzYxOTdhN2NiNmMwMDRmNGNkNzlhYzFiMWZkMmYwYWM0YTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyMmZhYTUzNWJkMmVhM2Q1MmU3NDFlZDQ1NDQzNWI3ZmU0OWU4MzU4NmU5NDNkOThkODJiYmZiMjRkMWY1YzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVjNWQ3MmI5ZDZmM2IzNWFjMmY1M2UxNjMwZDYwMTZmZmQyYzI3ZWFkMzk2ZDY0Y2IwZDczNWZiYWMzMDdiYWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc5Mjk5YWI1MDA0MzcxZTk1ZWQ4ZTBiOTZjYmI0MzMxMzFjNWQzNzMzZTkyMTJhMzA4MGZiZDM4NTliZmIzNTcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_fe86aed3c44840e6a55d3533e1885e83",
+      "statement": "Token-budget recall fetches top-50 candidates, reserves 80% of the budget for memories and the rest for up to 5 recent cognitive artifacts, and gives memories scoring above 0.6 one truncated (400-char) fit attempt.",
+      "evidence": [
+        {
+          "resource": "repo://src/api/recall.ts#L54-L101",
+          "version": "repo-lines-v1:sha256:27f227a6859bc59cf5be0e193daf949c60a5876ac938fffa9d2dd5cfa6e134f3:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU4ODgzY2IwZTM5Y2U5NzkyYWZlZTdhN2U1YzUwMWJmZWQ4MTcxYmY3YTc2ZGVhNzdjOTMwZTQzZWRjNTBkOWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE0MTlhNmRjYzA0ZTIxM2EzYzdhNzdhNDU2YjAxZTc2ZDFlZjc4Y2QwMGJiZWMxZDhmODE0NThmZTkzZWRjNTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYzMjg4ZDQ0N2I0YjcxYTIzN2U4OTRiM2NhOTQ4OTgyNjRjYmQ0N2MzMDI0OTBiNWFlYWYyOWM1YjU4ZWRlYTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQzOTNiMTMzZGY4ODJmMTk5MzIwZGVjYzY1OWEyYWMzOTIxYTNkZmM5OTg3MmE4MDhhZmM4Yzk0ZGY2Mzc5ODUifQ"
+        },
+        {
+          "resource": "repo://src/mcp/server.ts#L283-L330",
+          "version": "repo-lines-v1:sha256:f510fd104278896a025899308b79a974ee42cf927310cba0a9e916895c44e65f:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUwMDY3YzM2MGE2NTFmZWIwZGY2MjIyNWU4ZjViZThkZDM3MDU4MDE0OWQ1NjFlZmJiYWFlNTBjNWFjN2IzMDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE0MTlhNmRjYzA0ZTIxM2EzYzdhNzdhNDU2YjAxZTc2ZDFlZjc4Y2QwMGJiZWMxZDhmODE0NThmZTkzZWRjNTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVlMDk2OTJjZmJmMTdmYjEzNTA3MDNiZGYzYTQwNTkxNmY3MmQzZWM1NDRiMWVmYTFkZWYxNzhkOGM3NmVlNTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIyNTY1NDI1NTM5MmRhMWM1OWY1NjQ1ZTc4YTdkMTY2MmZmZWNlOGQ2MDY5M2VjNzc0MTJjYWEyMTExYmRjZTAifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.7.2",
+    "at": "2026-11-06T04:24:03.200Z"
+  }
+}

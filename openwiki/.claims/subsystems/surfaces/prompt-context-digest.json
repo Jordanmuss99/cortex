@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:e6e2be5fc56a1bc2918598de74e1b7fc48849ebb75c079067a1f15d027730d84",
+  "claims": [
+    {
+      "id": "claim_7aca86d460ca4a06a925cf8a175a431f",
+      "statement": "buildPromptContextDigest is a deliberately side-effect-free pure formatter that server.ts feeds with runHybridSearch rows, separating retrieval from budget composition so the digest logic unit-tests without a database.",
+      "evidence": [
+        {
+          "resource": "repo://src/mcp/prompt-context.ts#L4-L10",
+          "version": "repo-lines-v1:sha256:7704c5faa55952a854acd8fb64c1254da5ad1bfde613c5f7d5090bf3b574291c:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDVkNWFiYWNhMjI2ODBhZTk1MzM2NzAwZGY3NjYzNjE5N2E3Y2I2YzAwNGY0Y2Q3OWFjMWIxZmQyZjBhYzRhNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZWRiNTQ0YTU4ODYzNDM1MGMxOTE2OWE4MjQzYjUzMWJmMzA5NWViNTdjOGZiMDNlNDQ4MzY5NDNmMDgxNjg4MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTYyZjliMjNjNTJjY2JlY2UzMmY4YTM2OTI2Y2M2NzNhNDk4NGYyYzU2NGQwOGUwNDFjNzQ0MDdjMjZmMWQ3YyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGM3Y2VhYmZlMDE2YmIxNDBiZTliZDQ1MTVlNDEwYjhiYzRkNmY0ZDNhMTM2Nzg1OGZhODI5NDM5Zjg3OTc2NSJ9"
+        },
+        {
+          "resource": "repo://src/mcp/server.ts#L365-L370",
+          "version": "repo-lines-v1:sha256:b294a663cb315cde01621268d7ff0b27a0369442ef637a8be295b9b29aa2d27e:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOGY2NWRkNDI3Y2ZkOTE0M2IwNzZjYjA4MzQwMGQ5MTY2OWQyMjEzMmExMDc2ZTY2YTk5M2QxOTcyOTM2MGFmMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzEzNDUxODAxMDViMGM2NmE3N2RhZDUxYmIzNzkwMWEzNzMyYzk2NTRiYTRkZTM5ODFmODFlMTgxNzUyNDhiZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTRkYmU2NjBiODY0ODMwN2Y0YzE5NTQ0YzBhYjI1YTA2MzVhZGNlMWI0ZjA5MzY1NTg3Y2E1MTgxNWU1MTE5YiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGY4MDI2YjY5ZWRiNzRiM2RjZjE3M2I1ZmFhZDJmYjA2MzNmZGE1NWRmNjhkNmZiZDcxMmRmYmI2OWNlYWEwYyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_e10e7a4097214c21a79ecefd4d0f50ad",
+      "statement": "The memories section is capped at 70% of the token budget via MEMORY_SHARE with numbered P/resonance/date snippet lines of at most 200 characters, the section header riding on the first counted line, breaking at the first line that does not fit.",
+      "evidence": [
+        {
+          "resource": "repo://src/mcp/prompt-context.ts#L58-L68",
+          "version": "repo-lines-v1:sha256:3535007d71ecb879a8f7892c564c12859efbed20c6e5f9969948487a0914eb88:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU2ZDVlOGY3NDJjZTkzNTMzMjcxMmM5ODZmMDViNmU3NGJhZTg5MWNjNWUzNDQ1YjFiMTIzNmQ4MTY2ZjgyNjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxMzQ1MTgwMTA1YjBjNjZhNzdkYWQ1MWJiMzc5MDFhMzczMmM5NjU0YmE0ZGUzOTgxZjgxZTE4MTc1MjQ4YmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRjNGFkMWQ1NjBjNTZmOTRhYmUwYTgzNWI1MGFhODUzZjQ3NTE0MDk5Zjc5MDU0NTFjZTk1M2VmNWFjMDU1NDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg4MzBkYzlmYWY0OGY3OGIzMTAxODU2YjcyMmMzMGMwMDZkZmRlNTViMWYzM2VmMDA5ZjYyN2ExZDY3YjgxNmYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_5e82b624934d4cf9bdc87e7a6fff0b04",
+      "statement": "Entities are aggregated most-mentioned-first up to fifteen and included only when the whole section fits remaining budget, and the constraints section renders only priority 0 and 1 rows with 160-character snippets under header-inclusive token accounting.",
+      "evidence": [
+        {
+          "resource": "repo://src/mcp/prompt-context.ts#L43-L51",
+          "version": "repo-lines-v1:sha256:04d486f000a97a152bd97b95eb73b00384f9acc4f7457772b695d9718e4d32a1:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDJlMmU1ZjJkNDQ4NzhmMWFhYzE5MTRjZjY2NmNlYWNlM2NmNDI0MTk1ZTcwNjg3MTM5ZjRkMTkwOTI4YzllNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZWU3ZTg0NDg1ODEwODgzMDg2NzJmZjMzOTA1ZjRhMmQyNDgwNjc4MTQ0OTQ2Y2QxYTZmOTQyYzE0YTdmOGFmMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDQyOWRmZWFiODliNWZhODRkNzJlMjM1YzExYTZiNzk3OTU1N2ZjOTIzMDU4M2JlZmNiZjhmMzIxMDZmMTk2NiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjlkYzAxNDkzMmNhY2JlNTU0ZTBiMDhmOTdiMDc2ODI5MDgyNmZmOGU4MDJjNjJhNmY3ODlkMWM4MjFhMGIxNSJ9"
+        },
+        {
+          "resource": "repo://src/mcp/prompt-context.ts#L75-L82",
+          "version": "repo-lines-v1:sha256:1f4888068aefa0ad91394b62bb940b6e37909050b23a1b7473144ab3dba17083:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYWQ2NzlmOWI3NjYzNWU0ZjlhYzcyMWExYzRiZjRlZTA5ZDBhMzU0ZDA1NWJhZGNmMzRiOTVhOGNhMjczZmE3ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzEzNDUxODAxMDViMGM2NmE3N2RhZDUxYmIzNzkwMWEzNzMyYzk2NTRiYTRkZTM5ODFmODFlMTgxNzUyNDhiZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiN2E1NGRmZDNmODMwOTBiODk0NjEwMWY5MmNlNTg2ZDNmNjFiZmEyNDIzZWNmNzE2NDFmMTNlMjg1NmFjNDBiNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDc0YTg2NmFmZTY1MmVhOTYzODA0MmNiNGJjZmZkYWY5OThhYjNiYmE1MDllNzM5NTdlYTZlYzcxYTgyMGUzOSJ9"
+        },
+        {
+          "resource": "repo://src/mcp/prompt-context.ts#L87-L98",
+          "version": "repo-lines-v1:sha256:da4cf42d6c77aacf7939a6d55f5c59d073d17d2442122f31ab0c60cf4bed995c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwY2RhOWRjNzQ5NzNmYzEzODE1MDRkNDc3ODA3ZTNjNGNjZDY2NThmZjFjYjlhN2ZkZmI1M2QxYmFlNjhjYWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxMzQ1MTgwMTA1YjBjNjZhNzdkYWQ1MWJiMzc5MDFhMzczMmM5NjU0YmE0ZGUzOTgxZjgxZTE4MTc1MjQ4YmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYwMTk3YzMxNzA0ZWFhNDljNzUwYTAxMWNjYTk5NThiNDJjMDY3Njg3MDM5YjBmMmE3N2UyNDlhYjAwMzY4YTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIzNTg0NzU1MGI3NDFlMTZhMzA1YTExZmQwODMzOGRjYjQ3MzVjNzBkZTVjNDI3MGNkYjEzNDFjODNhOWU4NzYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_6e573c85eab74346a8f5bcad9140a73d",
+      "statement": "The final digest is tokenized and hard-sliced to exactly the requested token budget, guaranteeing framing text and long Unicode queries cannot exceed it, with the query echo trimmed to 200 code points.",
+      "evidence": [
+        {
+          "resource": "repo://src/mcp/prompt-context.ts#L100-L105",
+          "version": "repo-lines-v1:sha256:640d17c860f34ab1560e9c1e619939be3596a17304ae3ab61600024e876eed2d:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDU5Yzc3MDNmMmM1YTYzYzA3MGM5YWI3Y2QyNGNmOTRkNGVhMDQ3ODZkZGNlN2MyZmZlNzI1Y2ViZDMyYjE5ZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTIyZmFhNTM1YmQyZWEzZDUyZTc0MWVkNDU0NDM1YjdmZTQ5ZTgzNTg2ZTk0M2Q5OGQ4MmJiZmIyNGQxZjVjNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDA5YWRkZmMzNzAwOGRhMzhlODlmNDNmYzgzYTZjMGYxNTU3YzRmN2U4YWY4YWI1MTcwNjk5ZDIwMDdiZWE4NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_1688b1e925dc496cab13589d4f886371",
+      "statement": "token_budget is declared as an integer nonnegative Zod number defaulting to 1200, and tests prove invalid counts like -1 and 1.5 are rejected before any agent lookup or memory query.",
+      "evidence": [
+        {
+          "resource": "repo://src/__tests__/mcp-memory-boundary.test.ts#L123-L131",
+          "version": "repo-lines-v1:sha256:90252bc7d1ea4347c7cc1610ff416353031e387bbf5a649e6ec04b3e66596dd3:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzcwYjdkZGUwNzY0ZGYwMDQ3NjcyNjNjZjJjZjg1YTc3YzFjZDBkNzQ4OGM0ODAxNTQxYTExYjg3NjJlMTkxYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiM2EzZTQ2Zjk0Mjc2YjZmNmY0ZWQxZjAyYWY3OGJlZjZhMmVlMWM0MzlkZDU1ODRiOTczOTQ4MzEzMjE0ZDJiNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDk4OTZmODMwNWJhNzJmZmU1OGNiNzlmYTc4NWE1NGQ1NzMxYjk0MGY0OTc2OWQ5Y2IyYzllZTA3MTY5NWE1YiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjI2N2JhYjRjMmZmM2E5YWU1NzFiNmY2YjA2YTdlMTMwMjEzNTBmYzBhM2UzYjgzMDIxOGJkYjNmZDFiNWFiYSJ9"
+        },
+        {
+          "resource": "repo://src/mcp/server.ts#L353-L358",
+          "version": "repo-lines-v1:sha256:7e96d3fe835be7be7c7b7a5fcf774e0666a2f46ab0f5297b80311bd6b6d81847:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzdkMjc1ZTA3NzE2ZTBhY2JlZGQxNWYyMmU1ZTg0YjM3YWMwZTM0YzU0MzQ1ODk2MWY0OTZhYTc5YTE3ZDMwOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZDhlOThkMTczODBkNmFmMDU2ZjFmMmFkZTlmYTRlNzZiMzQ3ODBlNThmZmRjNDQwZmFkMjE1Y2JhYTc4Mzc3YSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjNiZmEzZmRmOGNiNmJhZGIxZjRkOTNhYWM4YmQxYzhmYTExYmFjZGRmMTAwOWJlY2RlNTkxMTk5ZjQyZDJjNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGI4NTgyZDViM2JhYWQ3ZTJjZTc1NTFhMGY4MWRkMjlmYWRlMGUwYjliN2MwZGY1ZTFjNDkyZTZjMjM4OTJkYiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_59fe949d60574d67a37cf7fb22c38d6d",
+      "statement": "The tool description states contractually that live session context belongs to a separate service and is not fetched by Cortex.",
+      "evidence": [
+        {
+          "resource": "repo://src/mcp/server.ts#L345-L346",
+          "version": "repo-lines-v1:sha256:02171312ae74c422f5afc61c103d41600d441d6a14035c29fcc12afeef580857:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjYzYWM1OTMyOWRhNDA0NmMxNWIxM2E2YjRhZjQyZDQ0NjFlNTkxMDNmMDAwMDdkNDkwMzgxZWUzMjYyMGM5MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjI2MjkxMDZhZTk5ZWU3MjgxOGZhN2Y4NmM4YjY2NTY5OTNhYzU0N2JlM2JlMGFhNjJkMWIxM2NhY2IwYThmNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmE1OThmZTRiZDVjNWE3ZjhmZTQyMDNjNTRhZThjNjE1ODhiMDdiMGVmNmY3ZTg4Y2I0NzQ5NzIzMmJlOTBhNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmJiN2JlZGUzODQ3YTA3NzgyNzNlNjc0ZmZkM2VmZDFiNjU4Y2YxOTcxNjIwYmQwOGNiMWI1OWVkMTY0NzFkNSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_b14b7101116a49dcb6e3f44738c2bc89",
+      "statement": "Boundary tests prove the curated surface exposes no session-selector parameters and that prompt_context completes with a trapped fetch and configured AgentBridge environment variables, never issuing a session-service request.",
+      "evidence": [
+        {
+          "resource": "repo://src/__tests__/mcp-memory-boundary.test.ts#L95-L116",
+          "version": "repo-lines-v1:sha256:aecbc295f269bc5edcd8b5689237f7e0e1ee118bb99a3fddf811583c08effc9b:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY3ZWQyNWEwZGNkMTEwZTY1ZmJlZTYyYTdkNDI2ZGNkYjg3OWUwODY4NWMwNjRjNjdkZDY0YjdiNjcyYWZjN2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhM2U0NmY5NDI3NmI2ZjZmNGVkMWYwMmFmNzhiZWY2YTJlZTFjNDM5ZGQ1NTg0Yjk3Mzk0ODMxMzIxNGQyYjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk3ZGFiZjQyYjQyODc1ZTNmMzNhOWJmNTkwNzMzNzg1ZWU4NzQxMWZlMDdiOTlkMjk5NTRkZWEyZWRkZTYzZGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImExMTExY2JlM2FjMzc5ZjY2MGViMzRiMjY3OTc1M2ZlZWNiZjJkYTM2Y2Y0YTg0YzBkNzhiZDg4NTI5NGQ1MTMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f6b0add083ad4f9b9a85c9081ea5867f",
+      "statement": "The pure-builder suite covers section rendering, entity ordering, P0/P1 constraint filtering, token bounding across budgets including Unicode framing, and the empty-rows zero-node footer path.",
+      "evidence": [
+        {
+          "resource": "repo://src/__tests__/prompt-context.test.ts#L15-L65",
+          "version": "repo-lines-v1:sha256:8ddeb25b934e87452abe4eb64d539064159fa42e606049df34a15a574b135af6:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFhM2YyZGI5ZjQyMjUxZjM5YjEzN2Q0YjIzYWIyYjlhYzUzYTU1Yjk3Nzg0MTRjZjczZGFiNzVjNzYzMzE2YWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYwOGI2OWIxMjMxZTc1MDMzNWQ5ZGQxZjc5ZDc4NmVjOGQzMjEzZTQ2MDRmMzRhMGExMmRjZTRjMDM0ZTBlYTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFmZDE0NjE4MTZjM2M0MjcwNjNlM2Y4YWRjZjM0ODdiOWMzMzc4ZjdmNTU0MTc1YmIzNDMzYzliMmQyYTVhMWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoyLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdhNTFkYmJmMGU5ZGM1MGZkMDNiYWNjNWZkY2YyMjIxMDdmMzRiNWJjODE1NWRlMjFiODE5ZDE0Yzg1NmFmNWUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_93158b4c65c446449f8c3f6f351b5810",
+      "statement": "The recorded 2026-10-29 scope decision keeps cortex_prompt_context Cortex-internal because server-side AgentBridge coupling would violate one-MCP-server-per-connector, bypass the bridge's allowlist and redaction boundary, and add an availability dependency.",
+      "evidence": [
+        {
+          "resource": "repo://docs/superhuman-go-mcp-integration-plan.md#L187-L193",
+          "version": "repo-lines-v1:sha256:e7ff32fe14411457083b9a6739d95a98c79823f6be7f44ec158c185883f23dfb:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDliN2IyNmIxZWRhMzRlN2NjZWU2NTIxM2IzOGI4MmM3Yzk4NjViZTkwNzk0ZTMyYzljNjVhYzY1NzcxMDU5ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzk3M2RlZWZiMzJhOWM5MzYyMjM5YzA2MzUxZWMyMGJkZDQzMThhNWIzNzdjNWE5YTIwM2JiNzg1MGIxY2NkNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOWZkY2JmZTU4NmYyM2ZlMzZlNjM1YTE1Mjg0MTAzZWNkZTBmNTM0ZmJhYmNiOTM4NjUwNjEwMDYyNTg1MzJlNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDI0NThmN2VmZjc2ZGRmNWRmMDQyYWEyY2YyYzJkYjBlNzllMzk5MTEyMjEyMzUzN2Q2NDQwOWRkMTFkM2QwYiJ9"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.7.2",
+    "at": "2026-11-06T04:24:03.200Z"
+  }
+}

@@ -1,0 +1,170 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:3110f2154d41f77c2aefe5a8e547fc34957e8756a76c0f2d08d7945438304342",
+  "claims": [
+    {
+      "id": "claim_ddf76b6c69824bc2bb1ba595e6ee8ae4",
+      "statement": "ingestFile() in src/ingestion/ingest-markdown.ts is the canonical ingest pipeline: chunkText -> extractEntities/extractSemanticTags -> embedTexts -> per-chunk hippocampalEncode -> memory_nodes insert -> hippocampal_codes insert -> analyzeValence/emotional_valence insert -> formSynapses, reused by REST, MCP and the watcher.",
+      "evidence": [
+        {
+          "resource": "repo://src/ingestion/ingest-markdown.ts#L53-L168",
+          "version": "repo-lines-v1:sha256:bae0e28f04fef901f2e9bf0dd33bc0780ad39c8f1569cd91af80ea0009cdeb10:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI4NDViYjU2NmQ3ZTVmNDM5Mjc3Njk5Yjk2MzQwZjE1OWM2OTRhMTIzYjE5Yjg5MDg3ZGRiZTQzYzY3YjVhZTYwIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJlMjJmYWE1MzViZDJlYTNkNTJlNzQxZWQ0NTQ0MzViN2ZlNDllODM1ODZlOTQzZDk4ZDgyYmJmYjI0ZDFmNWM1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI4NzM2YzkwYzk3ZDQ2ZTYyMjE4N2M1Y2ZhM2FhOWE5Yzc0NWQ0ZDA4Y2U0ODY5ZmQ4MGYyNWY2NGRlMThlMTI0IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI0Yzk5Y2VjMjcwZGEzMWI3OTliMzQ0MGNmYTgxZmI1NDdhNmYzMTVjMDAwY2VhYjZiNmYzYzRjNmUzMjcwZjJlIn0"
+        }
+      ]
+    },
+    {
+      "id": "claim_4cdec77b02e04ca39f9c27878b6b7f0e",
+      "statement": "Re-ingesting a file is replace-not-append: existing memory_nodes rows with the same (agent_id, source) are deleted (cascading to their synapses, codes and valence) before new chunks are stored.",
+      "evidence": [
+        {
+          "resource": "repo://src/ingestion/ingest-markdown.ts#L66-L89",
+          "version": "repo-lines-v1:sha256:97f525849ad624498a799c376f959331bc32f9a6c9ec5fc7338f20c68504eb13:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhiODg4NGQ2NjYwZTEwN2Y0ODYzMjcwOWE5MGZlMzY4MGI2OTk1YmIyNDk3NzZmZmFkYjE3MDJhNjhmMGI2MjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxMzQ1MTgwMTA1YjBjNjZhNzdkYWQ1MWJiMzc5MDFhMzczMmM5NjU0YmE0ZGUzOTgxZjgxZTE4MTc1MjQ4YmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFiNDE5ZWFlMjhjNmMwNjBjYjQ2N2I0NTg0ODA3ZjQyZDM4ODczYmIwMmUyNTY0YzllMmU5MmI5Y2NjNmE1NmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYwOWVkZjk1YTlkN2FiMzIwNmIzM2E3Zjk5YzRiYTdmOGExMThjZjViOWY5Y2QxY2RjNmQ5N2RlNGE2MTNmYmUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_677fa762d8f14a43ae3ef110b71cc3ed",
+      "statement": "inferPriority assigns P0 to MEMORY.md/STANDING-ORDERS.md/SOUL.md/AGENTS.md, P1 to USER.md and YYYY-MM-DD dailies, P2 to enhancement files and logs, P3 to telegram/limitless paths, default P2, with a caller-supplied priority override.",
+      "evidence": [
+        {
+          "resource": "repo://src/ingestion/ingest-markdown.ts#L20-L48",
+          "version": "repo-lines-v1:sha256:7dbe8c7b06a29aae2b0addadc7161e81c5e900a89a033286b0cf36a659517309:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ1ZDVhYmFjYTIyNjgwYWU5NTMzNjcwMGRmNzY2MzYxOTdhN2NiNmMwMDRmNGNkNzlhYzFiMWZkMmYwYWM0YTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyMmZhYTUzNWJkMmVhM2Q1MmU3NDFlZDQ1NDQzNWI3ZmU0OWU4MzU4NmU5NDNkOThkODJiYmZiMjRkMWY1YzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRmMTllZDg1ZDUzMjMxMWM3MTE3MjQ3Zjg0YjA2MmMwN2UwODg0MWQxMTJmMDkyNjViMGU2ZmIyMzRlNWFmYTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI5YzI2ZmQ0M2RlN2M1MWQzOGM5MmU5ZDU2YzNlZTViZDVjN2RlOTI3NjZhYTNhZmY0ZmNkOGYyMTA2OTE4ZGMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_8e9daaa64fc241489a7c4d7fc73518e2",
+      "statement": "Chunking uses gpt-tokenizer at 256 tokens with 25-token overlap (reduced from 512 to stay within the mxbai-embed-large context limit), and the same countTokens primitive backs every downstream budget computation.",
+      "evidence": [
+        {
+          "resource": "repo://src/ingestion/chunker.ts#L10-L22",
+          "version": "repo-lines-v1:sha256:4fa37259b16b27d65b03d31737a6c03cd1ddd7a54c3c64f00aefc611d330f6c9:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE2MzZhMTlkODA5OTM3ODYwNDMwZGQ0YjliNTA3M2EyMzlmODA1YjliYzRkYWQ3MDdhYTJjNzNhMjA0NmFmZjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEzMjg2ZDlkODBhZWNlZTU1ODFiZGE1NzI1ZGQ2OWY4NzVlNTQ5ZTg0NmNlYmZmYWYxZjUyYjA0MTQ3YjJiNWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI5ZTEzYzI1MGNlMTQ5Mzg0ZDVlYzAzNWFmMjU5YmM0ZThjN2FhYmJkMGM0OGJhZjI3YWFhNGQyYTAzNDI4N2EiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk3NTFkNjE1NTUwZDBkNjMxZTIzYzQ1NTNkNTM3OWMzNDQxZTg3MjQ1NDU5NzNjNmNkY2I2MzU1MGYwZmJmZDQifQ"
+        },
+        {
+          "resource": "repo://src/ingestion/chunker.ts#L60-L65",
+          "version": "repo-lines-v1:sha256:d366a396fc03c92ddd9908eea860063abde874a6aee1f5a19b4bcbda9f61b79a:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDVkNWFiYWNhMjI2ODBhZTk1MzM2NzAwZGY3NjYzNjE5N2E3Y2I2YzAwNGY0Y2Q3OWFjMWIxZmQyZjBhYzRhNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTIyZmFhNTM1YmQyZWEzZDUyZTc0MWVkNDU0NDM1YjdmZTQ5ZTgzNTg2ZTk0M2Q5OGQ4MmJiZmIyNGQxZjVjNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTQzODllZDI2NGVjZjJiODMyMmZmMTU2ODhlODgyZDllZDU1NTk3ZDAzOWVhNzdjYWYwZjhlOWQxZTBkODJkNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_36d047cfd61c45cf8ad3e8e65d8b72e9",
+      "statement": "Fast entity extraction always runs against a hardcoded KNOWN_ENTITIES alias map in source plus a proper-noun regex; CORTEX_LLM_ENTITIES=true only supplements it with LLM semantic NER.",
+      "evidence": [
+        {
+          "resource": "repo://src/ingestion/entities.ts#L1-L58",
+          "version": "repo-lines-v1:sha256:7ad23284ced6c666f081d738b251f32d3fa0f5364d8fc1d5b4ed035f7ea70e62:eyJzZWxlY3RlZExpbmVDb3VudCI6NTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ1ZDVhYmFjYTIyNjgwYWU5NTMzNjcwMGRmNzY2MzYxOTdhN2NiNmMwMDRmNGNkNzlhYzFiMWZkMmYwYWM0YTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxMzQ1MTgwMTA1YjBjNjZhNzdkYWQ1MWJiMzc5MDFhMzczMmM5NjU0YmE0ZGUzOTgxZjgxZTE4MTc1MjQ4YmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYwZWZjNjAwNGU3ODA0ZjhkOWRlZjIwYTJlOWYyZTExZjg1M2U2ZWJiM2VhOTQxZGIxNjA5OTI0OTY1ZmE5NzYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_2b7fced408064122859b56a66e59bddb",
+      "statement": "embedTexts batches 32 texts per call through Voyage-3 or Ollama mxbai-embed-large at 1024 dimensions with three-attempt exponential-backoff retry for transient socket and 5xx failures.",
+      "evidence": [
+        {
+          "resource": "repo://src/ingestion/embeddings.ts#L16-L23",
+          "version": "repo-lines-v1:sha256:3e218fee8b5c7e963b7a43a60efa4c20a833ba4ef2c1f73cfe667a52ca972a65:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTI1NDdkMWM1NGJmZTU4YjIxNmY2YjQyYjAzNjdjZDRhNzljY2MyZjg5Nzc5YzYyNzc3YjRmNTllY2I0ZDVmNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTVkOGY4YWJhMmEzMTdiODBmYWQ0NzcyNmE5MzE4ZTg2ZjgzNjUzYTA2NGRiZjQwMjIxYjg3MTE1YWI0NmIxOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiN2FiMGNmMzRjNWE3MWRhNDM3MzMzMTcxZmJiNDYxZTdjN2JjNmE0NDU5OGIwZTFhZjUyZTFlMjdmN2E3NTZkNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODJkYjI2Y2M4YmRhZDJlODA2YzhiYTUyNzI3MjYzY2I3MzUxY2IxM2JhM2IzMTE5YThkODQyYzg0YmY4ZGRiNyJ9"
+        },
+        {
+          "resource": "repo://src/ingestion/embeddings.ts#L36-L58",
+          "version": "repo-lines-v1:sha256:acd124db57110420d3e92a6da1b516313ac2c1efca21dd0650618812aad8712f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlmOGY3OTZkNzUzODA3MGI5MGE3NGQ3NzA3NzlkNWY3NGFmMDUzMTViOWY5NDEyZTE3OTVmNzBjZWY0NmEzNjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyMmZhYTUzNWJkMmVhM2Q1MmU3NDFlZDQ1NDQzNWI3ZmU0OWU4MzU4NmU5NDNkOThkODJiYmZiMjRkMWY1YzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI5ZjAyOGVmNWUzYjU0NjE5MDQ1ZTgyZmQ5ODI5NWJkY2E4MWFkYTBiOGNkNGFlMWVlMzIxODgyOWQwZTU0NTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjViZDI4ZTUyODZhNmJmMjdmZGEyOTdkYmUyODc3ZWMxOTI3MGZhMThjOTk1Nzc5YzA5ZTEwZDNjMjcyM2M5OTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b04e91a7757844b286cbff8eecbedd99",
+      "statement": "computeNovelty blends dense (0.6) and sparse (0.4) mismatch, dampens the signal when sparse overlap exceeds 0.5 with moderate dense mismatch (recognized pattern, not novelty), boosts x1.3 when dense mismatch > 0.7 and sparse overlap < 0.1, and maps the result to resonance x1.6 above 0.7 novelty, x0.6 at or below 0.3, and a one-level priority elevation for highly novel content.",
+      "evidence": [
+        {
+          "resource": "repo://src/hippocampus/ca1-novelty.ts#L127-L163",
+          "version": "repo-lines-v1:sha256:68a0df9a6c314d609e27e9ab244cdad40c45f8d1576d7bd0370ba657be9c34cc:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU4YmYyNDU0NzAyMjEyM2Y4YmZlMTdlYWQ5NzkzYTQzMjIxOWU4ZjEwOTAyNjY5M2I1NjQxMjk2ZDA1Yzc1ZWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxMzQ1MTgwMTA1YjBjNjZhNzdkYWQ1MWJiMzc5MDFhMzczMmM5NjU0YmE0ZGUzOTgxZjgxZTE4MTc1MjQ4YmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJmNTFjNTIzNGU3ZjJlZmQzNDZiY2E2Yzk2ODBjMjU2ODBmMmRjYTMxZjFhNTFiM2U0MzNkNWRmMjc5Y2M5ZmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNkMjY3Njg5MGZhNjU5MGQ3NGJhMjQ4ZGM3NTlkNjc4ODRjMmM0NDVhNGY5NWFiNWQxY2YxMDdhOGVhY2JhZmYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_99eb2c13603344918e88b15603dc167c",
+      "statement": "With no existing memories, CA1 treats the chunk as moderately-to-highly novel: novelty 0.8, resonance x1.3, and priority clamped to at most P1.",
+      "evidence": [
+        {
+          "resource": "repo://src/hippocampus/ca1-novelty.ts#L72-L81",
+          "version": "repo-lines-v1:sha256:04645d662f6afcd76e730930fa2e4c43967e87df199565bf0e99448e399306f0:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBhZmUwNjY2YTdmODc0OTRhYzQ3ZGZjMzRjNThhZDg1NWU4YzFmODNmNzBmNTg3OGQyMmQ3OWRjZTY3NDM3MmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxMzQ1MTgwMTA1YjBjNjZhNzdkYWQ1MWJiMzc5MDFhMzczMmM5NjU0YmE0ZGUzOTgxZjgxZTE4MTc1MjQ4YmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRjNTI1ZTU3Y2JmMTY4NDlmODU4MDcwY2IyMmE2ZmU5MDA4NGVkMDBiY2ZiNGFkZDBiMzdjODkzMWM0ZDBiYjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVkNjUwZTU4YTU4MDllNDgxZGU3ZDZjZWUyZTEyZWUyZTI4ZDQ2OTkxYmFiYTQzMjFhMjg5YmM4NDA3NDVlYjMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_15b6f3c3d51740b29c557b3b3180b24b",
+      "statement": "formSynapses creates semantic edges for pgvector cosine > 0.85 (top 10, strength = similarity kept via GREATEST on conflict), entity_shared edges at fixed strength 0.6 (top 20 per entity, conflicts bump activation_count), and temporal edges at strength 0.4 between same-source siblings (limit 5).",
+      "evidence": [
+        {
+          "resource": "repo://src/ingestion/synapse-formation.ts#L12-L127",
+          "version": "repo-lines-v1:sha256:cef729c89af98a16c3338d542f83e760a801df6c14a099fc333d2774d71b16fd:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJkOGI3MGM0ZTI4ZTc3MDM2NDExY2NiZmUzMDJjY2RiMmFhZmVlZTNlNmEyZGEzNjcwZjUwMjJlODg3ZjllZjY1IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI3MTM0NTE4MDEwNWIwYzY2YTc3ZGFkNTFiYjM3OTAxYTM3MzJjOTY1NGJhNGRlMzk4MWY4MWUxODE3NTI0OGJmIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJhYzQ0ZTcyZDNmZTlhM2MxOWQxNDQ2NGU0OTc5NjI2NDA5Y2UxYzM0YjcwYmQzZTYyMWVhMDdlY2QyNGJlNzIzIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI4MDJiMTcwMTVjZDlkOTk0OTM2ZjA3OGZjOThhYTc3ZTlhZTY5ZjQ4ZmY3Y2NlZmI2MmI2MzA3N2YzMzVjOTQ4In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_f34811460af242b4b9a75012ad07674a",
+      "statement": "Synapse pairs are canonicalized to (min, max) and upserted onConflictDoUpdate against the (memory_a, memory_b, connection_type) unique index, so edges stay undirected and never duplicate.",
+      "evidence": [
+        {
+          "resource": "repo://src/db/schema.ts#L115-L119",
+          "version": "repo-lines-v1:sha256:26aeb3a313ee789c1895751766dbf720dd983340cb02c28bbc6df1382f58fa0d:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGRiZjYzNGQ4YmQyNzdjYjc5MTk2ZTI2MWM5MWM2YjcyYmE2YTVmMWRkMDAwNzU5OTBkZTNjNGE2MmNjN2JiMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjYxYTRjMWU5MjUyYTgxMDUxM2U5MWVjMzdkZTRkM2U0MzBhNjY5ZGI0YmVhMDM4NWM5ODgyZjY4NDM5Njg3MyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiN2M5YTY1NzJlOTVmZGJmOTgzODAzNjIyODdmYjUxMDEzMjE4M2NjNTU3OTc1YTU4OTY0MDIyY2M5OTcxNmRkNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjZhZWMxN2ViODBjZmFiNDhmZGVjMDY4ZGRkM2FlZTI4NmZkYTRmN2MwZjMzZTdhZDAzOTE3MWQ3ZTJjYTJhMSJ9"
+        },
+        {
+          "resource": "repo://src/ingestion/synapse-formation.ts#L42-L66",
+          "version": "repo-lines-v1:sha256:7377f94b4105f12f41b759cba45027eee3f4757b968c4e2cfbc8a44edd31bfad:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjczOTM0OTZmYzRmYjVjYzczYTRiNTEzMmZhYmZiYzE0YTdiZWU4YTIxODNjZTYxNmE5MGI5MjdmOTQ4MjRiNDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE4M2VjZWFiMjU2MzIxNTEwZDQ0NDlkZGU2YzM4M2NkOTgxZGU1MDNjZjYxOWE4MDA1YTI4NTUxNzBlNDIyNzciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIxYjNjZDRkNjZhNDgxMGEwMmQ2NTcyZGY5NzI2NWYwYWEwMWE4ZTZhNDQ1OTVhNWU4ZTUxNmUxZGZhMmFjMGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFiNTkyY2UwYTgxOTMxM2U3YmVhZDk1YjhmOWYzZjM2N2Q0ODlmMWM0ZDFmZWZhZWFmMDZmMTRiZDYzOWM0ODgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_85e1dff0a2f34b8ea55e722f42595cd6",
+      "statement": "Per-node semantic synapse formation failures are logged and skipped, degrading association rather than aborting the ingest.",
+      "evidence": [
+        {
+          "resource": "repo://src/ingestion/synapse-formation.ts#L69-L72",
+          "version": "repo-lines-v1:sha256:2525e894fa82addd26c001a0199963d4531c8bc407bf4e10e831a802adc67ed8:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWNkNjI0NTgyNWZiNjNlZWMwNzRjOGFiMzRjZDg1MDRmYThjNWM1OTJmM2UwN2YwYmNiMzljM2IzODhjMmQ2NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTQxOWE2ZGNjMDRlMjEzYTNjN2E3N2E0NTZiMDFlNzZkMWVmNzhjZDAwYmJlYzFkOGY4MTQ1OGZlOTNlZGM1NiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMmE1YjU2NDc0ZGZiNTFjMWFmOGNmMWJjMWViZDI0NDJmNmZhZDJjNzNhMGRhNDI0OTU0Y2M2NTk4OWY2ZDg5ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmY4MGUxYzNmOTJhZTkxMjEwNmJkOTE0NWVkMWY0ZTkwMGZjMjRiNDlhYjNkYTBjODFkMDgzNjNjMmJkNDBlNSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_97efbc7af0204a73853d67493b0faa20",
+      "statement": "ingestCorpus ingests six named core workspace files first, then recursively walks memory/, logs/, context/telegram and context/limitless directories under CORTEX_WORKSPACE, filtering out already-ingested core paths.",
+      "evidence": [
+        {
+          "resource": "repo://src/ingestion/ingest-markdown.ts#L199-L271",
+          "version": "repo-lines-v1:sha256:57ac4fb26072a6bee9770ee2219ce5bd2e702bed91fd32e525a183786fe3c4b8:eyJzZWxlY3RlZExpbmVDb3VudCI6NzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUxOTU2ODhjZjJjZDM2ZDAyZTAyYzFlMmQ0MTljNzAxZDgzNzc3ZTE2NjFkNmFiYTljNmE1MTQzNWNkOWVlNTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVmYzJiNTQyMmUyZjkwMzdkMGIyMGI2ZjUwNTNmNzVjMzFjMTYwNTQ0YWI1NWQ5OGEwNmFkYzAwM2M0YzMzMGYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAyNDYyMDY0MTFlZTY4NDViNmFkNGQ5ZmQwNzlmMTc5NTRiNGU5YzhlYjY3YjJkNTE1N2JkNjdjMjVhN2FmMTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU3MTA1Y2IyNmNiZDdhY2E2MDM4M2I1ZGExNWVmYzc3MTczOTQ0MDQ3MTJkYzYzZGNhYWFhODBhZDFiMjc3ZWQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_65a18770b2da4d6da51a612cd6b9fc34",
+      "statement": "computeSurpriseGating (24h recent-window comparison) is the superseded predecessor of CA1 computeNovelty; the active ingest path calls hippocampalEncode, not surprise gating.",
+      "evidence": [
+        {
+          "resource": "repo://src/hippocampus/ca1-novelty.ts#L16-L17",
+          "version": "repo-lines-v1:sha256:dbb293370d0d2faf3bdd0b891751f6ad7d179b67e7621de15a8386668f6fb979:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYWQxMGIzYzNiYWM3NjFmZTkyYzU4Y2Y5ODlhMGI0MjE0ZDkyMjVhNmQ3Nzc5MDIzMjNhM2EwODFkNTExY2UwMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjFkOWE1N2VmYjViODg4MGI4ZjMzNWI0N2JmMDkyMmRjYzMwZWI4NWM2NjI2NTRmYmI3ZTRkNGVkZmZlODViMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDEzMmZkZWI0NDlkNjVjYjI2NWYyZTk1MDAxYzMyM2MwNWI5M2I3ZDEyNTk3OGJjMDkyYmFhMWVlMmYzMzRmZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOWFmYmE2MGEwYzMwZDI2Mzc5OGE5NzI5ODYzMjlkNTg2YWMwYzk2ZWUxZDFkMjM0MTYxYjgwNWJhYzViMWVhNCJ9"
+        },
+        {
+          "resource": "repo://src/ingestion/surprise-gating.ts#L4-L18",
+          "version": "repo-lines-v1:sha256:fd5ae57bff6c2b51349197d46cf3486635b45c94ee469d8a262047f5c9f4c7ea:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ1ZDVhYmFjYTIyNjgwYWU5NTMzNjcwMGRmNzY2MzYxOTdhN2NiNmMwMDRmNGNkNzlhYzFiMWZkMmYwYWM0YTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1ZDEwMmFmZGRmODMyNmQ0MmFhNDdmZThkNTI2NWFhZGU1MzAxN2UzOTgyZmQwOGRmNDM0YTRlZDQ2M2Q2YTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY0ZTJkOGJjOGUyZmE2ZmNhNmRjYTEyNGE0NmE1YmQ4NWUwYzNhNjM4MzhhYjU0NTdhNTc2ZTFhOTMwYWI0ZWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUyNDQ4Yzg4ZGFkNTNjYjk2MjlhNjhmNWM4MDE2NjU5MGU5NDBmMjk2ZTFhZTU1ZDdjYjI3NmZkMDU3MWFmYTgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d2bc1715da3843b2871b0a293224b3e4",
+      "statement": "ingestTelegramFile and ingestLimitlessFile now run the full cognitive pipeline (hippocampalEncode with P3 base, hippocampal_codes and novelty_score writes, emotional_valence insert) instead of the former bare priority-3/resonance-3.0 inserts.",
+      "evidence": [
+        {
+          "resource": "repo://src/ingestion/ingest-limitless.ts#L55-L115",
+          "version": "repo-lines-v1:sha256:0c6357c3e7673f6a583a7ba2b4cade765cf167cec235bfc9004ef9129f02258f:eyJzZWxlY3RlZExpbmVDb3VudCI6NjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY2ZDRkMzU2ZGEwNTUwOTgyMWZiMDJkZWYxYTRjYTNjZGQxYjczMTdhMjgzOWJlYzQ3NDQxMzY2YTEyNTMyMmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlYjcwMjU3NTkzZGEwNmY2ODJhM2RkZGE1NGE5ZDI2MGQ0ZmM1MTRmNjQ1MjM3ZjVjYTc0YjA4ZjhkYTYxYTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM2OTc1NmYzMzY2YzkyNjgwZmJhNDI4NTVjN2ZlMDk4ZWJiM2UyOTQ2YjE1Y2NiYTBkNjgwZTBmNjhiNzA5YjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNlZWY4NmFkMWQ5MDRjMzc0Y2I2MjgzNmJjN2I5YWM0YzBkYjI0OWI3NjU3ZDA5YzQxYmI2Njg4MWIwZWI0MzMifQ"
+        },
+        {
+          "resource": "repo://src/ingestion/ingest-telegram.ts#L84-L145",
+          "version": "repo-lines-v1:sha256:4a7e741bc73050e6a945beb12bfcaa7216d0b6853d61d723ac79ce3fe9f449a0:eyJzZWxlY3RlZExpbmVDb3VudCI6NjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY2ZDRkMzU2ZGEwNTUwOTgyMWZiMDJkZWYxYTRjYTNjZGQxYjczMTdhMjgzOWJlYzQ3NDQxMzY2YTEyNTMyMmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkxMDU5YzhjZmI1YTA3MmM2ZjY0ZGQzZDFiZmRiYzM1NmZiZWM5M2FlZWM4ODc5MWRhN2VkYmE4OWMwODg1ZGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM2OTc1NmYzMzY2YzkyNjgwZmJhNDI4NTVjN2ZlMDk4ZWJiM2UyOTQ2YjE1Y2NiYTBkNjgwZTBmNjhiNzA5YjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ3NGZlZTQ2M2NmMzg3ZWNkYzYzM2UxMjVlNzQ5MTNmNTYwZTIzOWUzYTNiOWQ2YjgxNzVkM2M2NGI5NzI2YmMifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.7.2",
+    "at": "2026-11-06T04:24:03.200Z"
+  }
+}

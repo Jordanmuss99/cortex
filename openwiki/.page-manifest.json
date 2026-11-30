@@ -1,0 +1,180 @@
+{
+  "schemaVersion": 1,
+  "pages": {
+    "/openwiki/architecture/database-and-data-model.md": {
+      "gitHead": "e2ef5e1535ffc51cab1c833e030ec69588e06e07",
+      "sourceFingerprint": "sha256:5a7d4be06d5b59849c4042fb538a8183cf04277cb085d589f2ece9295e489c6d",
+      "pageVersion": "sha256:6bed1fe955525770e3242caade9d5611a49ef68a0391ccee763109eb5b85af90",
+      "completedBy": "qoder",
+      "completedRunId": "53a1d443-28ad-479b-80e0-6a6671a513d8"
+    },
+    "/openwiki/architecture/hybrid-search-and-recall.md": {
+      "pageVersion": "sha256:1fe6c7dccddfa99d6749f876d34b95a9317a36fb2ce1f1a7efd8a85f24eadc83",
+      "completedBy": "qoder",
+      "completedRunId": "44809d90-3eba-4137-964b-5578af64e107",
+      "gitHead": "e2ef5e1535ffc51cab1c833e030ec69588e06e07",
+      "sourceFingerprint": "sha256:34e13593e7bb888dc45f12f2342b3e309f2c136dfa4b28ded7355935be5acb59"
+    },
+    "/openwiki/architecture/multi-agent-isolation.md": {
+      "pageVersion": "sha256:d98410e187b628a28bcdf82853d1c6e02ec363f1f254731eadd0fd41954b4dc4",
+      "completedBy": "qoder",
+      "completedRunId": "44809d90-3eba-4137-964b-5578af64e107",
+      "gitHead": "e2ef5e1535ffc51cab1c833e030ec69588e06e07",
+      "sourceFingerprint": "sha256:34e13593e7bb888dc45f12f2342b3e309f2c136dfa4b28ded7355935be5acb59"
+    },
+    "/openwiki/architecture/request-pipeline.md": {
+      "pageVersion": "sha256:3110f2154d41f77c2aefe5a8e547fc34957e8756a76c0f2d08d7945438304342",
+      "completedBy": "qoder",
+      "completedRunId": "44809d90-3eba-4137-964b-5578af64e107",
+      "gitHead": "e2ef5e1535ffc51cab1c833e030ec69588e06e07",
+      "sourceFingerprint": "sha256:34e13593e7bb888dc45f12f2342b3e309f2c136dfa4b28ded7355935be5acb59"
+    },
+    "/openwiki/architecture/runtime-surfaces.md": {
+      "pageVersion": "sha256:1366b458141f3568de6431a2902731424d1e65c2395d85ed1da0b8f347e3a996",
+      "completedBy": "qoder",
+      "completedRunId": "44809d90-3eba-4137-964b-5578af64e107",
+      "gitHead": "e2ef5e1535ffc51cab1c833e030ec69588e06e07",
+      "sourceFingerprint": "sha256:34e13593e7bb888dc45f12f2342b3e309f2c136dfa4b28ded7355935be5acb59"
+    },
+    "/openwiki/architecture/temporal-validity.md": {
+      "pageVersion": "sha256:d03280e4414090128db73c7ffa9f64322a2b2159976d160c58e892530cc7456a",
+      "completedBy": "qoder",
+      "completedRunId": "44809d90-3eba-4137-964b-5578af64e107",
+      "gitHead": "e2ef5e1535ffc51cab1c833e030ec69588e06e07",
+      "sourceFingerprint": "sha256:34e13593e7bb888dc45f12f2342b3e309f2c136dfa4b28ded7355935be5acb59"
+    },
+    "/openwiki/evidence/benchmarks-and-paper.md": {
+      "gitHead": "e2ef5e1535ffc51cab1c833e030ec69588e06e07",
+      "sourceFingerprint": "sha256:5a7d4be06d5b59849c4042fb538a8183cf04277cb085d589f2ece9295e489c6d",
+      "pageVersion": "sha256:79d533252793faa433e045c514ad7804ca8c41e25d110963e35902840880c890",
+      "completedBy": "qoder",
+      "completedRunId": "53a1d443-28ad-479b-80e0-6a6671a513d8"
+    },
+    "/openwiki/evidence/testing-and-verification.md": {
+      "pageVersion": "sha256:a88efeb6dbc1db46d01c7a1f279ddcf74c56381d9bb15f3a19c648ecf91afefc",
+      "completedBy": "qoder",
+      "completedRunId": "44809d90-3eba-4137-964b-5578af64e107",
+      "gitHead": "e2ef5e1535ffc51cab1c833e030ec69588e06e07",
+      "sourceFingerprint": "sha256:34e13593e7bb888dc45f12f2342b3e309f2c136dfa4b28ded7355935be5acb59"
+    },
+    "/openwiki/operations/environment-and-deployment.md": {
+      "pageVersion": "sha256:4d488e7a938f001f7d632ab402f0d130283e2de51812900bd301a6e230d32ac1",
+      "completedBy": "qoder",
+      "completedRunId": "44809d90-3eba-4137-964b-5578af64e107",
+      "gitHead": "e2ef5e1535ffc51cab1c833e030ec69588e06e07",
+      "sourceFingerprint": "sha256:34e13593e7bb888dc45f12f2342b3e309f2c136dfa4b28ded7355935be5acb59"
+    },
+    "/openwiki/operations/migrations-and-scripts.md": {
+      "gitHead": "e2ef5e1535ffc51cab1c833e030ec69588e06e07",
+      "sourceFingerprint": "sha256:5a7d4be06d5b59849c4042fb538a8183cf04277cb085d589f2ece9295e489c6d",
+      "pageVersion": "sha256:0fbef09221d66f00f47af840c05bb3ae7a2ea3504ee797ac8258ce182d106f0d",
+      "completedBy": "qoder",
+      "completedRunId": "53a1d443-28ad-479b-80e0-6a6671a513d8"
+    },
+    "/openwiki/overview.md": {
+      "pageVersion": "sha256:3f250fe8262d15a122226edb9f3e6d76f78c7bbc6bcc10de96f12d1a590a0120",
+      "completedBy": "qoder",
+      "completedRunId": "44809d90-3eba-4137-964b-5578af64e107",
+      "gitHead": "e2ef5e1535ffc51cab1c833e030ec69588e06e07",
+      "sourceFingerprint": "sha256:34e13593e7bb888dc45f12f2342b3e309f2c136dfa4b28ded7355935be5acb59"
+    },
+    "/openwiki/planning/decisions-and-work-order.md": {
+      "gitHead": "e2ef5e1535ffc51cab1c833e030ec69588e06e07",
+      "sourceFingerprint": "sha256:5a7d4be06d5b59849c4042fb538a8183cf04277cb085d589f2ece9295e489c6d",
+      "pageVersion": "sha256:20453a30c95e8f78c88d830d6de39f46d90a78052355deeb1e20a78ac50b395b",
+      "completedBy": "qoder",
+      "completedRunId": "53a1d443-28ad-479b-80e0-6a6671a513d8"
+    },
+    "/openwiki/planning/known-limitations-and-doc-drift.md": {
+      "pageVersion": "sha256:504f9f963710caa4be5dc8613cce1c50231be749c1c0faf47089941e61fdd82b",
+      "completedBy": "qoder",
+      "completedRunId": "44809d90-3eba-4137-964b-5578af64e107",
+      "gitHead": "e2ef5e1535ffc51cab1c833e030ec69588e06e07",
+      "sourceFingerprint": "sha256:34e13593e7bb888dc45f12f2342b3e309f2c136dfa4b28ded7355935be5acb59"
+    },
+    "/openwiki/quickstart.md": {
+      "pageVersion": "sha256:86a2db3a1c38290d7815668b5205cea87c3222d33dbe21256842bf1a3c2682cc",
+      "completedBy": "qoder",
+      "completedRunId": "44809d90-3eba-4137-964b-5578af64e107",
+      "gitHead": "e2ef5e1535ffc51cab1c833e030ec69588e06e07",
+      "sourceFingerprint": "sha256:34e13593e7bb888dc45f12f2342b3e309f2c136dfa4b28ded7355935be5acb59"
+    },
+    "/openwiki/subsystems/cognition/emotional-valence.md": {
+      "gitHead": "e2ef5e1535ffc51cab1c833e030ec69588e06e07",
+      "sourceFingerprint": "sha256:5a7d4be06d5b59849c4042fb538a8183cf04277cb085d589f2ece9295e489c6d",
+      "pageVersion": "sha256:92f03f1826a6b6292eb8bcd5d7d1d0ea322f56dbdd4a8700fbf221fd207d23f2",
+      "completedBy": "qoder",
+      "completedRunId": "53a1d443-28ad-479b-80e0-6a6671a513d8"
+    },
+    "/openwiki/subsystems/cognition/hippocampus.md": {
+      "gitHead": "e2ef5e1535ffc51cab1c833e030ec69588e06e07",
+      "sourceFingerprint": "sha256:5a7d4be06d5b59849c4042fb538a8183cf04277cb085d589f2ece9295e489c6d",
+      "pageVersion": "sha256:93266fea471ee3b93d28b70b0370362978a5d4b0aad9e0b7477335278e97d9a4",
+      "completedBy": "qoder",
+      "completedRunId": "53a1d443-28ad-479b-80e0-6a6671a513d8"
+    },
+    "/openwiki/subsystems/integrations/agentbridge-boundary.md": {
+      "gitHead": "e2ef5e1535ffc51cab1c833e030ec69588e06e07",
+      "sourceFingerprint": "sha256:5a7d4be06d5b59849c4042fb538a8183cf04277cb085d589f2ece9295e489c6d",
+      "pageVersion": "sha256:a2c129af0769f242c40b14e1d57bb752086c8f1ff19a621a050821b9ab581837",
+      "completedBy": "qoder",
+      "completedRunId": "53a1d443-28ad-479b-80e0-6a6671a513d8"
+    },
+    "/openwiki/subsystems/integrations/superhuman-go-connectors.md": {
+      "gitHead": "e2ef5e1535ffc51cab1c833e030ec69588e06e07",
+      "sourceFingerprint": "sha256:5a7d4be06d5b59849c4042fb538a8183cf04277cb085d589f2ece9295e489c6d",
+      "pageVersion": "sha256:8afeb989957f637b6a64130e224588c5b310b49330ee9d3f2623a5fa981fe585",
+      "completedBy": "qoder",
+      "completedRunId": "53a1d443-28ad-479b-80e0-6a6671a513d8"
+    },
+    "/openwiki/subsystems/memory/dream-cycle.md": {
+      "pageVersion": "sha256:efeed6beaba226faeafab3c2127b41ea6b51b4286bcab7bde26c8c7a5d567928",
+      "completedBy": "qoder",
+      "completedRunId": "44809d90-3eba-4137-964b-5578af64e107",
+      "gitHead": "e2ef5e1535ffc51cab1c833e030ec69588e06e07",
+      "sourceFingerprint": "sha256:34e13593e7bb888dc45f12f2342b3e309f2c136dfa4b28ded7355935be5acb59"
+    },
+    "/openwiki/subsystems/memory/procedural-and-self-awareness.md": {
+      "gitHead": "e2ef5e1535ffc51cab1c833e030ec69588e06e07",
+      "sourceFingerprint": "sha256:5a7d4be06d5b59849c4042fb538a8183cf04277cb085d589f2ece9295e489c6d",
+      "pageVersion": "sha256:4181bc4991f74aa8a8cdbcfc15ecc752ed6a90ab798b333cae7babfa65c2f1e1",
+      "completedBy": "qoder",
+      "completedRunId": "53a1d443-28ad-479b-80e0-6a6671a513d8"
+    },
+    "/openwiki/subsystems/memory/reconsolidation.md": {
+      "pageVersion": "sha256:5c5a5c1edabd9a7f9ce0b774395a7ca21ed4d8eea8a7fca4a4c765a47d4cebdd",
+      "completedBy": "qoder",
+      "completedRunId": "44809d90-3eba-4137-964b-5578af64e107",
+      "gitHead": "e2ef5e1535ffc51cab1c833e030ec69588e06e07",
+      "sourceFingerprint": "sha256:34e13593e7bb888dc45f12f2342b3e309f2c136dfa4b28ded7355935be5acb59"
+    },
+    "/openwiki/subsystems/surfaces/http-mcp-endpoint.md": {
+      "pageVersion": "sha256:aac8e8b7233ad21ab8edbf189063ae64aedd8cd06d5b7930204f2932575d924b",
+      "completedBy": "qoder",
+      "completedRunId": "44809d90-3eba-4137-964b-5578af64e107",
+      "gitHead": "e2ef5e1535ffc51cab1c833e030ec69588e06e07",
+      "sourceFingerprint": "sha256:34e13593e7bb888dc45f12f2342b3e309f2c136dfa4b28ded7355935be5acb59"
+    },
+    "/openwiki/subsystems/surfaces/prompt-context-digest.md": {
+      "pageVersion": "sha256:e6e2be5fc56a1bc2918598de74e1b7fc48849ebb75c079067a1f15d027730d84",
+      "completedBy": "qoder",
+      "completedRunId": "44809d90-3eba-4137-964b-5578af64e107",
+      "gitHead": "e2ef5e1535ffc51cab1c833e030ec69588e06e07",
+      "sourceFingerprint": "sha256:34e13593e7bb888dc45f12f2342b3e309f2c136dfa4b28ded7355935be5acb59"
+    },
+    "/openwiki/subsystems/surfaces/rest-api.md": {
+      "pageVersion": "sha256:cf13517cdbf6d102328ceccf1cd94bf2e661339b592312c07178201d7a511862",
+      "completedBy": "qoder",
+      "completedRunId": "44809d90-3eba-4137-964b-5578af64e107",
+      "gitHead": "e2ef5e1535ffc51cab1c833e030ec69588e06e07",
+      "sourceFingerprint": "sha256:34e13593e7bb888dc45f12f2342b3e309f2c136dfa4b28ded7355935be5acb59"
+    },
+    "/openwiki/subsystems/surfaces/stdio-mcp-tools.md": {
+      "pageVersion": "sha256:37b09aec4780067c56f223f9a976cd7b0075c2fc274a4dc9a97438c9bc309362",
+      "completedBy": "qoder",
+      "completedRunId": "44809d90-3eba-4137-964b-5578af64e107",
+      "gitHead": "e2ef5e1535ffc51cab1c833e030ec69588e06e07",
+      "sourceFingerprint": "sha256:34e13593e7bb888dc45f12f2342b3e309f2c136dfa4b28ded7355935be5acb59"
+    }
+  }
+}

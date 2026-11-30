@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:4d488e7a938f001f7d632ab402f0d130283e2de51812900bd301a6e230d32ac1",
+  "claims": [
+    {
+      "id": "claim_1153292e4f914c7d9d424c761732c160",
+      "statement": "DATABASE_URL is the only strictly required variable; embeddings choose among Voyage, OpenAI or local Ollama, and the LLM provider defaults to anthropic with CORTEX_LLM_PROVIDER/CORTEX_LLM_MODEL overrides.",
+      "evidence": [
+        {
+          "resource": "repo://.env.example#L4-L20",
+          "version": "repo-lines-v1:sha256:09675af4fde6f4bd340f85cb0c69a3c621f55b5524f4167bb400559a5c6830c5:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZlODNjMDUzNTkyZjg3NDk2ZDhkMTNhODA0NTdhYzMzYTMzNmJkMWU0ZDE0ZjZjMmNkOTczYmYwZGQ1MTBhMmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU0OWMyOTM4MWEzZWNjYWMxNTlkZGM5YjA3Nzg1YjE3NzM0YzNjZGU4ZTA0ZDhjNDMxOWIzYzdmMGRhOTExNTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMzZTg0MWY1ZGY0MTk2YWMyNTQzODYwZWYzOWM4NTAxMTBkZmMzOTdlMDI1MjViNWVhMTE0YTU0Mzg0MDJmZGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUyODgzY2VlZDliMWI2MTllZTdiOGFiZTYwZjJhNzA1ZmU2ZWY0ZGExNTU1YmQ1OGYwMTYzNDY2N2Y1Y2E2OWMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_136f1787cf10478f8cf568b0b7a2cb1d",
+      "statement": "CORTEX_LLM_API_KEY can override the per-provider key (ANTHROPIC/OPENAI/OPENROUTER), and a missing key for the selected provider throws at call time.",
+      "evidence": [
+        {
+          "resource": "repo://src/lib/llm.ts#L16-L44",
+          "version": "repo-lines-v1:sha256:9093635c8b88fec08b4c67e156e5652d9ffd55a1d9270dcfcf81726c6b042259:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwOGQ0MzFhNjg5MzM5YTQ3MGMwNjA3YmE5MDQyY2RiMDg5ZTAxMWU3MjliMzA2OWU0YTJmOTk3YmI0ZjFlN2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI4NWQ3N2QyYjFmNWQ3NDFmOGMyYmFjZjYwMDM4MWM5YjVkYzYwOWU0N2MxYmY2NDI3Zjg2NDVjMTU3ZjQyMTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBhMTA0YzFlYjAzZjEyNzQ1OGVlYjM5Zjc0MDIwMWZjOGI4MWJkOGZhNDVkNDc1NTg1MDVhMjc3NWU1YjFmZGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg4NjVjYzQyYTI0YTlhZWNlOWE2NjcwYjRlNzQ5NDFmYjQ4MDNiNzFiZTEzNmE4NTczZWE4YTY1YzEwNjk3NzkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_62fc3eef942e4d389c2de6edf01b9061",
+      "statement": "The embedding provider defaults to Ollama with mxbai-embed-large when EMBEDDING_PROVIDER is unset, so a fresh clone works without any embedding API key only if a local Ollama is reachable.",
+      "evidence": [
+        {
+          "resource": "repo://src/ingestion/embeddings.ts#L16-L21",
+          "version": "repo-lines-v1:sha256:38f94891fb223a1e58aea06e0ac8a408c45dc0440954d173e1dc5e719e0c6470:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTI1NDdkMWM1NGJmZTU4YjIxNmY2YjQyYjAzNjdjZDRhNzljY2MyZjg5Nzc5YzYyNzc3YjRmNTllY2I0ZDVmNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiM2IxODgxZjI2NTM1OWM1ZDA5NDM4NzIxZDY2NjRjYWMxMGQzYTMwYjc5NDYwMzcwMWFlMjZhZmM3MWQ2M2Q1NyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiN2FiMGNmMzRjNWE3MWRhNDM3MzMzMTcxZmJiNDYxZTdjN2JjNmE0NDU5OGIwZTFhZjUyZTFlMjdmN2E3NTZkNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmZiZmU0MjJmYWNiZmZkZDkyYjQwYTYzNTM3ODA1NGM1MTk1N2JmYjc5NWU5ZmQ1OGM5MjVmY2Y2Y2JkNTc5MyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_ce0d38edbad845119d741e0ec35fb4a9",
+      "statement": "The /mcp endpoint fails closed with 401 on every request when neither CORTEX_MCP_TOKEN nor the OAuth pair (CORTEX_MCP_PUBLIC_URL plus CORTEX_OAUTH_ISSUER, both required) is configured, and the protected-resource metadata route 404s when OAuth is unconfigured.",
+      "evidence": [
+        {
+          "resource": "repo://.env.example#L34-L45",
+          "version": "repo-lines-v1:sha256:87184e3881a184c8c050f50791e086e6a753e3462d64c0fd3e358b1be0b72e8c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNjNjg5NTYyOGUzNTA5Y2E1ZTg3NWRhYWY1NjFhMDEwNDdjZTNmZGQyNjg4Njg1OTMxZjY4ZjIyNzUzNmM0NmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBhMmE3ZTk4Y2I5YzAzOWVmNTliNjM2YjA1MzI4YWUzZDdiOTk2ZDY0MjlkMTJiM2RjZWYyMDgyMDIwYTliNTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIyMWIxNWE5MmE2NmZiZGMwMDY0MDIyYTM0MDU2NTA4NWEzZjcwZGI3MWFmMDY0MGU4NWM1ZjYzNDU2MjMyNzQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ1M2U5MTIwZWE1ODczOTIxYmJiMzU0ZjFkOGRiM2QxODJkNmMwYzcyNWE4ODAyNzU1NDNhYWUxZWYzNzMyYzYifQ"
+        },
+        {
+          "resource": "repo://src/mcp/auth.ts#L36-L42",
+          "version": "repo-lines-v1:sha256:c715ce8b57619cd107fe9eed52fdd7df207103338eb75db700ade5a23893d698:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjY5MjA4ODU3Y2UwMjFlZWJhNzcyOWM0OTM3ZGEwY2JhMjBmNmIyMjZlMTRkZTczMzRiMDE3NDZhNGRkZmNhYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTIyZmFhNTM1YmQyZWEzZDUyZTc0MWVkNDU0NDM1YjdmZTQ5ZTgzNTg2ZTk0M2Q5OGQ4MmJiZmIyNGQxZjVjNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDdmYzZhNWMyYTZlZDM1NTgyNzEyYWZkMzJjYTEwYmQ3MzY4NGFiODgxZTMyNTNhNWQ5YWMyOWY1MjViNDdjMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMGY2MTE0NTFjYWIyMjA4MjUyMTFlZTQ1ZWMxN2I2YjdlNGViNDU2NDg2MzM1MWY0ZmVjNjU4YmZiMjNmMWY2YSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_993b19b99af045b58d479d4d1d670bc4",
+      "statement": "The compose cortex service forwards DATABASE_URL, CORTEX_API_PORT=4000, the two embedding/LLM API keys, and CORTEX_MCP_TOKEN plus the OAuth variables with empty-string defaults, so the /mcp surface still fails closed until the operator supplies real values in the host environment.",
+      "evidence": [
+        {
+          "resource": "repo://docker-compose.yml#L15-L31",
+          "version": "repo-lines-v1:sha256:35773a1e276c16d2959b4178efe46b582512d694fcf6ec04fe4dd4530eddb44d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI0YmNlOTFiMjJkZTdmMmJiMmIwOTcwM2QwY2Q4NGE3MDQwMmZlODc4ZjUxOTkzNmRiZWU3ZGQwNzQyOGI3ZDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg4MDdhNDU1YjgzMzAyOTQwZWMwMWMzMWI0ZWFiMWY2MTk2NzI4YjRlYWQ2ZDU5MTVhMGY3MGI0ZTJiYWI4OGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM1MmRjNjgwZWVhNzFkMzJhNjE2MWVkMjQxOTJhYTUyZWNlNzczNjZmYjk0YTA1MTY5ZWE0MDNhY2YyZjhkM2MiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAwYmJkMWEzMDJiMzM5MjhiNTUyNDUxMmNiZTVhNWE1MDA2MzhlZmI2MzVjNTM3YjNhMjY2NDBlNDJkMTBiMDAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_158d0db3c65044dd932a11d76779fe6b",
+      "statement": "The image is node:22-alpine, installs full dependencies, typechecks with tsc --noEmit during build, and runs the REST entrypoint via tsx on port 3100.",
+      "evidence": [
+        {
+          "resource": "repo://Dockerfile#L1-L16",
+          "version": "repo-lines-v1:sha256:6458bb53cce41df72df8a788e042f589a977bc2ea0accb580323ac307aea5922:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ1NDBlNTM5OTU4MjhkOWQ3ZDkyYTM4ZDU0MDI5Y2E3YTc1MjQ5YmFhZGU0NWZiZDQ0MDAwN2JhYWEyMGIxZTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlYjcwMjU3NTkzZGEwNmY2ODJhM2RkZGE1NGE5ZDI2MGQ0ZmM1MTRmNjQ1MjM3ZjVjYTc0YjA4ZjhkYTYxYTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUxNGM3NDdlMGQwYWFlY2UwMmQ5ODNkMGUxY2NhYWJlOTFiOGI4MDFmMmFlM2U3YzRlMWM3N2Y3ZTU0NmViNGUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a08009b6a8504cefb4388bcf29e82e2e",
+      "statement": "Vercel builds src/index.ts with @vercel/node and routes exactly the protected-resource metadata path, /mcp, and /api/(.*) to it.",
+      "evidence": [
+        {
+          "resource": "repo://vercel.json#L3-L23",
+          "version": "repo-lines-v1:sha256:a70d9f20a99be59c235fceb2d7bc52b18aa56009b9767187644aa102047bad7a:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjczYzlhZTBhZTM3MjVmNTJhNjIzMDllM2Q3YTY2MjA0MGVmMTQyOWYxM2IyZWM1Y2RmZmZiNzU0MzYxYWEwNTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyMmZhYTUzNWJkMmVhM2Q1MmU3NDFlZDQ1NDQzNWI3ZmU0OWU4MzU4NmU5NDNkOThkODJiYmZiMjRkMWY1YzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjoyLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFkZWYwMmVkMmZhMGYwYjdmMjJiOGU0MzA4MGI0ODFmZWUzN2VlODA2Mzc3NGE2Yjc3MzJmOTRhODUzZTkwN2EiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_24d11c2905774a6dae88c0c4cc2f3c07",
+      "statement": "Pointing DATABASE_URL at neon.tech is a supported hosting path: the connection forces SSL and the execute shim keeps all raw SQL working on the serverless HTTP driver.",
+      "evidence": [
+        {
+          "resource": "repo://src/db/index.ts#L16-L37",
+          "version": "repo-lines-v1:sha256:692f5564d3e5fe8f8ef55f971e8028b32e45560a165497a60c3d1fff8035c1ff:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBmZTcwNWI3NDkwZGVmZjhmNzIwM2E5ZWZlYWI5MDQxNGEyM2IwMWNiZGQ5OGQ3ZjYzZWY0NTZkNDE0ZWQ3YzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJmZTExYTcxMmI4YzczYzA5N2U4YTFmMGFjYmE5YzQyMjYxNWMzYjllZTc3ZjdhNzBiMTZhZGYxMTk3MTNlMGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ0OTA4NDk5ZjJmNDEyZGE1MjQ4MDY0ZWFmNzVlMDNjOGMxY2YxYTM4NTA1ZDNmYTc3Mzg0N2I2MjE4ZTAzNmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRmZDU1YTc0OTA3OWU3NjNhNzRjMzdiMmE4Mzc4NDZkNjAxZTA3NTZmN2ZmZDZkYmU5MGRiZGZjMTc4NDQ5ODEifQ"
+        },
+        {
+          "resource": "repo://src/db/index.ts#L7-L12",
+          "version": "repo-lines-v1:sha256:5e77eff89fdc97a6eb84903a1c1f4b4f9e9643aaa168b1a63cd5adc9ac94d1ad:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWFhODM5OTVlNWRhZGM3NzNkY2FkZTAzOTNiMWMzNzQxZGNhMzU5YTI2ZTI5Y2Q5MTAzMTU0ZjY5ZTcxNmMwZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTNkZGVmNzI0Nzg2YjRhZjQ1YWI3Y2FkODFkMzc3YWU1NDNiYjc4NDEyOTY1NjhmYjUyMjY5OThhZWMyMTYzNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzYzZDI0MzgyZTk3YWYyZDY3N2U0NmMyYmQwNGI0NzBlMTBiM2VkMzlmODljN2Q2NTkyOTg1ZWZlMjRiMGQwMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDQ5MDg0OTlmMmY0MTJkYTUyNDgwNjRlYWY3NWUwM2M4YzFjZjFhMzg1MDVkM2ZhNzczODQ3YjYyMThlMDM2YyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_4f751ae7b0ac45678dc38db8911b763f",
+      "statement": "Node 22 or newer is an engines requirement and all runtime surfaces execute TypeScript directly through tsx without a mandatory build step.",
+      "evidence": [
+        {
+          "resource": "repo://package.json#L7-L27",
+          "version": "repo-lines-v1:sha256:0474c543821ac7f79536294a4d21d29243f3e12bef52d57862d7355fa5046d1e:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE4NDA2OTg0YmRlZmNhMzRkZDZiYzkwMDI3ZjFkMTFhYmNiMTcwMzRjNTI1YzlhNWNlZmExZDg0ZmNjZDgxZDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRjNGNkNDM5MTk0Y2QyMThjOGZkZDM3NjllYzJkMmJkYmIyMjg2NjNlYTFhMTBjZTg5YTVhODViOWRiNzNiYmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVjN2U0OGI0NDhhYTA1NjljNTlmM2UzOGMwMmRkZTc3ZjFiNGZhZTJjZGNjZmI3NmZjM2ZhMzc1MDliMTVjYTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU5N2RmNzU4N2JiYTM0ODkxYTIwZWNmNzIzY2UxNTY2M2I5ZWY3Yzk1NDRlZDk3YmIyNTAxYTcwYjRjN2I1MDAifQ"
+        },
+        {
+          "resource": "repo://package.json#L78-L80",
+          "version": "repo-lines-v1:sha256:25f424c3a6888e5999fd8999a325f75900898ece9e15a58eb5a5b91b4b07c503:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDBlYzU4ODQ4NGVkYTU5NTkyZmQ5YTMyNmJkODI0YWM0NGI3MjgwMzQ1YmVlYjA0NmJmNTcwYTZhN2IyMDYzOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiY2E2MTk4YzhlNDMzMWJlZjFkZWZkODFhY2VjZjNkMzNmODhiNjNhNDA4MDg2YWIyNDQyYjUzOTUwMTFmMGEwMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGFmNTg1ZGI3MDQzNDkzYjAxMmJhM2UyOWNlM2JmMDMyODhhYzkyZDdmZGMwYmU1MWEwMTQ4NDhkNmM3MWNhYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmRkY2E2MmE3NGY5ZTA0YzFlZWM2NmM3OTQ0ZDUyNWJmZWQ0YWNkOWQzZWQ3YmY2YTc0ZTI0N2E1YzFjNDQyMCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_ece954eabfc8436e9c2beb9907149910",
+      "statement": "https://cortex.obsidiannetwork.au/mcp is a user-selected connector build target, not evidence that the endpoint is deployed, routed or live.",
+      "evidence": [
+        {
+          "resource": "repo://docs/cortex-decisions.md#L14-L14",
+          "version": "repo-lines-v1:sha256:59e11ebca4a0bcd379dc9e9ad11ad464c119b5c58668e0962b3aa3579d6bd879:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTllMTFlYmNhNGEwYmNkMzc5ZGM5ZTlhZDExYWQ0NjRjMTE5YjVjNTg2NjhlMDk2MmIzYWEzNTc5ZDZiZDg3OSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTllMTFlYmNhNGEwYmNkMzc5ZGM5ZTlhZDExYWQ0NjRjMTE5YjVjNTg2NjhlMDk2MmIzYWEzNTc5ZDZiZDg3OSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjYyYmQ1NDMyMWQ3YWU3MGU5NDg5NzcyNGEwNWZhMjlkM2Q2NTc0NjRmYThjN2VhODNkZmJjYTNkMDhhYmVhZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNmEyMjM4MDFlOGYwNzc4MTI0ZWUwNTVlZDlkNjI0ZWEzMzA5N2ZiNjQzOGFhZTE2ZmRkYWNlMjBjNTQ5ZTkxYyJ9"
+        },
+        {
+          "resource": "repo://integrations/superhuman-cortex/pack.ts#L6-L17",
+          "version": "repo-lines-v1:sha256:565a95989d806bbb6a4514aa6c60d129f9ccc266f45762d841b32979715e976e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZiMjI3OWUyODdlMTBjOTQzN2NmOWE2ZGNhYWUxNDNiOTY4NjllOGM2ZTQ2ZDQzNWI2ZDRmYmFiZDk1ODQzODciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ0ZTdlZWEwMTZiZmVmODhlYWMyMjdhZDMxNzhiMmRiZDRiM2Q0MDhiMTBiY2JiNzRjZDMxOGNlYjIyYWZjYzQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU0ZGM5ZGJlNTA2N2JmNGIxMDgyMjNlYTk0OWJjMTUzZWMzMjhiMjdmNmVjY2ZmN2E4MzIxMTQ2ODM5NzIxMDQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.7.2",
+    "at": "2026-11-06T04:24:03.200Z"
+  }
+}

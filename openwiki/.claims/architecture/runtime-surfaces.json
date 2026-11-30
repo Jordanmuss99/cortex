@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:1366b458141f3568de6431a2902731424d1e65c2395d85ed1da0b8f347e3a996",
+  "claims": [
+    {
+      "id": "claim_591882eaff3f4b5da194de4b78604101",
+      "statement": "The REST entrypoint src/index.ts mounts eight /api/v1 routers plus the /.well-known/oauth-protected-resource and POST /mcp handlers in one Express app listening on CORTEX_API_PORT || PORT || 4000 (moved off 3100 so the OmO dashboard can own it), exits with a named-variable EADDRINUSE message on port conflict, and still boots when initDatabase() fails, logging that some endpoints will fail.",
+      "evidence": [
+        {
+          "resource": "repo://src/index.ts#L15-L39",
+          "version": "repo-lines-v1:sha256:d536cdb71221ef1a769252b6e383d90407a0a5cbdd797ddefc096860ecfe28bd:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlYjcwMjU3NTkzZGEwNmY2ODJhM2RkZGE1NGE5ZDI2MGQ0ZmM1MTRmNjQ1MjM3ZjVjYTc0YjA4ZjhkYTYxYTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcwN2E1NGYwYTQyNWY1M2U1ODBiMDRlMzI0Y2RhYTNmMWJhYmYwZjIwNGY2YThlM2E4NzUzYmY2NTlhYTBjZGYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY3MjI1MjIzMDQyZWNkNTRlNWQ4OTU0ZDMyNDE5ODcxZmZmOTczMWE0OWM4YWVlOTZkMjAwMDE3OWZlMGNjNjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRjYzJmYzM5Y2UyNmZmMDE0YjFmNzA4ZmE4YWU3MjViNmU5NGM5NGViZjNlZDczYjFjODRhZWIzNDUwMTk4MjMifQ"
+        },
+        {
+          "resource": "repo://src/index.ts#L66-L90",
+          "version": "repo-lines-v1:sha256:abf4572f7ee8040ff04f6a92af98d386938e03c3a66c68c3c5ceed1daf50f602:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ3ZDI4Y2Q5NGMwMTY3MTE4NTBlNWFjMDU1YTRhNDM3ZmNjMjY3NTcwZGQzZDg5MjM0NTE5MjE4NTQ5MDRhMDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYwOGI2OWIxMjMxZTc1MDMzNWQ5ZGQxZjc5ZDc4NmVjOGQzMjEzZTQ2MDRmMzRhMGExMmRjZTRjMDM0ZTBlYTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI4MWI2ZDA1NjI0ZmNhMzA4MzEzZTFhY2Y0OGUxNzM2M2MwZWIxMTQ5MzBkYWEwYTg0MDk3NGIxZjQzODk5MDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZiZDJhNDIzMzI3YmM2ODNjYTM2ZmU0NmM3MzMzYWMxNzVkMTlkMmE1Y2FhMWMxNGUwYjViNGRkN2YwMzY5ZDEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d6e62e7f31f344ba951482c5e19977f6",
+      "statement": "The stdio MCP server guards main() with an import.meta.url comparison against process.argv[1], so importing src/mcp/server.ts for the HTTP adapter or tests neither starts stdio nor invokes database initialization.",
+      "evidence": [
+        {
+          "resource": "repo://src/mcp/server.ts#L1277-L1282",
+          "version": "repo-lines-v1:sha256:ff0f7c2a8b2dc83bbd17cdb0d28533244db9f61138208fca96258bc86a0bfe6f:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTU0NGRjNzk4MTNhNzJkODFlNzBiNzJlOTBmZjA5YzZjYmVkNTIzMmUxYWE3ZDA2ZTQ0Y2VhZWEwOTVjMmY2OSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTIyZmFhNTM1YmQyZWEzZDUyZTc0MWVkNDU0NDM1YjdmZTQ5ZTgzNTg2ZTk0M2Q5OGQ4MmJiZmIyNGQxZjVjNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGUwMGJjMmU1Yzk0YWZmY2Q3MGRjMjk2ZjAyNTI3MDkyOGJmMDUxMGMxYTE0MzdhMmRlZjZjOGFkMjZlYjk0NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_5231afdc7c8f4e1a81a0692a6354a295",
+      "statement": "The stdio server logs to stderr and self-terminates on stdin end/close/error so an orphaned child process on Windows cannot leak database connections.",
+      "evidence": [
+        {
+          "resource": "repo://src/mcp/server.ts#L1251-L1275",
+          "version": "repo-lines-v1:sha256:98bcfe892468f9809ac16e55cace341413b5c89a0f433a14744f1a3114374ebe:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI4YTQ0NWU5YjI5YjFlOGQ1YmNhMGY2ZmNlYWIyOWI3YzFkYmUxMzYyNWQxNDQyYmJjNTQwNDI2MTJmY2FkYjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyMmZhYTUzNWJkMmVhM2Q1MmU3NDFlZDQ1NDQzNWI3ZmU0OWU4MzU4NmU5NDNkOThkODJiYmZiMjRkMWY1YzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU5MmM4NWZhN2JkOTY3MzI4NzA5ZTJiZDZlZGViN2ExZmUwZWQ3ODlkNTc5NDMyM2NhYWQ3Yzk2NmVkZGVkZDQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJjN2YxMzkyZGIyMDE4MGQ0YTA4OTBiMGVjNTEyMjQ0YjhkZmU1MjkwZmI3ZWMxZDA5MmNjNTYzZDZlYTI1ZTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_948b617e173249baa270746ead2a3c6b",
+      "statement": "The Streamable HTTP MCP surface is not a separate process: each POST /mcp request authenticates, then builds a fresh McpServer with the allowlist-filtered tool set and a stateless transport (sessionIdGenerator undefined, enableJsonResponse true) with close-on-response cleanup.",
+      "evidence": [
+        {
+          "resource": "repo://src/mcp/http-server.ts#L50-L86",
+          "version": "repo-lines-v1:sha256:5707052d86725663852d7f432994c742608b62280814f5e6e3155d396e403dbe:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMzYWRhZDFlYzIwMDkwMjU5MTk1NWU0ZTU1MTg4MzEzZTJmYzgxOGNlZjMxYzE0NTA5MDY4NTFiNmNkMjIxZmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyMmZhYTUzNWJkMmVhM2Q1MmU3NDFlZDQ1NDQzNWI3ZmU0OWU4MzU4NmU5NDNkOThkODJiYmZiMjRkMWY1YzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNjMjUyMjkyNTE5MjRkYWRhYWY4NmRlYzc0ODBhZWNkNTA2ZjQ2MDEwNWExMTk4NjhhYmJiNjA2YzE0MjQ4OTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f6cdf9af7d0e414b9fc23d4febdb7dc1",
+      "statement": "The watcher daemon provisions its agent if missing, chokidar-watches six workspace paths with a 2-second write-stability threshold, and re-ingests changed .md files through a 5-minute per-file debounce routed to the telegram/limitless/markdown ingest functions.",
+      "evidence": [
+        {
+          "resource": "repo://src/watcher.ts#L64-L104",
+          "version": "repo-lines-v1:sha256:46512dd25484b15c80a96715769a1f4cdf61367481f98be484c9b0a8ebaaf782:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM1YWY3YmY4ZWVlYTA2ZmJlODdkNWIwYTYyYmE5Yzc5YjY2OWFhYzIxZmUwODk0OGVmZjMzNWIyOGY1MTI3ZjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxMzQ1MTgwMTA1YjBjNjZhNzdkYWQ1MWJiMzc5MDFhMzczMmM5NjU0YmE0ZGUzOTgxZjgxZTE4MTc1MjQ4YmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY2ZWMzM2EyMDY1OTRhNmMyMjRlYzljZjY5M2E0YmUyZmEyYzFmNmQwYmE1ZWY5ZTM0N2Q2MzdiMDQzNDQ3ZGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNiOWE3MWYxNWQ1MWY0ZmMzMTBiMmI2ZWVmZjJhMjQ5YWQzMzVjODkwMGQ5ZDQ2ZjVhMTQ0NGY4Y2I5ZTIyZjAifQ"
+        },
+        {
+          "resource": "repo://src/watcher.ts#L9-L62",
+          "version": "repo-lines-v1:sha256:241aa4dad0a84b1a27246b7c7162fe46f7a2e38ebd79edbe8d9ae4305071bc04:eyJzZWxlY3RlZExpbmVDb3VudCI6NTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ0ZWQyNmRhZTJmNmIxMjMzMzk0MTNmNTBjYjk0ZTM1ZWY5ZmIwYTgyNTAyZTBkYWI4ZTk1NTkwN2Y4ZmExMjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYwOGI2OWIxMjMxZTc1MDMzNWQ5ZGQxZjc5ZDc4NmVjOGQzMjEzZTQ2MDRmMzRhMGExMmRjZTRjMDM0ZTBlYTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk2ODkyNTMxZmM0Y2VlYTc4OTkzOGNiNTU4NDk5NmZiNmZlZTVkNWI5MmE0NjVhZTU3Yjk4MDgxNTliYTJlZmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYwMmViMzNjYjJkY2Y0NWExYWE2ODBjNzJmZWI3MDYyMWIyNjU5NDkwZmY4ZWI1YWU2NWJjNjkxM2JjMmJiMDIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_13b4d9932f334e96afe7e5b91c8f6afb",
+      "statement": "dream-cycle.ts doubles as a cron-oriented one-shot CLI that exits 1 for an unknown agent (no auto-provisioning) and otherwise runs the requested cycle type and exits 0 after printing stats.",
+      "evidence": [
+        {
+          "resource": "repo://src/dream/dream-cycle.ts#L802-L828",
+          "version": "repo-lines-v1:sha256:b8d558fd46c52930cd78afb56216130f8a9029199fc70383b89b2720d2567bce:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ0YjdjNDhhMGM0ZmNkYjEzMTFlODNlNWVlZWNkNjQ3MDAzMjA2Nzc0MGRjMzVmNjcwNzM4MTg0OGRhOTcwYzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyMmZhYTUzNWJkMmVhM2Q1MmU3NDFlZDQ1NDQzNWI3ZmU0OWU4MzU4NmU5NDNkOThkODJiYmZiMjRkMWY1YzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNhZjU5MmNiMDBiNzdlNWM3MWU2NGZmZTc2ODA5MmQ1ZmMxYTMxYzUwZTdmNmQ3Mjg3ZGI0MzkyZWIwMTJhNGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoyLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYzMzAxNzU3ZTZmNDg5Y2ZkYjljMWNjNzBjYTk5NmM2OTE3ZmQxNDQ3MWM2OGRlMjM2MDcyNDJhODhmYjBhNzIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_5ff265df15794eb8a5a289823727d6d3",
+      "statement": "Every surface converges on the single src/db/index.ts module instance, making the PostgreSQL database the only coordination point between processes.",
+      "evidence": [
+        {
+          "resource": "repo://src/db/index.ts#L7-L39",
+          "version": "repo-lines-v1:sha256:f07f70ead5148097138720bc486ab6fb067b44147c15fc0a30515f225e9cb9cf:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhYTgzOTk1ZTVkYWRjNzczZGNhZGUwMzkzYjFjMzc0MWRjYTM1OWEyNmUyOWNkOTEwMzE1NGY2OWU3MTZjMGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI1NzJhM2M3NDljZjM1ODkzMzA5YTBmYTgwZDdhZDhjZWYzMWVmZjk3YmI4NzM5MjczYzNhMzc2ZjViMWQ4ZDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM2M2QyNDM4MmU5N2FmMmQ2NzdlNDZjMmJkMDRiNDcwZTEwYjNlZDM5Zjg5YzdkNjU5Mjk4NWVmZTI0YjBkMDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMzYzIyOWVlN2M1ZTJhOGMxODAzNTM2NTZiYmY2MmViOGRkNWJhYTY5ZjhmMjhmMDA5MjllZjNkZWRmZTVjNDMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_9e420778c3b247cda10d74e57813560b",
+      "statement": "All runtime version reporting (REST root descriptor, health/status bodies, MCP SERVER_INFO identity) derives from the single PACKAGE_VERSION constant in src/lib/version.ts that reads package.json once, replacing the earlier three-way hardcoded drift of 0.1.0, 2.2.0 and 2.4.0.",
+      "evidence": [
+        {
+          "resource": "repo://src/api/health.ts#L13-L18",
+          "version": "repo-lines-v1:sha256:e26b47dec9263acf9e5d9df561d68ebc662416a2f140ba53c8ac4fa03f8c61d7:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjRlMzVmZWFlMGIwNDEyNGZkY2I2ZTMzNjBhNGNmNGE1NGQzNjFiOGZmMDAyZjFkZjE2YzU0ZTlhN2Q3N2VlMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjA4YjY5YjEyMzFlNzUwMzM1ZDlkZDFmNzlkNzg2ZWM4ZDMyMTNlNDYwNGYzNGEwYTEyZGNlNGMwMzRlMGVhMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZWE3N2JlNDU4ZGJlZjVlNmM2NzNiODhhNmE2YjlkODY1NTU4YTA1YjVkYmFkNmEwMzg3ZmExNjYxODRlM2EyNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzY1MjM2ZWVlMmVlNGZiZWE0ZmM4NzBhZWY1ZmU4YmFkOTg5ZDU5NmFiNjk3NTljODMwNjkxYmE5OTI4MWQ3OCJ9"
+        },
+        {
+          "resource": "repo://src/index.ts#L42-L46",
+          "version": "repo-lines-v1:sha256:c65b182e630ac4245bc08b2365b1dffb51f78bd2c2ee698fc9afaed65c81101e:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMmUyNjc5ZDBlMmI2Yjk2MzVhYmZkYjNlOTk4ODU3NjAzNGM3ZGU5ODVmZTE5OWNjNjU0NWUyZDMxYTE3YzY3ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOWQ5ODhkZjJhYmFjNzE0NDlmZDNhMTc4NzI2OGMyYzAwOWExYjFjZjc0NDcxOTgzYWNkMDA2ZDM5NDU3OTViNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDY1NDY4YzE3MDBjY2VkYWY4MjE5YWU5ZTc4MWFhYTkwODkyZDE1NDk4MDA5MGE1NDNjOWE2ODZhMWU0MWNlMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjY1NTkxMGQ1YjIzNmMxNWM2NzczYjUyNTE2MDY3ZWM4YzQwOGZkN2Y3MGFmNGQyNTExY2RmZmQ1MzdmNTg3ZCJ9"
+        },
+        {
+          "resource": "repo://src/lib/version.ts#L16-L33",
+          "version": "repo-lines-v1:sha256:9400e7d7b5af8b56b275c27c75ac03e0a02ff1c913de9de26d66a20f4f3dd4aa:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdmNGMxNDU0NmE5MDc3ODcxNjJkOThlZjA0ZDY0NjY5MDUyYzAwNTNiNmY3NjQ5YmE0YmZkYjAwZDUwM2FlNTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhmOTAzNTU1NWZkYTNkYWM1MWM0MGIxMmRiNmFkZjBmNjMxYzUwNDY2OWU2NTdmMzQzZWE4OTU5MzEzMDhjMDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQzY2ZkMTI5NjI3OTdiYTBhOWI3NTZiNjA1NWNmNzZmNTY4OTNjNjZhOWUxOTM0Zjk2ZDE1MjJmYmUyOGQ3OWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/mcp/server.ts#L44-L44",
+          "version": "repo-lines-v1:sha256:d8d54a6cc805d1a4fe175a91462b025194946b928d093615f9db8146cf462f84:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDhkNTRhNmNjODA1ZDFhNGZlMTc1YTkxNDYyYjAyNTE5NDk0NmI5MjhkMDkzNjE1ZjlkYjgxNDZjZjQ2MmY4NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZDhkNTRhNmNjODA1ZDFhNGZlMTc1YTkxNDYyYjAyNTE5NDk0NmI5MjhkMDkzNjE1ZjlkYjgxNDZjZjQ2MmY4NCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzc4YjQzODFiZGY4YjMxODQ0ZTc0ODQ4MmViMjliMzg4NjYwYmQ2MTlmN2VkMmE4ZjlmNjY1YjIwMWI3ZDE1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDg0MmE4M2Q4M2NkOGQ3N2E1MDE0OGJhMjQ5MWQ2ZDUyZGFjMTE0Zjc4NmM5ZTE4ODA4MTcxMWI1OWE1YzI1MiJ9"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.7.2",
+    "at": "2026-11-06T04:24:03.200Z"
+  }
+}

@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:3f250fe8262d15a122226edb9f3e6d76f78c7bbc6bcc10de96f12d1a590a0120",
+  "claims": [
+    {
+      "id": "claim_848b54236e3646e6abf6546bfa9202bd",
+      "statement": "The flagship is a TypeScript ESM Node 22+ codebase of 54 tracked source files exposing 29 registered cortex_* tools over stdio MCP, a REST API defaulting to port 4000, a four-tool read-only Streamable HTTP MCP surface, a file watcher and a dream CLI, all on PostgreSQL + pgvector, with every reported version string derived from one PACKAGE_VERSION constant.",
+      "evidence": [
+        {
+          "resource": "repo://package.json#L2-L2",
+          "version": "repo-lines-v1:sha256:684637507acaa0b6beab606dd75535f62903dcbc7c6ccf34f5a5155246635bc4:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjg0NjM3NTA3YWNhYTBiNmJlYWI2MDZkZDc1NTM1ZjYyOTAzZGNiYzdjNmNjZjM0ZjVhNTE1NTI0NjYzNWJjNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjg0NjM3NTA3YWNhYTBiNmJlYWI2MDZkZDc1NTM1ZjYyOTAzZGNiYzdjNmNjZjM0ZjVhNTE1NTI0NjYzNWJjNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjEsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODNlYWU3ZTZhNGQzYzcxYmNjOTYzMjhjNTE5ZmJhMjk0MWVlNDg2OTY4YTZkNjMyMmZiMDhjZWI0NGUzZWZkNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMGVhZjIxZWMxYWUzM2QyNDdhYTdjZDcyN2JhZTQ1Njk5NjczMGNmZmM0NjIxZWFjYmI3M2ViMGVkYjcyODQ1NiJ9"
+        },
+        {
+          "resource": "repo://src/mcp/server.ts#L169-L1247",
+          "version": "repo-lines-v1:sha256:040ddb393e3b8d7ce754c647f9889ea8326238afe7241cf57e0c4b09dd07e364:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA3OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2ZiYjU4NmFjYzg5MWM3Mzc5ZWRkNzFlYjNkZjFlOGRjZmFhM2RjZDczZTNhYTgxN2NlYzQ5MzdkZTgzN2U5ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTg2ZjA1YTQ1NGZlNDIzNDUzMmY0ZTE4NGIzM2QzZDdiMzEyNzFmMDcwZjI5ZTI4MjgxNTljNGMzZDdjZjI3NyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTM0NWZmZDc0MzE0OTRhMjU1ODRjMzZlYTA2ZjQ5OGMzOWMxZjM1YTg1ZDQzYjUwNjdlNDA0YTExYzA0NGZkYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTkyYzg1ZmE3YmQ5NjczMjg3MDllMmJkNmVkZWI3YTFmZTBlZDc4OWQ1Nzk0MzIzY2FhZDdjOTY2ZWRkZWRkNCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_9144f6f9bb764d89afb32ebd2bd9b7de",
+      "statement": "REFERENCES.md maps each cited computational-neuroscience result (Rolls 2013, Marr 1971, Lee & Jung 2009, Ramsauer 2020 and others) to the specific source file implementing it, making the neuroscience an explicit engineering blueprint rather than branding.",
+      "evidence": [
+        {
+          "resource": "repo://REFERENCES.md#L1-L40",
+          "version": "repo-lines-v1:sha256:502cd8458b9e5d7f094d027d8d75b5bfeff15bad15ebfe3944c054c2a2e23ca1:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2NjE3MzFlYzJkMWUyOTBmMjE1NmM5Nzg1MWVmMDRkMjhlYWM4MWVlNGRjMzczYjU4NTY1M2MwMjRlZTJiMWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQwOGUyMjQ5YTIyZTBmMzI4ZTIwNjYyNTUxZTQzMDQ5MGFjZjc0N2U5OWUyY2ExZTIwMGM5YTEyMWMzNTE0ZmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRkZGI0NzZiOWIzYzA4MWQ3NzcyNTJiZWUyOTE3MzIxYTY2OGJhMjY2NmYzMDNjY2IwZGE1YTE4ZjRmMDM5NTAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_18710c146d104cce96665faa27a78b9d",
+      "statement": "The README's 500/500 LongMemEval headline conflicts with the v2.4 technical note's 89.4 R@1 full-haystack result for the same version, so the perfect-score claim must be treated as contested until tied to a named artifact.",
+      "evidence": [
+        {
+          "resource": "repo://README.md#L31-L43",
+          "version": "repo-lines-v1:sha256:b0bce4885e545d0328678162dc4a45a3b7d68794fcb57cc0f34fbe31196dc930:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkwMTMzNWZlMzQ5NTQ2YzQyNmM4MDQzMzVmNmM4ZDlhOWYxODIxMzZiMzBmNGE0ZTI4Y2I0MzRlMTZjNDQ1M2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM5Yzc4NDc4Yzk3MTg3YmVmZGYwZjNhZGI3YmFkYzUwMTgzY2QwMjliY2VhMzU5YmU3NjZkZGNhMGQ1MDgwZmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgzZTBkZWY4NzU1MDBhNGNkZDJmZjE5ZmY4NzE4ZWY3MjBlMWY3YjE0OWExNDRiNmJiMWQ3ZDI0MTZiZmUzODciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY3YWZkYmI1ODQ3NjQ1MGU2ZWVhZmFjY2U3YjkxM2Q3ODc0YWI1NzYzNmFiZmJmN2M5ZTEzMzRjYzliOGU2MTgifQ"
+        },
+        {
+          "resource": "repo://paper/drafts/cortex-v2-4-technical-note.md#L19-L26",
+          "version": "repo-lines-v1:sha256:8dbda4179f247faeb8eebd67ea9aa7785d7a651c289778720adefc37bf48a2dc:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzM2NjU3Zjg0ZWE0MjliMTcyOTEyMTYwYzU3ZGQ2NDBlYmVkMjVlZjUwZDE1OGY5MDRkOWQwZWRiMGU3YTA2YSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjY5MGIzYmM1M2ViODhmNDUwMDY5YzQ4OTQ2Mzg2ZjAwYmVhZmZlZDg5ODQyMGVhOTBjNmVmMTI2Y2YwMDBlZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTVjY2ZjMzc1OGIzYjhkMDdjOWQ1ZjEwMzcxOGQxNTkyNmU1ZGVmODQxZmNjZmQ2Mjg0ZmMxZTQwZWEyOWJmZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODNlMGRlZjg3NTUwMGE0Y2RkMmZmMTlmZjg3MThlZjcyMGUxZjdiMTQ5YTE0NGI2YmIxZDdkMjQxNmJmZTM4NyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_52ee55b10bfd43c79c00ed9933884479",
+      "statement": "src/db/schema.ts declares 13 tables, making README's '16 tables across 6 cognitive layers' stale.",
+      "evidence": [
+        {
+          "resource": "repo://README.md#L261-L265",
+          "version": "repo-lines-v1:sha256:e121cba11c6c3ad416cfca76e2b5f764d2d8dbc7b12656079e5090058427b2d9:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiN2ViNzAyNTc1OTNkYTA2ZjY4MmEzZGRkYTU0YTlkMjYwZDRmYzUxNGY2NDUyMzdmNWNhNzRiMDhmOGRhNjFhNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiN2ViNzAyNTc1OTNkYTA2ZjY4MmEzZGRkYTU0YTlkMjYwZDRmYzUxNGY2NDUyMzdmNWNhNzRiMDhmOGRhNjFhNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNmIyYmM1NGJmNmY1MmY4YzMzNWU0OTlkYTVjNWY3ZjViODJhNWFkYjBiNzU3NTEzYTY2NWMyYTUyOTQyNGI4YSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzA4M2Y2ZmJlODA1OGM0N2NmMDlhOTI4Y2Q4ZDc5NWQ4YzkyOTkzZWRkMjVlNWU4NjY3ZWY0YTE3YTFiMzQxOSJ9"
+        },
+        {
+          "resource": "repo://src/db/schema.ts#L35-L392",
+          "version": "repo-lines-v1:sha256:f684fe54afcfedceac2b6b6e8977b185d592dd7e46ffb2dd7ae47914d86aad29:eyJzZWxlY3RlZExpbmVDb3VudCI6MzU4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI1NTMwZWIwOGM3MmNjMzVjYjFiNWYyZTg1YWFiNThiYjdmMzg0OGY3Zjk5YTlmOTRmZWU0OTZkZmE5NTAwYjJhIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJlODZmMDVhNDU0ZmU0MjM0NTMyZjRlMTg0YjMzZDNkN2IzMTI3MWYwNzBmMjllMjgyODE1OWM0YzNkN2NmMjc3IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI5MjZkOTc2NjA1M2Q5YzM4MTFhODM3NjNiNTk3ZTFlOGUzMzA1ZGU4Y2NhNzljMDMzNWZmMmIzZTgzZTg2N2ZjIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJiMDhhZTMxMGI5ZTBiNGEyMDQ5MzU3YTdjNDkyOTgzYWZkYWY1ZmQ5NWVkYWIwNjQ3YzYyMDFjZjY0MTc1YTBkIn0"
+        }
+      ]
+    },
+    {
+      "id": "claim_b15a4750eedd43c7890dc64d7c374304",
+      "statement": "The November 3, 2026 user questionnaire recorded the binding architecture decisions: memory-only Cortex composition with client-side merging, share-project/preserve-agents memory scope, keep-main with selective ports, and documented connector build hostnames, each with explicit non-authorization scope.",
+      "evidence": [
+        {
+          "resource": "repo://docs/cortex-decisions.md#L6-L16",
+          "version": "repo-lines-v1:sha256:f630fbfbeb45040327b1e15b6ce2dddac1faf4841ef9a44716a6af016450307e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhjZGE4MGQyMDEwNWFiOTA0MGI5OTJhZTQzMWMyMzllMzYyZjY0YjA5MmRlYjJmMzVmMTlhY2QzYTgyYTQwNDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMxZmQzYjQxZmRlZmQyMjNkNDlmNmFjMGZkZDMzM2IxZjlmMTdlOTQ1MThmMzlhNDFiOTVkMDA3YWYyNWQwODYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhmMTVkNjFkMzg1NjdiNGU3OGRlYjFjMmM2ZjQyMDM3ZDk5OTM4OTA5NzVjNWVmNzhhNThiMjRjNDE0Yjc3YmUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ec348cc219b545dcbf9400ecb69a8817",
+      "statement": "The ecosystem family (TypeScript flagship, schema-compatible cortex-python, zero-config SQLite cortex-lite) is published positioning whose parity claims cannot be verified from this repository.",
+      "evidence": [
+        {
+          "resource": "repo://README.md#L297-L311",
+          "version": "repo-lines-v1:sha256:39d8c5792f1ca5b522a83a7f67e89f10e4e8c90f9844490a6491a57c52e6bfcb:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNlNTQwMzgyYzdmZTBkN2FmZjZiZWUzNGQ5YjAzNjZmYjZkMzI3MzNiODJiYmZlYzM2Yjc1OTNjOTg5ZDI1ODMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNkM2MwMjg3NDIzYTcxOGYwMjc0NTQ5OGI4MDg4YWU3M2ZlOTMyNDgzYTA2N2ZiMGE0ZDRmOTVjYzFlMDVmODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjEzYjY2ZDY0ZjA4ZjBiNzhlOTBhZDk1N2JkNGY0NWM5MzAwYTlhMjQxZDgzNThlMzUwNDJkMGU2MmRlNDRlNDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA3NTUyMzMwNzYxMWM1YzJkOGM0MGQxM2Q2NGE1ZGQyM2RhODk4YzIyMWE1MTZkNDljNGY0NjA3NTcyODRiMWQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_2813c4bbcebe43ab91b85889a5ee93ac",
+      "statement": "The production-scale claims in the README introduction (5,000+ memories, 1.9M+ synapses per agent, 6+ months of nightly dreams, 0.00 identity drift) are operator-reported and have no in-tree verifiable evidence.",
+      "evidence": [
+        {
+          "resource": "repo://README.md#L23-L23",
+          "version": "repo-lines-v1:sha256:c889ded8d4d008c9db345d2286853c4328195f703d6b72eeb8a75cca0630c934:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzg4OWRlZDhkNGQwMDhjOWRiMzQ1ZDIyODY4NTNjNDMyODE5NWY3MDNkNmI3MmVlYjhhNzVjY2EwNjMwYzkzNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzg4OWRlZDhkNGQwMDhjOWRiMzQ1ZDIyODY4NTNjNDMyODE5NWY3MDNkNmI3MmVlYjhhNzVjY2EwNjMwYzkzNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDJhOGY1MTM4OGYxNTNhYjQ4OWJiMTZkMjk0NTg1MzhhYzA3ODA1ODM5M2E5YmQzMjY0NDljMWVkNDhlZDkwMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjU3NjMyYzk2Y2MwMWZiNmEwNWM0NDU3MjhiMjU0OGE3NGNkMDY2NmIzNzlkNjgxN2ZmMTc0ZTBjZDE4ZjNkNiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_7cf417759c754b719e37ea607c436eed",
+      "statement": "The procedural tools are registered as cortex_skill_store/retrieve/executed/refine, so the README table naming cortex_procedural_store and cortex_procedural_retrieve is stale.",
+      "evidence": [
+        {
+          "resource": "repo://README.md#L208-L213",
+          "version": "repo-lines-v1:sha256:586a6baa0bfdfb8c6f7f8b412ef22de48dbe710ec8da6f9903fdf323fb0dbbbc:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTRhNzI0ZDBjY2IwNDZmMTQwNDkwY2NlNDM1NmU4NWJlOWIzODJiOTIyMWNkODJlY2VmOGJkMTlmMjY4NDQ4YSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNmM3N2I5NzE2OTRjZmRjODZjYmFiMjc4NjRmOGMxOGI2MjhlMDlkOTNiODBlMjNhODJmYjQyNzQ4OGVjYTI2OSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDU3M2Q3ZWZiOTY2OTZmNDM5OGEyNzZlMTRiNTZjYThhMjI2OTg1N2FhZDMxZjQ0ZDE4NjUzYWExOTRkMGM2MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjBjN2VhMzIxODJhY2E0NTA0YzM4MjcyYjY5YTA0N2UwNWQxY2IzN2IyZmQ1N2M0OTk4ZGFhZTljMzc5MWJmMSJ9"
+        },
+        {
+          "resource": "repo://src/mcp/server.ts#L1155-L1247",
+          "version": "repo-lines-v1:sha256:7a11723e36455f58a3aef4296e1b25bc18c9126206426ef7c687df829966b57b:eyJzZWxlY3RlZExpbmVDb3VudCI6OTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQwOTA3ZjJjY2Y3NzEyYmJmYTg2ZmY1ZmI1OWNlYzJmNTFmZDZlOGU0ODRlYzA3MmMyODM2MDM2NTAwN2JmMzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU4NmYwNWE0NTRmZTQyMzQ1MzJmNGUxODRiMzNkM2Q3YjMxMjcxZjA3MGYyOWUyODI4MTU5YzRjM2Q3Y2YyNzciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFkMzc3YzMwZmY4ZmIxMTc0M2Q4ZWJhMjJkN2Y4ZTliNDE5YmJlZTkxZWI5MGM0ZjY3YmJkOTVjYjRlNDM3OGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU5MmM4NWZhN2JkOTY3MzI4NzA5ZTJiZDZlZGViN2ExZmUwZWQ3ODlkNTc5NDMyM2NhYWQ3Yzk2NmVkZGVkZDQifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.7.2",
+    "at": "2026-11-06T04:24:03.200Z"
+  }
+}

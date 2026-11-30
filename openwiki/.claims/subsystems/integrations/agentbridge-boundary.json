@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:a2c129af0769f242c40b14e1d57bb752086c8f1ff19a621a050821b9ab581837",
+  "claims": [
+    {
+      "id": "claim_eec01bbf17d2425aafd5758d1fcd5aba",
+      "statement": "The ownership manifest assigns Cortex server memory, the authenticated read-only HTTP surface and prompt-context composition to this repository, while local OmO filesystem memory, the frozen v3 ranker baseline 7b727bf3 and live injection/outcome telemetry are owned by the SimsOnline project, and AgentBridge owns session history and transport as a separate service.",
+      "evidence": [
+        {
+          "resource": "repo://docs/cortex-ownership.md#L14-L22",
+          "version": "repo-lines-v1:sha256:3fde6b344f5cb795c541a2cec3cd672e2b787de1771baa5abbbfa25e9c7a8277:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYWYwMGM1YWMwYTQ4ODVmYzQ4MGQ5YmQyMmEwMmZlNjdjZTM2OWJkMTE4ZTcwZTRjNzNmY2JmZTZjNmIwYzk0YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZDlkZjZkOTFjMDRmOWI4ODI1NDE5Y2VlZDViMTYyYWExOTgzYWY4YmVkOTg2ZjRmMGQ0NDYwZTQxMWIwODAwNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDQwYTBhMzNkZTMzMmQwM2VjNTYxYjVhMjAwMjQwMGYzNWZhMThlODhkYWMyNTc5ZmEzNWUxNGQxZTcyOGMzZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDU5MjE3NjJkMDg5ZGUzZTQwNWIzYjFiZDE5MzFiODg1ZjEyMTY1OTMzZTI2MjBiMmY4MDY4OGI4ZThiMTNmMCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_2c2b77fa9a434319a404afdde08ec8b3",
+      "statement": "Cortex has no runtime AgentBridge client: session-context composition belongs exclusively to the consuming client, and the manifest records contracts rather than release or deployment claims.",
+      "evidence": [
+        {
+          "resource": "repo://docs/cortex-ownership.md#L22-L30",
+          "version": "repo-lines-v1:sha256:86297a9d6037bcf9c2c09a9ec77f832847bc496cd9ec15a052564fcdf85f1a63:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDlkZjZkOTFjMDRmOWI4ODI1NDE5Y2VlZDViMTYyYWExOTgzYWY4YmVkOTg2ZjRmMGQ0NDYwZTQxMWIwODAwNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTRjMDE4MWZhNDY2Yzk1MmNjNDEzODhmMGJlY2UzZDkzYzNlNmUyZDgxZGNhYzE3OGFmOWJlZTI2YmZhMGJiYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDllMGZiODQyNWIwODM5ZDJjYjk1ZThhYjNmNDY3NWQxZmNjYWExZTUyZDVhN2ZkNzIzMjQwZTVmZDdiODJmYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzQ0MWE0NmU5YzA2ODA1OTYyYWZhM2IxOTBmZWM1NmNkZjQ1MTQxYzlhNjM5ZjM1NzlhY2E2ZTNjNWE4NzJmNSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_a10e49485f9f44afaaaf3bbe65ec9468",
+      "statement": "The memory-only composition boundary was accepted through the user's own native-questionnaire answer on November 3, 2026 rather than a delegated architect ruling, with AgentBridge session context remaining a separate service.",
+      "evidence": [
+        {
+          "resource": "repo://docs/cortex-decisions.md#L11-L11",
+          "version": "repo-lines-v1:sha256:f51b70e2c83f3b957a9729159baf7bc5ea792782fd3effc7e136b8344db959df:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjUxYjcwZTJjODNmM2I5NTdhOTcyOTE1OWJhZjdiYzVlYTc5Mjc4MmZkM2VmZmM3ZTEzNmI4MzQ0ZGI5NTlkZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjUxYjcwZTJjODNmM2I5NTdhOTcyOTE1OWJhZjdiYzVlYTc5Mjc4MmZkM2VmZmM3ZTEzNmI4MzQ0ZGI5NTlkZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzYwOTk4NGU0Mjc3NWUyMDI1NmZlMDUyM2ZlNDczNDQ4MzJiOTg5ZWU1MTYxYzU4OWFlMWMzZThhOWVlMjk0NyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTJjNTM2YzJjN2U4NWYzYTFiYzY4NWI0NjMwNzQ0NWJhNDFmYWJkYWZmOWNhNmY4OTk4YzRmNzMyMWE1NjZlYyJ9"
+        },
+        {
+          "resource": "repo://docs/cortex-decisions.md#L3-L4",
+          "version": "repo-lines-v1:sha256:dfb04b3a2ae8c3c4f34c421b4e55e4a67507024a11b1390a5744cdb5fe9e13c0:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiM2EzNDY2MmIzNzMxZGRkNmNjZGI2NDQ3ZjQzZDhlMWEwM2RhYmNjYmFhMjJmOGE0MjQ2N2RmZDhlYzExMzZkMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDRlMDg5YjY0MjI2M2UzODc2YjYzMmQ0ZWEzYWQ0MmMwODc0ZWIwMzFkYTQ5ZWMxMmRiMWRiMmE2ZmNiZGI2NSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjIsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTg1OTRmY2VjOTExODEyMjhiZThhOWE4OTZiNmUwMzcwMTZhYzA1MmY0NGZjMWMyMmZjYTM4ZDIyNDFhMmFkOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDVjNDViMzM1MDJjNzgzY2EzZTE3M2Q4N2ViYWZhYzU0ZjczZWJkNTJkYTE2NzBkMjFmZGM4ZmVlOWI4OTZkNCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_836ef51471a34a6aa15d655ec741ccbe",
+      "statement": "Server reconciliation retired the Cortex-side AgentBridge client, session-enrichment selectors, optional digest section and obsolete feature tests, with negative protocol tests proving no session-service request occurs even under legacy environment configuration.",
+      "evidence": [
+        {
+          "resource": "repo://docs/cortex-decisions.md#L115-L115",
+          "version": "repo-lines-v1:sha256:27dd7b2df13be4a6934e5a37e023b573273125a347e71ad917a6ce82cb77125d:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjdkZDdiMmRmMTNiZTRhNjkzNGU1YTM3ZTAyM2I1NzMyNzMxMjVhMzQ3ZTcxYWQ5MTdhNmNlODJjYjc3MTI1ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjdkZDdiMmRmMTNiZTRhNjkzNGU1YTM3ZTAyM2I1NzMyNzMxMjVhMzQ3ZTcxYWQ5MTdhNmNlODJjYjc3MTI1ZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYmI1Y2NlYmUxZDFkMTJiY2I5YjU2Y2U5MzhmYzJlZGQwMTZkOTIwMjgwMGEyNDhlZTZjNGMzM2ZlZGYzMzNkOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNmEzNjdjZmFmMzI2M2NkNTI1YzM5YTcxNjZhNjMzNDM0ZmM5NWUxMmQ1YWQ0NjNhNWRhNmZiNmRiOWJkNTMyYyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_dd84d91fcd434bd8a9a58dd700fe9ee0",
+      "statement": "The cortex_prompt_context tool description contractually states live session context belongs to a separate service, and a fetch-trap test proves the implementation honors it while AgentBridge environment variables are set.",
+      "evidence": [
+        {
+          "resource": "repo://src/__tests__/mcp-memory-boundary.test.ts#L105-L116",
+          "version": "repo-lines-v1:sha256:cd8276b69032ad0910cd4886d17485a70de7bf64306000faf34c7a3ee4ff32a7:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ1NmVjZTFiNjVkZjQ1MTgzMzA5YzNjY2MzZjZmMzQ0Y2I2NDIxNzAyMTQxZTdiYjllOGIzMzIzNDRkNTljYjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhM2U0NmY5NDI3NmI2ZjZmNGVkMWYwMmFmNzhiZWY2YTJlZTFjNDM5ZGQ1NTg0Yjk3Mzk0ODMxMzIxNGQyYjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI5ZGIzYjVhZDlkMDIzMzg0NTM4NDNhY2M0NTU0YzVhZWVlNzNhZGI1NWRhMjYyZGZkNjhkZTkxZGMyMjdkMmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImExMTExY2JlM2FjMzc5ZjY2MGViMzRiMjY3OTc1M2ZlZWNiZjJkYTM2Y2Y0YTg0YzBkNzhiZDg4NTI5NGQ1MTMifQ"
+        },
+        {
+          "resource": "repo://src/mcp/server.ts#L363-L364",
+          "version": "repo-lines-v1:sha256:02171312ae74c422f5afc61c103d41600d441d6a14035c29fcc12afeef580857:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjYzYWM1OTMyOWRhNDA0NmMxNWIxM2E2YjRhZjQyZDQ0NjFlNTkxMDNmMDAwMDdkNDkwMzgxZWUzMjYyMGM5MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjI2MjkxMDZhZTk5ZWU3MjgxOGZhN2Y4NmM4YjY2NTY5OTNhYzU0N2JlM2JlMGFhNjJkMWIxM2NhY2IwYThmNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmE1OThmZTRiZDVjNWE3ZjhmZTQyMDNjNTRhZThjNjE1ODhiMDdiMGVmNmY3ZTg4Y2I0NzQ5NzIzMmJlOTBhNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmJiN2JlZGUzODQ3YTA3NzgyNzNlNjc0ZmZkM2VmZDFiNjU4Y2YxOTcxNjIwYmQwOGNiMWI1OWVkMTY0NzFkNSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_af04695001e2450d86d13aefcc524432",
+      "statement": "The recorded rationale for keeping Cortex memory-only is that server-side coupling would violate one-MCP-server-per-connector, bypass AgentBridge's allowlist and redaction boundary through the Cortex bearer token, and add a hard availability dependency.",
+      "evidence": [
+        {
+          "resource": "repo://docs/superhuman-go-mcp-integration-plan.md#L187-L193",
+          "version": "repo-lines-v1:sha256:e7ff32fe14411457083b9a6739d95a98c79823f6be7f44ec158c185883f23dfb:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDliN2IyNmIxZWRhMzRlN2NjZWU2NTIxM2IzOGI4MmM3Yzk4NjViZTkwNzk0ZTMyYzljNjVhYzY1NzcxMDU5ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzk3M2RlZWZiMzJhOWM5MzYyMjM5YzA2MzUxZWMyMGJkZDQzMThhNWIzNzdjNWE5YTIwM2JiNzg1MGIxY2NkNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOWZkY2JmZTU4NmYyM2ZlMzZlNjM1YTE1Mjg0MTAzZWNkZTBmNTM0ZmJhYmNiOTM4NjUwNjEwMDYyNTg1MzJlNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDI0NThmN2VmZjc2ZGRmNWRmMDQyYWEyY2YyYzJkYjBlNzllMzk5MTEyMjEyMzUzN2Q2NDQwOWRkMTFkM2QwYiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_f2c120bab0fe408084bc5e01f2a0920d",
+      "statement": "Canonical identifiers cortex-server, simsonline and deadlock-ai are documentation labels that are neither a runtime resolver nor a replacement for the database agent_id, and neither a matching worktree prefix nor a shared transport constitutes authority to combine stores.",
+      "evidence": [
+        {
+          "resource": "repo://docs/cortex-ownership.md#L32-L55",
+          "version": "repo-lines-v1:sha256:f55447ac395e702bf8d0421e58cbab20cbb8af8ef683ced509ccce3d306679b5:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEzZDYxNjdkNjI4ZDIzOGJmMzEzNDc2NTJiYjIxYjk4YjIxMWQ3NDM2M2YxOTQ1ZmMyYWY1OGJhMzM0NzhhMDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3ZWJlOGIxNzQ0MGEyODBlMzkyMjcwYzRkMWY2ODU5MThmMTNkOTllZTk5YjU1OWVjZDI1Nzk1MzMzNjEyYjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJkMTg2ZjI1MjJiYzg3YjA2MTljYjU1NDYyMWY2MzhmNTAyOTNhNTQzYzE2YTYyZTQ5Y2RjNmYwMzRhZTBmMWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJjNTY1ZmU2ODMwZDk5M2FjMzRkNTliZDU1ZmQ1M2UyZjUyMzY3MmMxMTFhZTRmOGMyMjQ1ZmNjODI2YTk3NzEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_66f306b3639d43e991a5dd8c57e2feaf",
+      "statement": "The accepted memory scope is share project but preserve agents: worktree aliases may share canonical project identity while agent-owned namespaces and provenance must not be flattened into one anonymous store.",
+      "evidence": [
+        {
+          "resource": "repo://docs/cortex-decisions.md#L12-L12",
+          "version": "repo-lines-v1:sha256:bd2b3dbe6a647020e70abc25827377f738e1515f1a7a0b4a918bebcfc0df8ec9:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYmQyYjNkYmU2YTY0NzAyMGU3MGFiYzI1ODI3Mzc3ZjczOGUxNTE1ZjFhN2EwYjRhOTE4YmViY2ZjMGRmOGVjOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYmQyYjNkYmU2YTY0NzAyMGU3MGFiYzI1ODI3Mzc3ZjczOGUxNTE1ZjFhN2EwYjRhOTE4YmViY2ZjMGRmOGVjOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTc2MzlhMjIwYTM1Y2QzZTU2N2ZiZTBjYjVmNzc4MThmMDc2NWFiZmMzMGEyNGYzMjJlNTVlNTdiZTg3ODkzMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODZhOWVjMDNmMDlhNDkwOTNlNTU5ODZkMTYxYjE2NWEyNDlhODMxNzM5NDUxZGNmMmU3NmQ2ZTYyOTdiNzYwNyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_2074fff303de4b86a5d9080c2084a9b3",
+      "statement": "Telemetry rules require full-UUID prompt joins, user-turn-bounded outcomes, and separate evidence for exposure, access, application and outcome, so openedAny/openedInjected flags, zero-call counts and repaired IDs never establish usefulness or efficacy.",
+      "evidence": [
+        {
+          "resource": "repo://docs/cortex-ownership.md#L57-L71",
+          "version": "repo-lines-v1:sha256:e9042763bbb1395bda898f544ac37e4db99a55975046f5d29d6dff64bab1719e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3YmE1YTE1ODVhYzMwZGQ4NjhjZTM2NmZmZmQ5MDZiOTlmOWE5N2I2MWNmYjU4MDE0NDAyZDAxMDQ4ZTc1OGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYxMDE0ZTQ0NzYxZmIxNjljMzc1YmU3NDM0ZmUxZTMzYzBjYzk5MTVlZmU0NmMwMjRjNzVmYWJjYjIxYmFjODgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI2MGU3M2JmOThiNzQxNWExMjQ5OTMzZDdhZGE5NTkwMWY0YWI3OGM4OWQ2NzIxZjAyMWM4MTE0NjhlY2E0MWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE2MGIzODBkNzFlMzk2NGNkMTNjNmY4YzVjZTUyNDBhMGE3Y2ExMGNkYzVjZWVlYmRiMmE1OTdlZDFhMDNlYWYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_0ba22436ff7a45b6ae1ef57579e6d67b",
+      "statement": "The consolidation order is a five-step gated plan ending in verified configuration, end-to-end host behavior and a fresh evaluation window, not a completed merge, and this manifest itself authorizes no migration or rollout.",
+      "evidence": [
+        {
+          "resource": "repo://docs/cortex-ownership.md#L73-L79",
+          "version": "repo-lines-v1:sha256:3edc906eef8a538474301011fa2bcbc241022fe032587b4baead82fe4e708a82:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYWI4Y2U2ZTE2YjQyOWE0N2Q4YTdkNzFlZTIyMWQ4NzRjZjIzNmMxNDRlMzgzMzllNmEzNmMyMzgyMmY4MTNhNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZGFkZTY2MmY2MWEzZjQzMzA4YzUyZWQ3M2QxOTJiMzU0NThmOTJiYTc0MzU5YWVlNDY5MDE2NzExMGMyZTcyZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjQ4YjA0OGViODQxNWNjM2FiMjMxOGVkYTI4YTM5ZjA4Y2I0ZThlNjQwN2E2Zjg2MTQ5ZDFmOGNiMDU0NGY4NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjEsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODQ1MmU2MjYyNTdiNDI5OWI0YmRjZDZlN2ViNWIyODE5YzViNjMwZGRmNDA4ODBjYWFiOWY3MGEzN2I4NzQzMiJ9"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.7.2",
+    "at": "2026-11-06T03:25:06.240Z"
+  }
+}

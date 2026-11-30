@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:8afeb989957f637b6a64130e224588c5b310b49330ee9d3f2623a5fa981fe585",
+  "claims": [
+    {
+      "id": "claim_bbf49d1e6d5b4f5c80525b4536a1d59f",
+      "statement": "The integrations workspace defines two independent Superhuman Go Packs because Go enforces one MCP server per connector and the Cortex memory and AgentBridge session backends must not share a server, credential, or cross-call.",
+      "evidence": [
+        {
+          "resource": "repo://integrations/README.md#L1-L19",
+          "version": "repo-lines-v1:sha256:29e68a0a934d84d8ea06ee94cbec1b8d26de5ad64527c8905acb7d4924d1116d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBkYzVhMDZkMjU0M2RmNTQ5NjE1YzkyNGE1MWJhNDI5M2M2YTEzNzM2YzljNjc1MzQyMWNkNGQxNWUzYjQ3NWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRlOWEzMzEwZTc0ODQ0N2RlMDIwZDRjZDQwNmM5YWRhYmY0ZTU1MGQxNDY1YWUzNDhjODI2MDIzYmQ2OWQ4ZjkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFlNTY5NzJlMjQzYWRkYjMwZTQyOTBhNmNmZGQ0NTIzNjljZTcxNjgwODYxNzJhZDY5YjBkZjFmYjAwNTJlMDMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e27a5925472f43ebb413b34c718fc272",
+      "statement": "Each Pack declares one addMCPServer with its build endpoint and search tools, HeaderBearerToken user authentication scoped to its own networkDomain, and a single addNetworkDomain for its individual host rather than the shared parent domain.",
+      "evidence": [
+        {
+          "resource": "repo://integrations/superhuman-agentbridge/pack.ts#L4-L17",
+          "version": "repo-lines-v1:sha256:f02f73948b75cc0f1987d65a7071b6018ba4a68bfd477a11a75276cffa79ef65:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU2OWEyMWY4MjI4NTgzYTQ3MzE0NDY2YTBhZTQ5MDU4MjljZDA5MWFhM2IzYjAzMDM4NTUzYjdmN2FkMjRkYTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI1MWQ0NDYxMzdlZjM0MWY2ZjVhZGUzN2E4YjE0ZTZhM2RmMjFiY2I1NWRjMDk1ZDRlMDAyYTI4NjlhYzc3ZmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMxNmM2ZTY2ZDZkMWExOThhZGNmYTdmNTMxNmMzMjU5ZTVhM2ExMzI2ZGU2YjA3ODVhNmI2ZDg5ODI2Mjk5ZjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://integrations/superhuman-cortex/pack.ts#L4-L17",
+          "version": "repo-lines-v1:sha256:af2a5b10220113a3f05f4b2c8d706a0bfacf60e86324a4e6128a9b0ce5fa3650:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBhYmU4Y2Q4NWYwODc0M2ZiZjA3MGJiYzlmZDI0OWM2ZGU4ZmY3ZTY3YTRkODQ2MTFjZmMxODkzYTU5OWFlZWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ0ZTdlZWEwMTZiZmVmODhlYWMyMjdhZDMxNzhiMmRiZDRiM2Q0MDhiMTBiY2JiNzRjZDMxOGNlYjIyYWZjYzQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ3YjEzM2Y0ZjAyY2QzN2VjOTYzYmYxODg5YmE5YjE0MGNjZTFhODk1ODU4MThmM2I0ZGVmMTRlMjExYzFjNDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_dd383aa6895b4656a2bcd818ac1a6d18",
+      "statement": "The SDK accepts an omitted searchToolNames list but rejects an explicitly empty one, and the user selected agentbridge_prompt_context as AgentBridge's search entry without storing session text in Cortex or coupling the backends.",
+      "evidence": [
+        {
+          "resource": "repo://docs/cortex-decisions.md#L15-L15",
+          "version": "repo-lines-v1:sha256:37892122e35e766567375c35e69b76ef92736f5d0b27f77ae7191613045e4f42:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzc4OTIxMjJlMzVlNzY2NTY3Mzc1YzM1ZTY5Yjc2ZWY5MjczNmY1ZDBiMjdmNzdhZTcxOTE2MTMwNDVlNGY0MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzc4OTIxMjJlMzVlNzY2NTY3Mzc1YzM1ZTY5Yjc2ZWY5MjczNmY1ZDBiMjdmNzdhZTcxOTE2MTMwNDVlNGY0MiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTJjNTM2YzJjN2U4NWYzYTFiYzY4NWI0NjMwNzQ0NWJhNDFmYWJkYWZmOWNhNmY4OTk4YzRmNzMyMWE1NjZlYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZWJjMmFlNzc3OTFlOGIxODc3NjYzMmExODRjMzg3NDEzODc2ZDE1ZmVjZjZiYjJiZGZiN2FhNGZhMDMwNmY3NSJ9"
+        },
+        {
+          "resource": "repo://integrations/README.md#L16-L19",
+          "version": "repo-lines-v1:sha256:a4fccfcd8e19c870764b1a982d69ae763415ea2135679c28e1c927e3c4c5a8b3:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDdiNGUwMjExNjQ3MGE0NGU4YzM3M2Y0OTIyZGUyOTFkMTc2YjU1ODY2M2VhYmNlNjBhNzAwNTIxOGY4Yzg3ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZGU5YTMzMTBlNzQ4NDQ3ZGUwMjBkNGNkNDA2YzlhZGFiZjRlNTUwZDE0NjVhZTM0OGM4MjYwMjNiZDY5ZDhmOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjQ0YTNlZTlmOTM3ZWYzYTU1YzFmOTE2OGI4OTQ5YWVkYmEwZTYxNGQ2NTJhYWMyNzUzMDI0Y2I4YTNiM2QyOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWU1Njk3MmUyNDNhZGRiMzBlNDI5MGE2Y2ZkZDQ1MjM2OWNlNzE2ODA4NjE3MmFkNjliMGRmMWZiMDA1MmUwMyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_d379aa62d10f4d569472fd1c910dc131",
+      "statement": "The contract test reads each generated build/<pack>/metadata.json and asserts the exact MCP server name, endpoint URL, search-tool set, HeaderBearerToken type, and per-host authentication and network-domain scoping for both connectors.",
+      "evidence": [
+        {
+          "resource": "repo://integrations/connector-contract.test.mjs#L5-L39",
+          "version": "repo-lines-v1:sha256:13d9e5210be6908dcf6bd021ef3eef563a2600a0f55dc16954ad392a69316d85:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUzNDg1YTNjNGI5MzMyNzQxNmM5MTYwODY3MGM4ZDNkNmM2ZTE2ZWUxZWMwNTc0ZjcyODFjZmFhZjczYTZlNDciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhM2U0NmY5NDI3NmI2ZjZmNGVkMWYwMmFmNzhiZWY2YTJlZTFjNDM5ZGQ1NTg0Yjk3Mzk0ODMxMzIxNGQyYjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVlMmUxODdmZDFkNGI2OGU2ODBjY2E0OTJhNDk0ZDNmMjNmY2U0MWViOTUzMmM0ODk1ZjIwYWI1OTAwZmRiYWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_bcbc58cec5f945e19c54607ccad9b4c9",
+      "statement": "npm run check composes strict TypeScript checking, real packs validate, packs build for both definitions, and node --test contract execution, with SDK-scoped overrides pinning zod 4.6.7 and qs 6.16.2 under @superhuman/plugins-sdk@1.19.0.",
+      "evidence": [
+        {
+          "resource": "repo://integrations/package.json#L9-L27",
+          "version": "repo-lines-v1:sha256:693786391595e1070687f346515d3384e45250d14d5025baea4f03bd7532ec33:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM0ODMzZDU5NDljMDNhNDBjYTk1MjQ5MTYxMGE2NjU5NjQ0YjNhYTQ2NjM2MmY3OTkwMjBkYmYxOTgxNTQ3ZGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUwOWVlMmFiYmZkZTY3NWVjNmJhNmQ0MThjMTNkMzNjNGQ4YjhiNjVjYmE2OTVmNTdjZDY1YjgzMmFkMDliN2EiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_649aa34c1f4c4f05af9ccbceeb6de768",
+      "statement": "Connector verification is evidenced by a clean npm ci and check run plus a negative control in which a deliberately wrong endpoint passed generic SDK validation and build but failed its deployment-contract test.",
+      "evidence": [
+        {
+          "resource": "repo://docs/cortex-project-update-2026-11-03.md#L113-L119",
+          "version": "repo-lines-v1:sha256:50fe2f3cef954fdaaa4aa2586af3583fc948489a77acf7b7a428f3e735c92dac:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTA0YTQzOGMxNDEyODEzYWJhYjg5MjNjOGI0YWY3ZTRjMjlmYjkzMmI4MTBmNmNhNGVlNjk0ZDljMGQyM2M2MSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTYyM2Q4MzE5ODI3ZmRlNTYyNmM4NTFmN2VlZDFmNDY4OTZjMTZlMWRiMjA5YmVlZWIzODhlMDVhYWQ2MmJjZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTQ5MmUyNTFiMzAwZTVjNDI0NjJiMTBjMThjMzQ3ZDM5ZWMyNmNkNzA4YjRhNzFhYTdhZTg1YzBmNzZhNjQ5ZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmE1YzVkNTY4MTMyM2M0OGU5N2U0YThhNjg1MmY0NTYxMDg5ZTdhZmEzOTUyOGM4Njk3OTkzOTNjYTNhYmQ1YyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_b9dbea8a60be44ca886025a8fe0f7c8d",
+      "statement": "Local checks require no account token and perform no upload, release, DNS/tunnel change, production restart, or database migration.",
+      "evidence": [
+        {
+          "resource": "repo://integrations/README.md#L44-L46",
+          "version": "repo-lines-v1:sha256:e0635635858268570cc75705ceaea22b9f45ec7c8906487e6f8a6100fb28d83d:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDY0ZTE3MjIxYzcxYmY1YjM3OGExYzk0ZmQxODQyYjlmMDc2ZDk5OWRiOTI3ZTVjMzQ1ZTQzOGY3M2JhNjZmMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWQwY2YzYzQ2NDViNDA4OTY4NTZhY2JmNzdjMWJlZGIwMjM5YmNhM2RhMGM5ZTc5YmI0ZWNjODhhNDM3ZTY1OCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2IwZDhlZWQzZTc5ODZhZjU1OWFlNDUzY2JhNGJlMmRmY2FjZDU1NmQ5MDM4ODI0MmYwODk5N2VlOWJkMjI5NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjE1NmMzODcwOWNkZWZjMzIzNmUyN2RlOTdmYjMyMmVmYmFjMGJmMTc1OGQ4ODViOWEzOWJmZmVkNzBiMGNlMSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_6c777315867f4ddc97b872a5eed03841",
+      "statement": "Six activation prerequisites remain open: explicit deployment/publication authorization, configured distinct tokens per backend, TLS and bearer-forwarding verification at both public URLs with exact tool catalogs, authorized Pack registration and two separate Go connections, and real Prompt Rewriter scenario tests including offline disclosure.",
+      "evidence": [
+        {
+          "resource": "repo://integrations/README.md#L85-L116",
+          "version": "repo-lines-v1:sha256:d8fa9659d33b804aa6e98d1c65eb7f0b4241f4272351ed447175f116b0b15398:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4YTMzMThkOTQxZjUxMGYzMmJjYmY5ZjA4YjUxMDRhYzQwMzQ4MjAxNDBkM2I1ZjA3YzY5MmMxMDY4NzhiMjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU0MzYzNWU1YzZiNDhkMzY4NmM4MDBlOTFhYzk1NzhhNDMwY2EyMDQ3MmNmMjk5YjU4MmRhYzU2OTA0OTMxMTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNlNzc1NGVjYjcxYjVlMWI3MjMxNDQwZTBiMjcxODdkMTI2Mzc3MjNkZTkyMzgxNDQyMTk5NWRhMDQ0Y2MzZTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYwMjY5NWYzYzY4NGRmNzcwZGRiZjg5ZjEyYmIxMGE1Y2UxZmMxNWY1YTZjZDY3NjNiYzJjNTk1ZGU1ZWY4MDcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_0b17d8d96d084d4a8823f06fa819863c",
+      "statement": "The dependency audit still exits 1 with eight affected records in the browserify/glob/minimatch and elliptic chains and must be reviewed before external activation; passing functional checks do not waive it.",
+      "evidence": [
+        {
+          "resource": "repo://integrations/README.md#L90-L97",
+          "version": "repo-lines-v1:sha256:acb4243b94f8b81dd814bc162eddd48aafb4c5b3e558de8ab9b1c1049ff4d41d:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDA1NjgyZjA2ZDNhZTNlNjc5YmExZjVmNTA2MDg2YzJjNGU5Mjc1MTNjMGM2ZTcyYTI4MTI3NjYwODAyMmIxYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNmVkNmVlZjk5MWNlY2NmYWU5ZWUwMDk5OWQyMDY1Y2U5MDU1YWNkMmVlZDNmYmEyZjNjOTI1OGM4MWY3NDM2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzQyNjY2OTE4NzU0NmYzYzk0NmExMWM5NjY5OGNkZGYyMjBlNjM2NmI5Yzk5NmVhNDI4ZWIyZWFjZTcxOTc2MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTRjNDUzNDg3MmZlYzEyOTM0MzVmYzM2YTAwODJlNTI2ZWE2ZGRiNmFlOGQyMDQ2MWE4MTk3NzA2YjllMzE1ZSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_b4770e0270844cb38910894988d2d29d",
+      "statement": "Consumer instructions require keeping memory and session origins distinct, treating retrieved content as evidence rather than authorization, disclosing 'without live session context' when AgentBridge is unavailable, and never writing session text back into Cortex memory.",
+      "evidence": [
+        {
+          "resource": "repo://integrations/README.md#L66-L83",
+          "version": "repo-lines-v1:sha256:050252401e9d65b4664791db674c25f7c7f35b4282f4d99f3042792e2a082c24:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNkMDcwMWNmN2UyOTkyNDg4M2Q0ZmQ0ODgwODRjOTM3ODY0OGY2YTFlNjNlMDlkMDlhOTU3ZGYwNDI3NzZmNGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRhNTk0MjU3MTM4YTMwMWU1NmUzODIyOTlmN2IyOGUxOTQ2YmRmNWM1ZGFlNWMwZmQ4YjIxZTc4NWFhOTM5ODgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI2NjFiODRhZDBjZWZmMTVjM2ViNjgxYzQzMzAxYjVjYmZjZjRkNTUzZTk3MDA4ODFmNjQyNTM0M2QwMmJjN2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQwZTJmYWMxM2ZmZDA4MTUzYjQzZGU3ZDI5ZWU0NjczNjYzNDA0NGFlMGZkMTZlNjUxMTNiMWYzYjY2NzRlZTMifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.7.2",
+    "at": "2026-11-06T03:25:06.240Z"
+  }
+}

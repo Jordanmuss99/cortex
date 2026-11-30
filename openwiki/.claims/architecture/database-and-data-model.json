@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:6bed1fe955525770e3242caade9d5611a49ef68a0391ccee763109eb5b85af90",
+  "claims": [
+    {
+      "id": "claim_e7264b4ea9464f0d8bd86450b85f4b6a",
+      "statement": "All runtime surfaces share one PostgreSQL authority through the single Drizzle module in src/db/index.ts, which exports a db object whose execute() is patched at runtime to add .rows/.rowCount so identical raw SQL works on both postgres-js and the Neon serverless driver.",
+      "evidence": [
+        {
+          "resource": "repo://src/db/index.ts#L7-L39",
+          "version": "repo-lines-v1:sha256:f07f70ead5148097138720bc486ab6fb067b44147c15fc0a30515f225e9cb9cf:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhYTgzOTk1ZTVkYWRjNzczZGNhZGUwMzkzYjFjMzc0MWRjYTM1OWEyNmUyOWNkOTEwMzE1NGY2OWU3MTZjMGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI1NzJhM2M3NDljZjM1ODkzMzA5YTBmYTgwZDdhZDhjZWYzMWVmZjk3YmI4NzM5MjczYzNhMzc2ZjViMWQ4ZDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM2M2QyNDM4MmU5N2FmMmQ2NzdlNDZjMmJkMDRiNDcwZTEwYjNlZDM5Zjg5YzdkNjU5Mjk4NWVmZTI0YjBkMDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMzYzIyOWVlN2M1ZTJhOGMxODAzNTM2NTZiYmY2MmViOGRkNWJhYTY5ZjhmMjhmMDA5MjllZjNkZWRmZTVjNDMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_9cb50830764a47fca1ccb1466bab9805",
+      "statement": "A DATABASE_URL containing neon.tech switches the connection to ssl: require, making Neon serverless hosting a supported first-class path.",
+      "evidence": [
+        {
+          "resource": "repo://src/db/index.ts#L8-L12",
+          "version": "repo-lines-v1:sha256:5a99de5a824b3933b0d796ef1956121d0673103e822119dfb3bd747417802ec1:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjJmOGRlNjQzZjhiZmJmNDJlZjg4NDMxOTllZmM0OWQ0NDQ4Y2M0MWVhZjk0NTczY2EwOTE4OGIyZTExNDkyMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTNkZGVmNzI0Nzg2YjRhZjQ1YWI3Y2FkODFkMzc3YWU1NDNiYjc4NDEyOTY1NjhmYjUyMjY5OThhZWMyMTYzNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTIwN2NkYmIyZGE3OWI2ZTRmNmQ1YWRkNzFmYThhNjgyYzhhZWIzMTBmNWMyYzYzODRhZjcxZDUzYTBkOTlmNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDQ5MDg0OTlmMmY0MTJkYTUyNDgwNjRlYWY3NWUwM2M4YzFjZjFhMzg1MDVkM2ZhNzczODQ3YjYyMThlMDM2YyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_8c83d61b124e455f9e22d7cba42932c9",
+      "statement": "Embeddings are stored in a Drizzle customType serializing to vector(1024), fixing a hard 1024-dimension contract shared with the embedding engine (EMBEDDING_DIM=1024) and the DG encoder, which throws on any other input dimension.",
+      "evidence": [
+        {
+          "resource": "repo://src/db/schema.ts#L17-L32",
+          "version": "repo-lines-v1:sha256:8276f2f4f26e41edc8b207e29ba0511dbf07a6d74fcf8f776a3ece0228fdcc1a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIwZTVlMWFlM2NkNzUyMDFhNTljNGMxOWJkODczOTNiNGZiZjc2NDdmNjdkZDc1NzRmNmU5NDE1NzIxZmQ3ZWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEzZGRlZjcyNDc4NmI0YWY0NWFiN2NhZDgxZDM3N2FlNTQzYmI3ODQxMjk2NTY4ZmI1MjI2OTk4YWVjMjE2MzQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJlOTRlMTdjMWI0YWRhNDkwZWQ3OTc4ZDNhMTk3ZTEzNTdlN2YxNmY4MjZmYjA5ZWQ3OTc1YmVhMmRhODJlYmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU5ZWNmNDg4MWYzM2EwYjUyODY0MDIwZTUwNmFiNDk4ODY0MWQ0YmIyN2UzYjA3Y2IxMWE5NGU1ZjU4ZWZkNGYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c29717c39d844666a3bec81308219c55",
+      "statement": "memory_nodes carries the semantic state of a fact: priority 0-4, resonance_score, access telemetry (access_count/last_accessed_at), lability marker last_recalled_at, temporal validity columns (valid_from/valid_until/superseded_by), and a status lifecycle of active/archived/compressed/deleted.",
+      "evidence": [
+        {
+          "resource": "repo://src/db/schema.ts#L46-L90",
+          "version": "repo-lines-v1:sha256:b5b0bff5491ccea893671f991e42ec188ff21da7c688975ea5e2f176b6e839c6:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUzYTIzNGI2OTU1MTQzMDAzZDk3NmM1Mjc3M2Q0YjAzNjRiZTgzMTIxMTk0ZDcxNjYwMjQyNWViNjJmOGEzYzEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU4NmYwNWE0NTRmZTQyMzQ1MzJmNGUxODRiMzNkM2Q3YjMxMjcxZjA3MGYyOWUyODI4MTU5YzRjM2Q3Y2YyNzciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJkZDE2MDUwMGFmOTUxMzJlYWJlZGQ4YjgyNWFjYWEzNDQxZjc4ZWNjNmM3YjY1MDk5MGY0OGRjZmM2OGM0ZTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUxMzhmMjNjNGYyYjI0YzdiM2ViZGY0MzQxYmU2MzkzYWFlYmUyNDQ4Y2VkZmRlYjg5YzU4MDBkYzVlODhkMTYifQ"
+        },
+        {
+          "resource": "repo://src/ingestion/embeddings.ts#L22-L22",
+          "version": "repo-lines-v1:sha256:83ed8c66bc2aba464e63039c20ce3c1fbc85b43a00c94e5895d7d1421b4bf193:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODNlZDhjNjZiYzJhYmE0NjRlNjMwMzljMjBjZTNjMWZiYzg1YjQzYTAwYzk0ZTU4OTVkN2QxNDIxYjRiZjE5MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODNlZDhjNjZiYzJhYmE0NjRlNjMwMzljMjBjZTNjMWZiYzg1YjQzYTAwYzk0ZTU4OTVkN2QxNDIxYjRiZjE5MyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDgzOTU1MTA3OWUzMzA3ZTNmYTRiNjk0ZGQxMjUxNzA3YWIzYjc1OWFlYmUxYmUxZTc1MGQ4OWYzZDkxODYzYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjU3NjU3OGEzNzBkZGExNjIzNjYwNDkwN2M4NWFhMDM1NzkzNjYxMDBiYTRlMTQ4ZjJjZmU2NjU0MWFiY2M5YSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_d10e3913bb9746b1b9647ae0c9e9d0db",
+      "statement": "memory_synapses enforces one edge per (memory_a, memory_b, connection_type) via a unique index, so repeated co-activation strengthens an existing edge instead of creating duplicates, and edges cascade-delete with their memories.",
+      "evidence": [
+        {
+          "resource": "repo://src/db/schema.ts#L115-L119",
+          "version": "repo-lines-v1:sha256:26aeb3a313ee789c1895751766dbf720dd983340cb02c28bbc6df1382f58fa0d:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGRiZjYzNGQ4YmQyNzdjYjc5MTk2ZTI2MWM5MWM2YjcyYmE2YTVmMWRkMDAwNzU5OTBkZTNjNGE2MmNjN2JiMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjYxYTRjMWU5MjUyYTgxMDUxM2U5MWVjMzdkZTRkM2U0MzBhNjY5ZGI0YmVhMDM4NWM5ODgyZjY4NDM5Njg3MyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiN2M5YTY1NzJlOTVmZGJmOTgzODAzNjIyODdmYjUxMDEzMjE4M2NjNTU3OTc1YTU4OTY0MDIyY2M5OTcxNmRkNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjZhZWMxN2ViODBjZmFiNDhmZGVjMDY4ZGRkM2FlZTI4NmZkYTRmN2MwZjMzZTdhZDAzOTE3MWQ3ZTJjYTJhMSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_48374b8f2b10470e8becb0e76385e1b9",
+      "statement": "hippocampal_codes stores exactly one DG sparse representation per memory (unique memory_id) as sparse_indices/sparse_values arrays over sparse_dim 4096, with a GIN index supporting CA3 overlap queries.",
+      "evidence": [
+        {
+          "resource": "repo://src/db/schema.ts#L124-L150",
+          "version": "repo-lines-v1:sha256:ba5d194179f1a04de5e9c0ba39774ce705df38ab32c5e4343dbb6d6764d21e7c:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgxMzIxN2M4MGQ4MzcyNzdhMTE2NGE1MzUyYjMzNTczZmY3ZTQxNGZjYmUzNTg5YjhmODAyYzc1M2FiNTY1ZDciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU4NmYwNWE0NTRmZTQyMzQ1MzJmNGUxODRiMzNkM2Q3YjMxMjcxZjA3MGYyOWUyODI4MTU5YzRjM2Q3Y2YyNzciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM1YTU3MDRhNTBkZGE0ODQ2Nzg4ZGI4NTg3ZmY0NTcxNzk0OTkwY2JkMTdmYmMzNWJiOTA3OTViZjk4YjMxN2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlmNmU2NWZmOTBjYjg4MjhiYTIwNjBkMzcyMmJmNThhNDNlZDFjYzFjZjk5ZWViMTU2MmYyMzRmYTQyNmNhMGYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b583c24acb2841a4a949ebc08e20d8ae",
+      "statement": "emotional_valence attaches one six-dimensional emotional row per memory plus derived intensity, decay_resistance, and recall_boost, the two latter fields being what hybrid scoring and dream pruning consume.",
+      "evidence": [
+        {
+          "resource": "repo://src/db/schema.ts#L153-L182",
+          "version": "repo-lines-v1:sha256:a5a953b837954708f715d60c31e0150c64eddc9253f11969415b74a83339b26d:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3ZjRjY2M3NTQ0MTAzMDA2YTI3ZDFhYzdiZTc1ZTdkYWY0YjQ3ZDM5NWYyOWNhZmFlYzM1YzA5ZjM2ZWFlOGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU4NmYwNWE0NTRmZTQyMzQ1MzJmNGUxODRiMzNkM2Q3YjMxMjcxZjA3MGYyOWUyODI4MTU5YzRjM2Q3Y2YyNzciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMzMTU2MDM5ZmI4NDdmZmE5ZjE5OGYxMDdkZGY3YjAzNzQwMzEwYTI2ZmQzMWM5MGMwZDQyYjkwMzlhZmIzNDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZkNDY3NDIzMmZjN2U4N2ZiY2M2ZmUxZTFkNjNlOThiMDYyYjkzMzIyNjY0NTc5NjM1MjgyMzc4MDM5Y2ZkODEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_012da1a6d9154926baeabb1b41b31ca7",
+      "statement": "Agent isolation is row-level through the agents table keyed by unique external_id: every memory query filters on agent_id and status='active' rather than using separate databases.",
+      "evidence": [
+        {
+          "resource": "repo://src/api/search.ts#L80-L81",
+          "version": "repo-lines-v1:sha256:18be06404037c2777694d7fefff82d66355180b48bcefba7cb7b6364733d414e:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDIwYjhiMTlkMTc2MzlmZGNmY2E5ZGM5ZWQ5NTA5MWI0NGZhZTUwNWU3ODEyNmQzYzM2ZDE3YmIyMmRkZmQ4YSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzI4NGJkYzFiZGNiZTAyNDU0NzFmNDI4ODVkOWY4N2I1MTcwZjcyNDUwODQ2NjI0NDY0NjQ1OWIyY2Q0NGE3YSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGY1MzZmZTlhMWQwN2UzZWEyMDMzNDYyNzNlYWE3MmIyY2RlMGY5MTVjZTdhMmViMTQ5MDQzZjA4MmU1NGZhNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmQ3ODNjMTc5YTNiNDNkMWZkZjExNjI2MTI4MWZhMTY3YTVhZTM3NjkwOTI5YzMwNWY4ZWYxYWQzNmFkNGNiNSJ9"
+        },
+        {
+          "resource": "repo://src/db/schema.ts#L35-L43",
+          "version": "repo-lines-v1:sha256:382426eec8ec9e09cc973203def3110e8adc66fdb660505423a0512f3c51cf76:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTUzMGViMDhjNzJjYzM1Y2IxYjVmMmU4NWFhYjU4YmI3ZjM4NDhmN2Y5OWE5Zjk0ZmVlNDk2ZGZhOTUwMGIyYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTNkZGVmNzI0Nzg2YjRhZjQ1YWI3Y2FkODFkMzc3YWU1NDNiYjc4NDEyOTY1NjhmYjUyMjY5OThhZWMyMTYzNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTI2ZDk3NjYwNTNkOWMzODExYTgzNzYzYjU5N2UxZThlMzMwNWRlOGNjYTc5YzAzMzVmZjJiM2U4M2U4NjdmYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmIwNDliYjMwZTE3MGIzNTAxYzJmOTYzOTk2YjQ5ZGI4YWEwOGZlMThjYTcyYTE1YWI5OGYwNjhhMGUyODA1NCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_ce2087bb424b4c53b1be7870b1181792",
+      "statement": "Production performance indexes (HNSW vector index with m=16/ef_construction=64, composite agent-status-priority, partial agent-resonance, and synapse strength composites) are created idempotently by initDatabase() rather than only through drizzle-kit.",
+      "evidence": [
+        {
+          "resource": "repo://src/db/index.ts#L117-L126",
+          "version": "repo-lines-v1:sha256:38cd796118c72deba6205460ab7d013a4a748e8271fc7e45f1b8294abc144d6e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBhMjVjMWRlNjczN2QwYzFjZjE1ZjliZTM4Yzc1NThkZDVmNTYxMDZiNTY0MmMzY2JjYzRiMzIyNTA5M2E5MWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEzYTRhMGM5MjU0ZDFkNjdlMjlmZmI4YWFmMGYxNGNhZWRmMGJjODBkN2Y3ZWFlNjY3OWJmZmE2NTE2MDg1NmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjEzNDc2MzRjZDMyNWM5MWQ2YjYwMjg5ZDIzOGU3MzE3MWI4ZmMyZjU4ZjY2NGQ5MThiNmQwYTc2ZDM3MTQ5ZGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYxNzE3OTE1ZTUwMDk3YWZmMGM5NTkxY2E0Y2NiYTM5OTJlNzViMDVhYWJkODQ3MmQ3ZDI0YjE4YmRmYmY4NDMifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.7.2",
+    "at": "2026-11-06T03:25:06.240Z"
+  }
+}

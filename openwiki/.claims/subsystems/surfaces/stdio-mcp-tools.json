@@ -1,0 +1,134 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:37b09aec4780067c56f223f9a976cd7b0075c2fc274a4dc9a97438c9bc309362",
+  "claims": [
+    {
+      "id": "claim_e8261783dcaa486b8c6e8e637bd0223e",
+      "statement": "registerTools defines 29 cortex_* tools spanning memory, ingestion, maintenance, skills and Phases 1-6 self-awareness, with agent_id defaulting to arlo across the schemas.",
+      "evidence": [
+        {
+          "resource": "repo://src/mcp/server.ts#L169-L1247",
+          "version": "repo-lines-v1:sha256:040ddb393e3b8d7ce754c647f9889ea8326238afe7241cf57e0c4b09dd07e364:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA3OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2ZiYjU4NmFjYzg5MWM3Mzc5ZWRkNzFlYjNkZjFlOGRjZmFhM2RjZDczZTNhYTgxN2NlYzQ5MzdkZTgzN2U5ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTg2ZjA1YTQ1NGZlNDIzNDUzMmY0ZTE4NGIzM2QzZDdiMzEyNzFmMDcwZjI5ZTI4MjgxNTljNGMzZDdjZjI3NyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTM0NWZmZDc0MzE0OTRhMjU1ODRjMzZlYTA2ZjQ5OGMzOWMxZjM1YTg1ZDQzYjUwNjdlNDA0YTExYzA0NGZkYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTkyYzg1ZmE3YmQ5NjczMjg3MDllMmJkNmVkZWI3YTFmZTBlZDc4OWQ1Nzk0MzIzY2FhZDdjOTY2ZWRkZWRkNCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_68d38ddca61046faa1cf6830bd44999d",
+      "statement": "The shared-registration mechanism is an inline monkey-patch of server.tool that skips calls whose first string argument is outside a provided allowlist, so stdio and HTTP serve identical tool implementations at different trust levels.",
+      "evidence": [
+        {
+          "resource": "repo://src/mcp/server.ts#L169-L179",
+          "version": "repo-lines-v1:sha256:ad198b14871b91cb94246e9a16115c369df9ea1d9cbf432c95d2f701667b741d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNmYmI1ODZhY2M4OTFjNzM3OWVkZDcxZWIzZGYxZThkY2ZhYTNkY2Q3M2UzYWE4MTdjZWM0OTM3ZGU4MzdlOWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxMzQ1MTgwMTA1YjBjNjZhNzdkYWQ1MWJiMzc5MDFhMzczMmM5NjU0YmE0ZGUzOTgxZjgxZTE4MTc1MjQ4YmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkzNDVmZmQ3NDMxNDk0YTI1NTg0YzM2ZWEwNmY0OThjMzljMWYzNWE4NWQ0M2I1MDY3ZTQwNGExMWMwNDRmZGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVhNThhMjQzYzkwYzY5ZmY4OTMwNTcwMjVhOGRjMmY5Mzc1OTQ1Nzg2NGRiYjkyYmNlOGZiY2Q2MGNhOWNiMGYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_1b23b1d80d894550a87476d1074c61a5",
+      "statement": "Exactly the four HTTP-curated tools carry readOnlyHint annotations and every mutating tool omits it.",
+      "evidence": [
+        {
+          "resource": "repo://src/mcp/server.ts#L199-L199",
+          "version": "repo-lines-v1:sha256:98ea351cba473e3caafe03c20c0be1ccec305146b610a2fbd0ea7f3c842fc38c:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOThlYTM1MWNiYTQ3M2UzY2FhZmUwM2MyMGMwYmUxY2NlYzMwNTE0NmI2MTBhMmZiZDBlYTdmM2M4NDJmYzM4YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOThlYTM1MWNiYTQ3M2UzY2FhZmUwM2MyMGMwYmUxY2NlYzMwNTE0NmI2MTBhMmZiZDBlYTdmM2M4NDJmYzM4YyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjU2OWFiNDc3YWY3YThhNGI5YTNjNGU1YjgyY2NkMGU0MjE4NTEwMDEzNmJlMDFkNzA2MjZkMzg3Nzk5YzI1MiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzkzNDE3MjhlYTAzN2MxZGZmNWRmMGYzNWU1MDIxOWYzNTU4OWJmM2VmMjYyMmVlYjYxM2Q0NWU3MGQ5ZGZjZiJ9"
+        },
+        {
+          "resource": "repo://src/mcp/server.ts#L274-L274",
+          "version": "repo-lines-v1:sha256:98ea351cba473e3caafe03c20c0be1ccec305146b610a2fbd0ea7f3c842fc38c:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOThlYTM1MWNiYTQ3M2UzY2FhZmUwM2MyMGMwYmUxY2NlYzMwNTE0NmI2MTBhMmZiZDBlYTdmM2M4NDJmYzM4YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOThlYTM1MWNiYTQ3M2UzY2FhZmUwM2MyMGMwYmUxY2NlYzMwNTE0NmI2MTBhMmZiZDBlYTdmM2M4NDJmYzM4YyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGZhYzgzMzA1YTE3MzIwMGE5YmMzZGQyZTdmOWI0NjU5YWRhOWRmZmVlNTQyYmVlOWE5YWFhNWY1ZGUyZTM3NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjBhODc3YTdmMDI5MTZhNjc0YjhiYjA5YzgyNmU3NmM3ODgwYTA5YTZlNTkwNjFiOWVjNTg5Y2Q1ZTg2MDkxYSJ9"
+        },
+        {
+          "resource": "repo://src/mcp/server.ts#L364-L364",
+          "version": "repo-lines-v1:sha256:98ea351cba473e3caafe03c20c0be1ccec305146b610a2fbd0ea7f3c842fc38c:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOThlYTM1MWNiYTQ3M2UzY2FhZmUwM2MyMGMwYmUxY2NlYzMwNTE0NmI2MTBhMmZiZDBlYTdmM2M4NDJmYzM4YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOThlYTM1MWNiYTQ3M2UzY2FhZmUwM2MyMGMwYmUxY2NlYzMwNTE0NmI2MTBhMmZiZDBlYTdmM2M4NDJmYzM4YyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMWFiZTFmMTFhY2JmNjEwODBjNWYwMzViYjg1OTlhZTFlNDEwY2QxMzcyYjdiYmVlMTYyYWMyYWU3YjYxZDY5MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiY2Q2OThlNzU3MzE3MzVkZGMzMTEzZjVhMjJjZWJkNmQwZmJmNjExOGRhY2U0YTRmZGU1MGJjYzg4ZDZlMzQ5NSJ9"
+        },
+        {
+          "resource": "repo://src/mcp/server.ts#L383-L383",
+          "version": "repo-lines-v1:sha256:98ea351cba473e3caafe03c20c0be1ccec305146b610a2fbd0ea7f3c842fc38c:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOThlYTM1MWNiYTQ3M2UzY2FhZmUwM2MyMGMwYmUxY2NlYzMwNTE0NmI2MTBhMmZiZDBlYTdmM2M4NDJmYzM4YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOThlYTM1MWNiYTQ3M2UzY2FhZmUwM2MyMGMwYmUxY2NlYzMwNTE0NmI2MTBhMmZiZDBlYTdmM2M4NDJmYzM4YyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDFjYzRhZjVkNWE5ZGY2MDczYTc4ODZjYmE5MWVhZTVjMDJjZmU3ODlhNmY0NjU0M2NjYzY1Mjc2MjM5M2M4MCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDkzNzFiYjNkYWNiMDIyYmFjMTA3NTNjMDg4YzAxZjQxMGZhN2JjZWEyNDVlMTdkNzBmYmZiZTY2Y2RmNDllNCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_124e52be5d0e41bb93454bbc9d2968d7",
+      "statement": "Only the four curated read-only tools pass !opts?.only to resolveAgent; mutating and self-awareness tools always auto-provision agents, relying solely on the allowlist filter to keep them off the remote surface.",
+      "evidence": [
+        {
+          "resource": "repo://src/mcp/server.ts#L201-L201",
+          "version": "repo-lines-v1:sha256:bdf299c7364cb2dd50cd0be58740b21b75881be7bd958d934fa0d99c04b15973:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYmRmMjk5YzczNjRjYjJkZDUwY2QwYmU1ODc0MGIyMWI3NTg4MWJlN2JkOTU4ZDkzNGZhMGQ5OWMwNGIxNTk3MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYmRmMjk5YzczNjRjYjJkZDUwY2QwYmU1ODc0MGIyMWI3NTg4MWJlN2JkOTU4ZDkzNGZhMGQ5OWMwNGIxNTk3MyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYWY5ZTk3MmM2YjdlMTFkZjJhMjg0ZTgxZGEzODFkOWZkZDI3NTc4ODY3NzBmYThjN2FhYzc5M2Q4YTZmZmJjMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODZmM2FiZDZhNDI4MGExYjI5OTE2YjQ1MTZiZDc2NDljNDczZDMxNjQyNDlhNDNkMThmZDRiYzQwZWM2MmUxYiJ9"
+        },
+        {
+          "resource": "repo://src/mcp/server.ts#L526-L526",
+          "version": "repo-lines-v1:sha256:64c443b1b9265eff6566ff726254ee0207f63db4a323ee1737643eaddddd5904:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjRjNDQzYjFiOTI2NWVmZjY1NjZmZjcyNjI1NGVlMDIwN2Y2M2RiNGEzMjNlZTE3Mzc2NDNlYWRkZGRkNTkwNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjRjNDQzYjFiOTI2NWVmZjY1NjZmZjcyNjI1NGVlMDIwN2Y2M2RiNGEzMjNlZTE3Mzc2NDNlYWRkZGRkNTkwNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzNhNDIyZmMwMjVhNjYwNzg2YWJlOTU0M2Q3M2M2NjgyMmNiNTc1MmIwMTc4Mjk1MjdmY2EzYzM2NmU2ZTJiZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzcwYTJhNTZiOWJlMTUxZWVlMWNjZWY3OTFkZTdkYWE0NmJlYzZkMTIyNzcyODRkYWVkZmJlOTE3NDQzZTU2ZCJ9"
+        },
+        {
+          "resource": "repo://src/mcp/server.ts#L699-L699",
+          "version": "repo-lines-v1:sha256:64c443b1b9265eff6566ff726254ee0207f63db4a323ee1737643eaddddd5904:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjRjNDQzYjFiOTI2NWVmZjY1NjZmZjcyNjI1NGVlMDIwN2Y2M2RiNGEzMjNlZTE3Mzc2NDNlYWRkZGRkNTkwNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjRjNDQzYjFiOTI2NWVmZjY1NjZmZjcyNjI1NGVlMDIwN2Y2M2RiNGEzMjNlZTE3Mzc2NDNlYWRkZGRkNTkwNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMmNkOGNiZDg3ODU2OWI5Zjg3ZWI3ODc3OTdlOWM2NGU5ODZlMGJkYjJkM2U4ZDIxYWE0M2E4ZDdkNmFkZDRmNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZThlOWQ4ZTdhN2ZlNDY4Mzc0ZTZjOWI5NmFmZDEzODUyZTk0NzViMmI5MTA5NmRlOTQ5ZGU1MzZjMzY3NTZmNyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_3885ef20bd99488eace8436c29185a7e",
+      "statement": "cortex_ingest re-implements the full ingest pipeline inline (chunk, embed, entities, hippocampal encode, valence, synapses) with source_type defaulting to api rather than calling ingestFile.",
+      "evidence": [
+        {
+          "resource": "repo://src/mcp/server.ts#L525-L607",
+          "version": "repo-lines-v1:sha256:b9d7a2d8f4c1c251ff9906708fa8f48dad34a6a6781cc83a03b32d5be4031427:eyJzZWxlY3RlZExpbmVDb3VudCI6ODMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkwMzI4ZjVkY2FiZDcyOGEyZjlhMWQ1MTU4MzE0YzM4ZjRmZTJjYjM3YjVlNjBiM2Y0MTQ1MGJhYzc4YzY1ZTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxMzQ1MTgwMTA1YjBjNjZhNzdkYWQ1MWJiMzc5MDFhMzczMmM5NjU0YmE0ZGUzOTgxZjgxZTE4MTc1MjQ4YmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ2MTNjZmFkYjYyOTY3MWJlYjJlMjA3MjYzOGYxYzM2MmQ1MWUwNmE1NDY3MDY2YmZjZmRlOGM0MTI2ZjE4MDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkyZjZjZmRmMzIxZDQ5MzdiMzIxMTMzYzkyYjFiYmI3ZjAyMTQ3MjZhZjgzYTM4YjY4YmE4MGM4MDk0NDkzOTcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_732cfd1e77714279bceeec051b1a1d45",
+      "statement": "cortex_init boots a session from system stats, top-20 memories ranked by priority weights plus resonance plus a three-day recency bonus, top-15 mentioned entities and five recent artifacts.",
+      "evidence": [
+        {
+          "resource": "repo://src/mcp/server.ts#L384-L497",
+          "version": "repo-lines-v1:sha256:90985166e2e9c5604f429b29b8ff07b5b907ff15d44a62f83ab14804ab89a1a5:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwODBhNGNkNTU3ZDdmMTJkOTAxMzZjZWQ2ZTNhNjdlZjY2MTA0NzFhMDg4ODJiZTY0YWNjOTI5ODI3OTRkOWU4IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI3MTM0NTE4MDEwNWIwYzY2YTc3ZGFkNTFiYjM3OTAxYTM3MzJjOTY1NGJhNGRlMzk4MWY4MWUxODE3NTI0OGJmIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIzZTY5ZjdmYWI1ZDg1MDlkYWUxNWIzZWQ2YjE3MTM2YTdmNWRkNWM2ZWQ3MGE1MzI0MTY0MTBmZWQwYTE0NDk3IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIxYjJkNmMxODRkOTM3NDcxOTBmM2FkOTEwNjJjYzIwM2U5ZTMyNjY2MTg2MGFjZGQyYzJhMWRiMDBkOGVjNTZjIn0"
+        }
+      ]
+    },
+    {
+      "id": "claim_39f490e641524c6c91fbcafadb54e399",
+      "statement": "cortex_synthesize exposes phaseSynthesis standalone with an hours window, letting agents run REM-style insight generation without a full dream cycle.",
+      "evidence": [
+        {
+          "resource": "repo://src/mcp/server.ts#L931-L947",
+          "version": "repo-lines-v1:sha256:f97fe788a8a938e804a4c779c02da8a2196b159b0c75f3cd6c21f52ef7ffba5d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY3NDFmYWMyODZkYzI1NDZkOGYzOWUyNDQxNWMxNTI0YmY5MjQ3MjMzYWM0NzEzMDI3YWU3NjI3NWJmNDI0MjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU4NmYwNWE0NTRmZTQyMzQ1MzJmNGUxODRiMzNkM2Q3YjMxMjcxZjA3MGYyOWUyODI4MTU5YzRjM2Q3Y2YyNzciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRmMzMwNTU1OTQ1ODRiMzE5Yjk1NTQyYjgwYjI3NGE3YzExNWFkOTY0ZmVlNWY1MWRhMzRhMGMwMGYwNDMyN2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMwZmVmM2NhYWU5YmQ5OGRjYWQ1NzczODRhMTk3YjFmMWY2NjQwNTJkNmJlNzExNTgxNmMyMTQ2NmQ1ODFiZTgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_5b45d8c11ffe4d198f3bc4295a45d6d6",
+      "statement": "The stdio main initializes the database tolerantly, logs only to stderr to keep stdout clean for JSON-RPC, and self-terminates on stdin end, close or error to prevent orphaned Windows child processes leaking connections.",
+      "evidence": [
+        {
+          "resource": "repo://src/mcp/server.ts#L1251-L1275",
+          "version": "repo-lines-v1:sha256:98bcfe892468f9809ac16e55cace341413b5c89a0f433a14744f1a3114374ebe:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI4YTQ0NWU5YjI5YjFlOGQ1YmNhMGY2ZmNlYWIyOWI3YzFkYmUxMzYyNWQxNDQyYmJjNTQwNDI2MTJmY2FkYjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyMmZhYTUzNWJkMmVhM2Q1MmU3NDFlZDQ1NDQzNWI3ZmU0OWU4MzU4NmU5NDNkOThkODJiYmZiMjRkMWY1YzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU5MmM4NWZhN2JkOTY3MzI4NzA5ZTJiZDZlZGViN2ExZmUwZWQ3ODlkNTc5NDMyM2NhYWQ3Yzk2NmVkZGVkZDQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJjN2YxMzkyZGIyMDE4MGQ0YTA4OTBiMGVjNTEyMjQ0YjhkZmU1MjkwZmI3ZWMxZDA5MmNjNTYzZDZlYTI1ZTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_842dbf8636844f7ab361f8b2961d0db1",
+      "statement": "Skill tools are registered as cortex_skill_store/retrieve/executed/refine, so README's cortex_procedural_store and cortex_procedural_retrieve entries name tools that do not exist.",
+      "evidence": [
+        {
+          "resource": "repo://README.md#L199-L204",
+          "version": "repo-lines-v1:sha256:4cc566b4763b2bf137eed2cccceb12c513ce4ae33746cc20adad8ab5e91083ea:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWE3YzlhNzY0ZWJhNzRjZGM0NzM3M2Q2NTE2NTJkMGMzYTdkZjY3YzZhYTY3OTVmZGJiZjFhYjZjZjIxZTg0ZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzNkOThkODY3ZjdmOGE3YjMxZDVmYjg0MDAwODI2MmJlM2Q1ZTZkNTIxM2EzMTcxNDg4ZDNhMzcyNWEzMWZlZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYmZkMTRlMWFhOTBjMjkxNjUzOWMzNjQyMjI0OTcxMTJkYzJiOWNkZjU1NDc4MWJkNDFlZjlhYTNjY2Y0YWVhNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDU3M2Q3ZWZiOTY2OTZmNDM5OGEyNzZlMTRiNTZjYThhMjI2OTg1N2FhZDMxZjQ0ZDE4NjUzYWExOTRkMGM2MSJ9"
+        },
+        {
+          "resource": "repo://src/mcp/server.ts#L1157-L1249",
+          "version": "repo-lines-v1:sha256:2a12284702e58d7b72fb01d7de8dfe07ac1ab0f0a2e86e82f952cfd1daf74713:eyJzZWxlY3RlZExpbmVDb3VudCI6OTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZlMWQwYTgxNzhhZmVkZjU2NWI0N2ZmMDI2M2IwZjM3OTJkNzFkMjIyYjMwMDUyZTgyMmE2MDYwYjQ0OTE3NjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlYjcwMjU3NTkzZGEwNmY2ODJhM2RkZGE1NGE5ZDI2MGQ0ZmM1MTRmNjQ1MjM3ZjVjYTc0YjA4ZjhkYTYxYTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjllNzAzZmRlMjgxYTUyOTllODY1MDcyYTNiOTM2MjQ5NzI5YTYzZTRlZThjZGM2MzFmZmJlZDMxYWM1M2U5MDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdmYTc4NzM1MGFjYWVmNGY3MDMzNzNlY2Y4MzQyNTVlZTU5ZjUzZDhkZTVjY2FkZDdkMDQ0MzI5ZDNlNGZhMDcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_3e55388b87414210ac1dcf724dc96669",
+      "statement": "No test asserts the full stdio tool list; suites only construct allowlist-filtered servers, so the 29-name surface is guarded only by source review.",
+      "evidence": [
+        {
+          "resource": "repo://src/__tests__/mcp-memory-boundary.test.ts#L57-L78",
+          "version": "repo-lines-v1:sha256:a170e7f4dc28efdbf1cfeb19004b74dbfb7d070de42f9ff6cddb24ff7a0ca5e5:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAyNmQ2OGZjYWU1MjQ0MjQzNGE4NDIzMWUwNmFmY2I0YjU0OGU2ZjYxZTg3NTJmZWJhYjJlNjU0OTlmNWM0NDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2ZjViNDBiMTU4NDU3ZDE3ODY0ZjIxNzkwNzg2ZGQ1YTJlY2RiNjRiNjZhNjUxZjc4OGQ0ZTI1Y2QzMzAzZDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFjYWU0MzY0Nzk1YmE1OTdkODRhMmFhOTA0ZDMzNjFmNDY5NzY5MmJmZTRkNmUyYmVjNjdjMWQ3MDAzMmFhZjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkxZTA5YWI0NjE3MzkzYWI4ZjM0ZDlhZGU1YzQxNTFmNDkyYjAwZWQ5OWI3ZGNhYmY4ZTg4MTZhNzA0ZmI0MzEifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.7.2",
+    "at": "2026-11-06T04:24:03.200Z"
+  }
+}

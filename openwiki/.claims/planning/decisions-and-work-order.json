@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:20453a30c95e8f78c88d830d6de39f46d90a78052355deeb1e20a78ac50b395b",
+  "claims": [
+    {
+      "id": "claim_fd4188a755fb4699942c2facd066f3ac",
+      "statement": "The six accepted integration decisions (verify telemetry first, memory-only composition, share project with preserved agents, keep main with selective ports, documented connector hostnames as build targets, and agentbridge_prompt_context as the SDK search entry) originate from the user's own November 3, 2026 native-questionnaire answers, not a delegated architect ruling.",
+      "evidence": [
+        {
+          "resource": "repo://docs/cortex-decisions.md#L1-L16",
+          "version": "repo-lines-v1:sha256:76efa3cacf29b711380fd39337827205b5a993c8ed55186d3e42aaeab9ea5196:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5ODQzMGVjZDE1YWM1NDNjZjkwNjFjMjAyMGQ4OGJkNjlhYzRmZWYzZTU4Y2M4YTg3OGE1ZTJlODgxYjhjOWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhmMTVkNjFkMzg1NjdiNGU3OGRlYjFjMmM2ZjQyMDM3ZDk5OTM4OTA5NzVjNWVmNzhhNThiMjRjNDE0Yjc3YmUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_7d2ef2928c054c28a3f18110389d7930",
+      "statement": "The follow-up hosting, ordering and workspace-scope answers are planning selections that changed no service placement, token policy, workspace access setting, public sharing, deployment or publication.",
+      "evidence": [
+        {
+          "resource": "repo://docs/cortex-decisions.md#L41-L43",
+          "version": "repo-lines-v1:sha256:a789f44d2687e32231b81cb88563e6af32319069bdda365aa060f7d6b9f3ad9e:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDMwODVmNDc5ZmExYzAzZDZiNjQ3YmZhMDJmN2I4MGI4YmU1NmMwOGE1NDg0N2ExZWZmZmQyZmI2YWY0N2UxMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzNkYTA0NTYxYWEwODg1MjY3YjI2M2Q1OTMyMmMzMmJjN2Y5NWViNTAyY2M4YTY2YTIxN2JhZTJkNmNkODI4MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzQ3NGE4NWQ0NzgyNzJmNWRkMTMyNmU0NTQ5ZjkxOGFkNDFmMWE2ZjliYzM1M2Q5MjZhZmRmOTM0ZDg3NzE4ZiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_2aaecff24844415aba7c0093853d20a9",
+      "statement": "The decisions authorize only the ordered work (verify telemetry, reconcile server, finish connectors); application commits, history merges, publication, live migrations and deployments retain separate authorization, and silence or a resumed session never grants autonomy.",
+      "evidence": [
+        {
+          "resource": "repo://docs/cortex-decisions.md#L70-L80",
+          "version": "repo-lines-v1:sha256:38ed3b1dea03d66b2d7391e901ae257f34d35654b622588b137da681a50a1b77:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFiODMwYTYzNzI0MGM2NGU0MGNhMjVlOTA0ZWFjNzVkNjAzMTY4ZjYxNzRlODMxN2UxMjFjMTA1NjE2YjllNzciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkyNzAxYzdjYjNiZTQ3Zjk3NTdhNzdmNzRmZTRiMWQ3NGZmZTgyOGNjNWVhNzExMzVkZTgzYWQxZGRmYWVkOTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI3ZDhiYzBjZDBmZDVkMDVmY2ViZDEzOTFjNjc3NDQ1NjJjM2Y1YTdjMDQwYWM5ZjBmNWNlYmZiNTUzNDAwNTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImViYmYyNGVmZDlhNjY5ZDA1ZThkNGQzZTNhMDM3NzNlMzcwNjM1NzBmZmYzYThlMjkwZmEwMjkwZDQ2YjdmNDEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_05b584b46def4f7780d3ca869bd1ea74",
+      "statement": "Current verification checkpoints are telemetry (bounded fresh-native-host pass with two correctly-joined UUID outcomes), server (main reconciled to the memory-only boundary with 80 tests and typecheck green), and connectors (both Packs passing strict checks, SDK validation/build and contract tests), each explicitly a checkpoint rather than a release.",
+      "evidence": [
+        {
+          "resource": "repo://docs/cortex-decisions.md#L82-L91",
+          "version": "repo-lines-v1:sha256:2ade4e4c2fe70ec84563b058cecb8cf803236cefb2d51f0fcbb9fdefca8da436:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkyZDMwNmJiZmRiOTlhYWY0ZjNiNWRlNTBiZmM2YTk3Mjc2YzM2NDA0ZTE3MDBjNTZhZmE2MTZhZjZmMTgxNTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwMTg3YWZmNGE0YzNkYzM5YTZhZWUwMTM5YmQ5ZTQ2ZThmMDZkZDc3ZDRjOTVkMDZhYWZjNGI4NTM4YmQ1NmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNjMjNkOWU3YWUxMWRiMmI4MjFiZTNmZGY5OWQzYjA0YWQyMDk4YTMxYTk1YTlkNmYzN2FmYmI0YjU3ZjM5NTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRkZmIwM2Q0NGU1ZDUxYmU2NDBlYTEwYjJlNWUwNTJlNGM5YjE1NjIzYjczZDRmODM4ZGVjMWEzY2IzMWE3OWYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_17c968d3156841769fdf6633c13fcbc4",
+      "statement": "The telemetry verification used a real native host and injector but a synthetic memory provider and model replies, so it does not attest already-running hosts, normal-profile indexing, live relevance, new efficacy, or packet-level network silence.",
+      "evidence": [
+        {
+          "resource": "repo://docs/cortex-decisions.md#L93-L108",
+          "version": "repo-lines-v1:sha256:8269da34b6e736905774e2d6dffd52ab6afb76322f9589648c7545b3ce1c2b4f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk2MWZmMzM2YjhkNTFmYmNlNTJmODYyYTA3ODA0MGU1Nzc3ZWM1YjkzNTZkMjNkNTI4ZjJkNzU4YjM5ODBhYzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhkOTYxMDIxMWIzMWEyYTBmNjEyMDFjMDI4YzQ0YTM4MWQ5NjkxOTYzNjljYzNiYzk1NzYyZDRkZjA1ZDcxOWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImEzMjU5NjdhZTNjMmRhZmEwZGZlZTcyMmQ4ZTQ1NzcxZjk3NzY1YjZiMGJmZTUzZGRjYzRiY2ViZDAzMWMyZWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBlNDFiMGI2NjU1OGM0MzQ5YjlkODRiMDBiMThlYTlmN2I4MDI2ZTg3NWNmY2JjMzc5OTNhNTkwYWEzYWU4ZDQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b2d14c8f6c7d4880b93b54e9650acd9d",
+      "statement": "Selective reconciliation retained main's four-tool authenticated HTTP surface, retired the Cortex-side AgentBridge client and enrichment with negative protocol tests, removed HTTP-side agent provisioning and counter updates, ported the portable Jest entrypoint, and left migrations 009/010 with the lifecycle rollout unmerged and unactivated.",
+      "evidence": [
+        {
+          "resource": "repo://docs/cortex-decisions.md#L110-L121",
+          "version": "repo-lines-v1:sha256:7099a4586849dbcf6b067bb6f6ed73c833031ec06f2d8c842a4e175082fb6d60:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZiYWY4MzJjMzQ3NjgwZmJmODU5ZWNkMjdmY2E0ZjljZjQ1NjBhYTUyNjY5ZDFlMjlkMTZjZTAzMDE4ZmQ3ZjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2MjFhYjg2NTAyNDM0MDU3MzJkNDYzMDdhNDM4OTA2ZGZlYjkxYzNiNzNiY2JkYjA0NjQ5YjA0ZjBiYjY4ZmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU5NzNjNWJiNWM0YTNjMjI3NDQ0YTZmZmU5YTcxYWZkOTU0ZmRhZGQ3OWZkOGE4OWFjYTQ0ZTJjMTJjNmMzYTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNmYjE3ZWVjNWFjODgzOGQzMjcxMjEwYmQzOTEyODMyMjliNTg5ZWZlZjY2ODg0Y2ZhZjI0Y2NiMjkxZDg3NDIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_1d6b5aef0b1549b7a5fed2bd4a5c4bb7",
+      "statement": "The effective SDK-scoped overrides are Zod 4.6.7 and qs 6.16.2, superseding the earlier user-pinned 4.5.1/6.14.3 after the patched-pin trial, clearing all Zod/qs records while the full audit still exits 1.",
+      "evidence": [
+        {
+          "resource": "repo://docs/sdk-dependency-audit-2026-11-03.md#L3-L15",
+          "version": "repo-lines-v1:sha256:ce15f7bdcd8db272fd254c150e468dc5633a35c4413b4afd4ada1483008c46a5:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM5Yjc3YjhhNzJhNDg2N2Q4NTFiMWJjZDQ2YzI2NTFiMDZkMjkxMjk1MTZjMGU5ZjRjYzExYmU1Y2Y5Yjc1ZDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNkZjNjZmMzMDZkNzdmOTIzYzFjNGM4NDViYjg3YzU1YzM1ZTVlZmNiNjMzZTc2YTM3ODA5NThjNGQwYzVlYWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjoyLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ3ZDMzYjg5ZWIxMjRkYTE1ZWU3NmQ1ZDU3MDlkNWRlNWJkMTkwNzA3MGI5Mjc3NjBiZmZhNmVmMDMwMWQyNDEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFjM2MwZThjNzk4YTZjMTkyZDJkZTZiZTYxODliNzc3ZjhjNjAxZmI1YWFjNzRiNmRmZDQ5YjIzMzNlNTU5ZmYifQ"
+        },
+        {
+          "resource": "repo://integrations/package.json#L22-L27",
+          "version": "repo-lines-v1:sha256:76cbed0d62067f3479c2c99e4dca8ef4b64aa50369c368dd6a887780932d375a:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTY4MzJiMjFmNjFiYzNjYTBiZTQxNTE2OTgzZjI4ZTJlMWIwNGNiOWE3NTEyNjk4MGIyZGJlNTA3YzA5NzY4OSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjdlNTc4OGQ1ZDlkNzNkMjRhODFkYmMwYTVhNzRiZmE4MmM5YzNiM2FmOTllNTJhZjc5NmU5MGI0NjhhOGEzZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGU5YTliNDJhMGQzMDAzMTU3NDI3MDAyYTMxOGExY2VlNmFhNmQzODRmMTM3OGNiNDNmMzQ4NGM3NWQ5OTMzNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjEsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_e202f66ffa2b493980277864e739c791",
+      "statement": "The current audit reports eight affected dependency records (four moderate, four low, zero high/critical) tracing to two advisory families propagated through the browserify/glob/minimatch and elliptic chains, with audit snapshots 13, 10 and 8 preserved across the pin history.",
+      "evidence": [
+        {
+          "resource": "repo://docs/sdk-dependency-audit-2026-11-03.md#L244-L268",
+          "version": "repo-lines-v1:sha256:55f9847d6ca47683e054aae4e7bbff4ad1a2510b1e0fb0d9bec1991859b738cf:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE3Yzk4MDAxMWViZmViYTVjNjY3NzExM2Q5MTFlN2Y2OWY5NzUyOWE1Y2Q1OTA2ZmZlODliZjE1OTEyNWQzODMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI2ZGZlOGRjMDJmOGQyN2YxYjlkMTU2NzhiZDFiOTRiNTA4NDU4N2NjOGEyNDU5MGVmNDg3ODk3MTRjNTEzODMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY3YzM0NmRkOWIyNzgzYTVlZGYzYzEwYjdiNDYxN2QyNTg5YWJlYWYxZTIwZjcyODE4NTUxYTQ4MmQyMzQ2OTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYxODlmMzI4YzIyZGRlYjE4N2RiOTFmNGJhZjUyMDZhMmRjN2ZkNTZiMWZmZThmZDYzOTI4Nzk1NjMzYTlkODMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_8ff6d1c780994f4ca947a8603398996d",
+      "statement": "Activation prerequisites remain open: explicit deployment/publication authorization, public TLS and routing, strong distinct tokens with authenticated checks against the selected URLs, two Go account connections, and real Prompt Rewriter behavior tests including AgentBridge-offline disclosure.",
+      "evidence": [
+        {
+          "resource": "repo://integrations/README.md#L85-L116",
+          "version": "repo-lines-v1:sha256:d8fa9659d33b804aa6e98d1c65eb7f0b4241f4272351ed447175f116b0b15398:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4YTMzMThkOTQxZjUxMGYzMmJjYmY5ZjA4YjUxMDRhYzQwMzQ4MjAxNDBkM2I1ZjA3YzY5MmMxMDY4NzhiMjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU0MzYzNWU1YzZiNDhkMzY4NmM4MDBlOTFhYzk1NzhhNDMwY2EyMDQ3MmNmMjk5YjU4MmRhYzU2OTA0OTMxMTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNlNzc1NGVjYjcxYjVlMWI3MjMxNDQwZTBiMjcxODdkMTI2Mzc3MjNkZTkyMzgxNDQyMTk5NWRhMDQ0Y2MzZTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYwMjY5NWYzYzY4NGRmNzcwZGRiZjg5ZjEyYmIxMGE1Y2UxZmMxNWY1YTZjZDY3NjNiYzJjNTk1ZGU1ZWY4MDcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_06d2924e0f144d7e81e14c44bce3ebef",
+      "statement": "Project instructions require material decisions to be presented through the host's native questionnaire, user answers to be distinguished from delegated architect rulings, and no answer to manufacture a missing capability or expand authorization beyond its stated scope.",
+      "evidence": [
+        {
+          "resource": "repo://AGENTS.md#L1-L40",
+          "version": "repo-lines-v1:sha256:1e23ed9dd73e85aa921bf5a1d6acea89f75a85c0a1920bae9c4bd7344d7bc566:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ5OGYxNTBhMjM3NDhmMjFiOTYzMTc1NWUwMmMyYmJjOGViYzYxMjZlYmJiMjJlYzMzZGM1NGI5NGVmZGYyZTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY0Y2Q1NmYzZjg0MWExMjkxNjM1ZDNjODM1MjEwYjI1YjU5MTUzMmMwMWUxZTdkMWU3YmVkNGIyODQxYzQ2MzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ4YTEzMzhhZTdkMTFjOTQ0ZTg1YzU1NDdiYjZlZjQ0ZWU5YzJjZGYwOGQ2YzliMDkyN2Q4MzBiMTcxY2MwZTcifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.7.2",
+    "at": "2026-11-06T03:25:06.240Z"
+  }
+}

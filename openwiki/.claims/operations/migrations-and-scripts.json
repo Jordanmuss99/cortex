@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:0fbef09221d66f00f47af840c05bb3ae7a2ea3504ee797ac8258ce182d106f0d",
+  "claims": [
+    {
+      "id": "claim_e9122e4d4bc54b039283f3946ebe9489",
+      "statement": "The live schema-evolution system is initDatabase()'s ordered idempotent raw-SQL blocks (Builds 1,3,4,5,6,7,8) executed at every startup, with no version tracking, no down-migrations, and IF NOT EXISTS as the only guard.",
+      "evidence": [
+        {
+          "resource": "repo://src/db/index.ts#L42-L128",
+          "version": "repo-lines-v1:sha256:c0d31da48875322b12e51585e03a10f8c1248fad792d8ee5738ff0dcb8159826:eyJzZWxlY3RlZExpbmVDb3VudCI6ODcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFlODg5NjEzMTY5ZjkyZTE4MTNlOGRlY2M3YWFkYzAxMThjYTI5MDJiOWMyYTE1YzZmNDE5Yzk0NTA2Y2UxZWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNjYjczOGI4NGRiZjFmZTcwYTg1MGFkMTI1YzI5YzE4MjExMWI0Y2YzNTg1YzdhNDFiMmQ5N2JjYWE1YmMwMGUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI5NzBhOWZhY2UyYjYzZjQ5NDJiODdmOWNiMDVmY2ZmZDcwZTg5ZTEzN2NjNzdlNTI5NmQ3MzdjODAyOTJjY2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRiMDQyZmFmMzY3MDkyZTkwZDM4NDY5MjYyYjM5ZDkwYjAyODdlZGM5OWM5ZDRkYzJlMDU0YzhlM2QzMzk2Y2IifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_8ea089787aa74e53a17eed9b02db5774",
+      "statement": "Startup DDL and Drizzle definitions can drift: memory_nodes.novelty_score is created and updated as raw SQL but is not declared in the Drizzle memoryNodes table.",
+      "evidence": [
+        {
+          "resource": "repo://src/db/index.ts#L45-L45",
+          "version": "repo-lines-v1:sha256:55c808884f0f59e534345952c1d761029b85d79982ccd7186c9f906d9cd70f75:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTVjODA4ODg0ZjBmNTllNTM0MzQ1OTUyYzFkNzYxMDI5Yjg1ZDc5OTgyY2NkNzE4NmM5ZjkwNmQ5Y2Q3MGY3NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTVjODA4ODg0ZjBmNTllNTM0MzQ1OTUyYzFkNzYxMDI5Yjg1ZDc5OTgyY2NkNzE4NmM5ZjkwNmQ5Y2Q3MGY3NSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMWVkMjAzYjZiODY3MDRkNzM0YjZlNzYyOGRlZmY4NDIzMTk1M2NjNWE0ZjY4MzliYjg4ZGMzZjYyOWI1OTQ5MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjc1NWVjZmY0NmUzM2M3M2ZhZjRiN2MwMTA1YTA0ZmI0N2FhNDNkODAzNmYxNDAxZWQ3MzNkOTZiNmQzMTA0ZSJ9"
+        },
+        {
+          "resource": "repo://src/db/schema.ts#L46-L90",
+          "version": "repo-lines-v1:sha256:b5b0bff5491ccea893671f991e42ec188ff21da7c688975ea5e2f176b6e839c6:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUzYTIzNGI2OTU1MTQzMDAzZDk3NmM1Mjc3M2Q0YjAzNjRiZTgzMTIxMTk0ZDcxNjYwMjQyNWViNjJmOGEzYzEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU4NmYwNWE0NTRmZTQyMzQ1MzJmNGUxODRiMzNkM2Q3YjMxMjcxZjA3MGYyOWUyODI4MTU5YzRjM2Q3Y2YyNzciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJkZDE2MDUwMGFmOTUxMzJlYWJlZGQ4YjgyNWFjYWEzNDQxZjc4ZWNjNmM3YjY1MDk5MGY0OGRjZmM2OGM0ZTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUxMzhmMjNjNGYyYjI0YzdiM2ViZGY0MzQxYmU2MzkzYWFlYmUyNDQ4Y2VkZmRlYjg5YzU4MDBkYzVlODhkMTYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_12d271f665fb4a7295fe17133bbbca4c",
+      "statement": "npm run migrate is a thin wrapper that solely calls initDatabase() and exits, and is safe to re-run.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/run-migrations.ts#L1-L13",
+          "version": "repo-lines-v1:sha256:b541b460271d66e64c0cc545867c87630d797aededd76b4e1935434ae8c7e5f0:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyMDQwMjc1Njk2N2EyZmY3NmRkOTg2OGUzODIwZWY5MjMxZjhkOTMyNDEzNmEyODA5YjdjMjg0NTQ4YzZmOGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEzZGRlZjcyNDc4NmI0YWY0NWFiN2NhZDgxZDM3N2FlNTQzYmI3ODQxMjk2NTY4ZmI1MjI2OTk4YWVjMjE2MzQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_2ffe7a15f3d24f26b5514ebfb5166692",
+      "statement": "drizzle-kit is configured (schema, out ./drizzle, Neon ssl) with generate/migrate/push/studio scripts, but no drizzle/ migration folder exists in the repository, so the toolkit is dormant scaffolding rather than the source of truth.",
+      "evidence": [
+        {
+          "resource": "repo://drizzle.config.ts#L7-L15",
+          "version": "repo-lines-v1:sha256:00510bfb07b862e232f7caecaa19c4c97b222006594d980e113734edee3b7ce3:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNGMxMGQzYjZiN2U3M2VhZThiOWNjYzlmOGJkZTk2NzhlNGMzOTY4OTk4YjZiMDQ3ZWE3ZDM2Yjg2YTkzZDc4MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTNkZGVmNzI0Nzg2YjRhZjQ1YWI3Y2FkODFkMzc3YWU1NDNiYjc4NDEyOTY1NjhmYjUyMjY5OThhZWMyMTYzNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzU2NmQ4NzQzMDYzZWI1N2ZkOGQ1NjU1YjUyYzQzNjMwYTg0NDNkMTg2YzZmMGIzNTY4YmM2ZWFmMGU2YmU5NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        },
+        {
+          "resource": "repo://package.json#L11-L14",
+          "version": "repo-lines-v1:sha256:c09ffe1bc02da6f0ba0394ec0021b566fd50c8426fd246c708378e966580c4fb:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOGZhMzJiNzI0OGFmM2FhNWU3MmIyZTdhOGM1YTEzNmZlODlhYjBkNjA3OTVmYzRjZDA0YTg0NGQxMDdlYzZlOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjNlMGUzNGIxYjVhNGVjNDkxNTUxNDlhNDk3M2EzNzFmYjU5ODcyNzdjMDk0MTU1YmQ4ZTJhM2MxM2I5NGMyMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDQ0N2I4MzI5NDJiNDZiN2NhODlkYTcwMDY5NzQ2MDM4OTNlOTA0MDk3MjM5OTYyNmNiOTE4ZWFiNDAyOWFlZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZGUxMWNjMDE4OWQ5YTJkYTc2MzliNmJlNGJmNTI0NDE5MzNlZWI5YzQwNWEzZDU0MDY4YTczMzQ5ZmYyMWNiYiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_c91f403342c641b2a5ea3639b03bc009",
+      "statement": "Migrations 009/010 with the OAuth authority and memory-lifecycle rollout exist on a side branch and were deliberately not merged, applied or activated under the keep-main-selective-ports decision, so that work is staged rather than current.",
+      "evidence": [
+        {
+          "resource": "repo://docs/cortex-decisions.md#L121-L121",
+          "version": "repo-lines-v1:sha256:d621ab8650243405732d46307a438906dfeb91c3b73bcbdb04649b04f0bb68ff:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDYyMWFiODY1MDI0MzQwNTczMmQ0NjMwN2E0Mzg5MDZkZmViOTFjM2I3M2JjYmRiMDQ2NDliMDRmMGJiNjhmZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZDYyMWFiODY1MDI0MzQwNTczMmQ0NjMwN2E0Mzg5MDZkZmViOTFjM2I3M2JjYmRiMDQ2NDliMDRmMGJiNjhmZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTFlNmU0NjQ4OGM3MjZiOWY2NmY1OTFkMDZkYTQwZDJmYjUzM2ZhYzI2MTkwYzQ0ZGE5MWQ0ZWUwMzczZmI4NyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiY2ZiMTdlZWM1YWM4ODM4ZDMyNzEyMTBiZDM5MTI4MzIyOWI1ODllZmVmNjY4ODRjZmFmMjRjY2IyOTFkODc0MiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_8f576ef97d1349cbbea13f989e38c290",
+      "statement": "backfill-hippocampal.ts batch-encodes active embedded memories that lack hippocampal_codes rows through dgEncode and computeNovelty, supporting --agent, --batch and --dry-run and exiting 1 for unknown agents.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/backfill-hippocampal.ts#L1-L48",
+          "version": "repo-lines-v1:sha256:a20368fd35f1ad559f44e5abc224d888cbbcc80d609524c806cc8fa09f981127:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ1ZDVhYmFjYTIyNjgwYWU5NTMzNjcwMGRmNzY2MzYxOTdhN2NiNmMwMDRmNGNkNzlhYzFiMWZkMmYwYWM0YTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc4MzFlYjhkNDJjZmFhOWRiYjRhNzIyZTA4YTk3ZTdmZWIzNzU1YzY2MDY4NGE5NWNmODUzY2NhYzUxNmY3NjkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVhNmMyZGViNzRhNjczZWRkNTdhNmVkZDUwOTI4ZDQ0OTc4NDczMzY4Y2Q0NzU2ZjljZGQxNmY3NzZkMDhkM2YifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_443f7fc5b0c24cdf84f8b5b0be75c188",
+      "statement": "backfill-valence.ts adds missing emotional_valence rows with the zero-API lexicon analyzer, targeting memories ingested before valence was wired into the ingest path.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/backfill-valence.ts#L1-L18",
+          "version": "repo-lines-v1:sha256:575ea76d3e93d1d2a8cac6dd15b3b28719ad4847de6210e21047dff0be6b8838:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ1ZDVhYmFjYTIyNjgwYWU5NTMzNjcwMGRmNzY2MzYxOTdhN2NiNmMwMDRmNGNkNzlhYzFiMWZkMmYwYWM0YTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAyMWEzNWJkZDI1NWVjZDZmYTcyODQ3YTQwZmIwYTAyNDgyOWFlNDk1ODdiOTBlNGQ5ZTJmOTIzMzQ3MGFjNGMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ5ZTYxMDViODhjODk3MTU2NTE0OWE5NjNiNWU4MTYwOTQyMjg0MDcyMTExZDE4Zjg1YzA1MGUwZGU3ZjFhNTAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_99c0bd626cbc4044a8a83ce2b794aeee",
+      "statement": "run-metacognition.ts is the scheduled-task entrypoint for the MCP-only metacognition features, running runWeeklyAudit and runAllThreads host-side, with operational threads no-oping without OpenClaw cron and relational threads no-oping until the relationship graph is seeded.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/run-metacognition.ts#L1-L20",
+          "version": "repo-lines-v1:sha256:53371bf280ce3d2372a4536e882cadf51046efa596b12e7e2960b865a8357563:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ1ZDVhYmFjYTIyNjgwYWU5NTMzNjcwMGRmNzY2MzYxOTdhN2NiNmMwMDRmNGNkNzlhYzFiMWZkMmYwYWM0YTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI2ZDcyOTgyN2VmNTg1MTg0NTc3ZjBjMWQ3NDdiOGIzMDBiMGU3MDIzNDE1M2FhZTkzNTVjMzFjNjA3OTAzOGYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc5NWU0OGUzY2I3ZjNkODJiMDkxY2RmY2ZhOGU3Y2QzNjQzOTNjYmNlNmFjNjFmMDg2ZTI2ZDQ5ZDMyZjE3NDcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_216f0f617062403982d1780052673b00",
+      "statement": "Every runtime entrypoint invokes initDatabase() at start (REST and stdio tolerate its failure with logged warnings), so connecting any surface self-applies the schema.",
+      "evidence": [
+        {
+          "resource": "repo://src/index.ts#L63-L70",
+          "version": "repo-lines-v1:sha256:022eaab880bb3bed3b3746750ce49cba98ecbd939f98dc7c92cbf34b13107037:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiN2ViNzAyNTc1OTNkYTA2ZjY4MmEzZGRkYTU0YTlkMjYwZDRmYzUxNGY2NDUyMzdmNWNhNzRiMDhmOGRhNjFhNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDBjNDg3ZTMyNjI3ODM1MzU0YWYwNDE2Y2FmN2RkZWNjYzMyYTE2ZjgzMGMwZWFjMzVjODVlM2I5OTNmOTIzMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjA2ZmVlNWVmOTI5OTYyZWQwNzRhMmUwNzFjNGIyMmVjMWUzMTQ4MTk2YzJiZjUyNmQ4OGFlYjhmODYwMjAxOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzQ4MWJiNmNkMmMzMGUwMWY4YTZkOTE0ZjQ0NDVlNWU2NDEyZmU3OTlmMTYzNTg3MTJlNzJhYjA0NzI0NDE2NCJ9"
+        },
+        {
+          "resource": "repo://src/mcp/server.ts#L1266-L1272",
+          "version": "repo-lines-v1:sha256:e5f7de18ba5ed40e64ed64498bada5905798f39bd5eee60dd1ba6f509e2facd4:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjhhNDQ1ZTliMjliMWU4ZDViY2EwZjZmY2VhYjI5YjdjMWRiZTEzNjI1ZDE0NDJiYmM1NDA0MjYxMmZjYWRiNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzEzNDUxODAxMDViMGM2NmE3N2RhZDUxYmIzNzkwMWEzNzMyYzk2NTRiYTRkZTM5ODFmODFlMTgxNzUyNDhiZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTkyYzg1ZmE3YmQ5NjczMjg3MDllMmJkNmVkZWI3YTFmZTBlZDc4OWQ1Nzk0MzIzY2FhZDdjOTY2ZWRkZWRkNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZGVmNGEzNzVkMDAwOTgyYjNjNjhmMjZlMDlhNTllNmYzNDJkZjQzYzcyYzdiNjdiYjM4NGI3NzdjMjRjOTBiZCJ9"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.7.2",
+    "at": "2026-11-06T03:25:06.240Z"
+  }
+}

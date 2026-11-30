@@ -1,0 +1,162 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:a88efeb6dbc1db46d01c7a1f279ddcf74c56381d9bb15f3a19c648ecf91afefc",
+  "claims": [
+    {
+      "id": "claim_b2e809fc14c44d47a175c432e678cada",
+      "statement": "npm test runs Jest through node --experimental-vm-modules on the direct jest.js entrypoint with --passWithNoTests, a Windows-portable invocation ported from the side branch without its test-exclusion rules.",
+      "evidence": [
+        {
+          "resource": "repo://package.json#L24-L24",
+          "version": "repo-lines-v1:sha256:4bd0bd259f3fc104be8bad4519dd2adb701178d840b3998a70585f6800cb5b64:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNGJkMGJkMjU5ZjNmYzEwNGJlOGJhZDQ1MTlkZDJhZGI3MDExNzhkODQwYjM5OThhNzA1ODVmNjgwMGNiNWI2NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGJkMGJkMjU5ZjNmYzEwNGJlOGJhZDQ1MTlkZDJhZGI3MDExNzhkODQwYjM5OThhNzA1ODVmNjgwMGNiNWI2NCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiN2IyZDAwZjUzYjM5MzA5Y2E3NjZmNTZmMDNhODU1Y2IyZjhmZGNhYTg4OTc4MjU1ZGY2ZDU3ZmE5ZTNkMjRhMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjdhYTA4YzU1NDhmMTk0M2VmY2M2MmJkNGE3NGU2ZmJkOGFkZWU3NGU1MmY4ZDc3MTJjMmIwY2JiNzVlNGFlNSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_ba5c3e576492464d8cb85d971a438ba3",
+      "statement": "Jest uses the ts-jest ESM preset with .js-extension module mapping and only collects tests from src/**/__tests__/*.test.ts, so tests placed elsewhere are silently skipped and --passWithNoTests turns an empty match set into a green exit.",
+      "evidence": [
+        {
+          "resource": "repo://jest.config.ts#L3-L21",
+          "version": "repo-lines-v1:sha256:2b2e82fab1ee69ff6a75e5a6b8a81ea4a05359c62dae3294e48ec62fe722ad68:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY3ZDQyODYyMmU4M2U5Y2FhNTFmYTg4Y2MxNTgyMzgxNzIwMzllNjNhYWMzMTBiMWNjOTUxNDUyZDYxNzU1YWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJmZTExYTcxMmI4YzczYzA5N2U4YTFmMGFjYmE5YzQyMjYxNWMzYjllZTc3ZjdhNzBiMTZhZGYxMTk3MTNlMGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjoyLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc2NmY3OWQ1M2IzNWQ2MWU0N2UwZTdmZGUwNTViNWE3MjBhODVmNDIzYTlmZjdkOGVkZjQ3ZTY1MDM0M2EyODMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoyLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZiNGI0ZmY4YmMxMzA1MmM0NWE2N2ZiNmRmMTc5ZmUwNGVjNWFiMGVkNTA3NGZjNjY3NjlhOWMyNzRmMDM4ZGQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_aed311993c11441c83186f5593f5617f",
+      "statement": "The Nov-3 checkpoint recorded 80 tests across seven suites passing with clean typecheck; this wiki re-executed npm test on 2026-11-06 after finding remediation and measured 9 suites / 92 tests passing with tsc --noEmit exit 0.",
+      "evidence": [
+        {
+          "resource": "repo://docs/cortex-decisions.md#L84-L88",
+          "version": "repo-lines-v1:sha256:f6e014c2ea98e1e08796516e9500888839c6b4c6f60eeb5ad7ab61d46d6f93a3:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTA4MGVjNjA5NmRiNzE1YmYxMDEwYWU4YmQ1NDUzYmI0ZTdjMjFiMWE4NDVlZWIyZDQ3MDNiNDM3MDE3YzEzNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTJjZTUyMGU1ODVlMjYwYmFhODRmZTFlN2FlNTkwZTlmMzNiN2U5MGI4MDkxYTFhN2MyZjg0OGEzM2FiZDhkZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZWJiZjI0ZWZkOWE2NjlkMDVlOGQ0ZDNlM2EwMzc3M2UzNzA2MzU3MGZmZjNhOGUyOTBmYTAyOTBkNDZiN2Y0MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjk2NDU4NzgwNGYzMThiOTgxY2I3MGM2MWRhZmRlM2RhYzNlODkxMjdmZjg1ZDkwNjRhN2NhZTQ0MGQ5NjE5NiJ9"
+        },
+        {
+          "resource": "repo://docs/cortex-project-update-2026-11-03.md#L79-L83",
+          "version": "repo-lines-v1:sha256:b926db74f37b0c382d91751b2f1d2af2245fcd1962b596afc105793fd719d007:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOGJiZTcxZGMwNjE4ZTdjZmQ3OWViNDA1MGE1YzA0ZjNhY2M3ZTU5ZmU1OGQxODNiN2QyMDE3YmJkZTc4MmJlZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiY2JmMzI3NWE4YjFjYjcyYmIyOGU5YTczNzNlMTIxNGYzODk1MDk4MzJkZmUwZGI0NTE1MWViNTA1ZWEzYzllYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGE4ZDBiMTU1NGM2Zjk1YmI5NGYwOTlkZmY4ZTIzYWQwODc1YzU0MzBiNzI1NzUzNTQ4Y2ZjNjYyMzBmYTdmMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzg5NjVlNzJiNDQ4NDQ4NGZjMzc1NzcwYjc1OTZjM2I0Y2VhMzhhNjc2NzE3ZTNjMDViOTViYWYzMjZiMGE4ZCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_b47d81de5f9945ebac54e3b8ebe97f7e",
+      "statement": "README's Testing section claiming 34 tests over chunking/entities/DG only is stale against the current nine-suite 92-test reality.",
+      "evidence": [
+        {
+          "resource": "repo://README.md#L287-L294",
+          "version": "repo-lines-v1:sha256:bbfb0a0c78b1d3b4cd244753d8a9610c87c432bdd80abc1a486965c62b9f214a:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTlhNTcxY2U3OGVjOWVhZGI4ZThkNDg2OTU5YzE3OTJiZTc0YmIyYjAxOGQ5ZTY3ZDRmOWZjMTY5ODdkODgyNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiN2ViNzAyNTc1OTNkYTA2ZjY4MmEzZGRkYTU0YTlkMjYwZDRmYzUxNGY2NDUyMzdmNWNhNzRiMDhmOGRhNjFhNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYWFjMGUwYmMyMGRkMmEwNjViNTEzN2E5M2UzNzc0MmQ0ODM5NmRlYzQzODViYjk0N2IwZThiZTU1ZmZiZDgyYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDY0YmViYTUxMzU0Njg1OGY5ZTQzZWU3MTdiNGYzMThiNzE4NjViOTRmMWY0MDE4ZTE5OWU0NTk3NGEwYWVkNCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_5795623cc0be49d5afb1dbfb5b1e193e",
+      "statement": "The boundary-test discipline is recorded: new tests first failed against prior behavior, token-guard regressions were re-proved by temporarily removing the guard, then the guard was restored and the complete suite passed with no skipped tests.",
+      "evidence": [
+        {
+          "resource": "repo://docs/cortex-decisions.md#L123-L125",
+          "version": "repo-lines-v1:sha256:00de0fe8cc5a50e3da12181df837e77cb43fc44afbc4e89c8edce92d8ed460ae:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYWQ2OTk2Njc2ZDExOWFmYmQ2MTIxN2RlMGJmZjg5NDJlZjMzNDE5YzNkYmNhYjcwNzQ1NjJmOWMzYzM4OGM5YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOGViZTQ1ZWMyYjcyYmVkOWY2M2ZkNTAzMzdjMGQyOWQwNzdmYWRlNWMwNWJmYWY3MmM5NDE2NzUxYjBkMmVhNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTdkNzY1OGVlNmYwNTgzOWI0MTZiMzk0NjE0ZTY4Y2ZhMTU2MTMyZmI3MTAwYTkzZTg3NWQ4YzJkZDFlYWQ0NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_e4d8536a033f4255a0c018daa498b4a1",
+      "statement": "mcp-memory-boundary.test.ts drives the real MCP SDK client over both InMemoryTransport and an actual loopback Streamable HTTP server against synthetic database and embedding fixtures, with fetch spies denying any non-loopback outbound request.",
+      "evidence": [
+        {
+          "resource": "repo://src/__tests__/mcp-memory-boundary.test.ts#L11-L78",
+          "version": "repo-lines-v1:sha256:4f7a13d3e19968f27a67d7bd8bcb14b0e84371d083972aec91ee3c5f28f69670:eyJzZWxlY3RlZExpbmVDb3VudCI6NjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE5N2IyYjQwMjI4ZjRmNjU1NWZmMmE1YjQyZjQwYzYxNzA3NWRhNTk3NzliMjFmNWU4YWRhZGY1OGZkNDU3Y2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2ZjViNDBiMTU4NDU3ZDE3ODY0ZjIxNzkwNzg2ZGQ1YTJlY2RiNjRiNjZhNjUxZjc4OGQ0ZTI1Y2QzMzAzZDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVlZmUwNDM4NmIxMTliNDA4ZGMxYTAxNjBkZDM0MjUwZDlkYWNhMzk3MzY5OGUzOGNmNDM3YzYwNWYxMWQ4YzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkxZTA5YWI0NjE3MzkzYWI4ZjM0ZDlhZGU1YzQxNTFmNDkyYjAwZWQ5OWI3ZGNhYmY4ZTg4MTZhNzA0ZmI0MzEifQ"
+        },
+        {
+          "resource": "repo://src/__tests__/mcp-memory-boundary.test.ts#L186-L217",
+          "version": "repo-lines-v1:sha256:18955437e98e74cfd903a566ed6c1b572130e6844f12f4a5d1dae4c21b7fa2ed:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYxZDk5YWE5MDg5Y2JkNzE2YWI2M2QxODUxNjA1MWNlMTkyZjIyOWU3NTEwZWVlMzJkYzZkOTFhYWJjNDYzOTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2ZjViNDBiMTU4NDU3ZDE3ODY0ZjIxNzkwNzg2ZGQ1YTJlY2RiNjRiNjZhNjUxZjc4OGQ0ZTI1Y2QzMzAzZDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI3NzlkMTE4ZDZlM2NiZjQ1MDUzOTc0OGRlZTdhNDMwN2FjYmU2NDQ2Y2JhMjk3ZjI3NjBmYTVkMGJiYTFiYzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_03240394e05645e69fce56659c24324a",
+      "statement": "mcp-auth.test.ts covers the authentication layer: static bearer matching, OAuth JWT verification with an injectable key resolver, fail-closed behavior when nothing is configured, and RFC 9728 metadata output.",
+      "evidence": [
+        {
+          "resource": "repo://src/__tests__/mcp-auth.test.ts#L1-L145",
+          "version": "repo-lines-v1:sha256:44f9c5f0fb661464c856cea3f6b316dd69e4efddca7ac8f4ca03365fa66f2a5c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQ1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJjYTY4ZTBjZTMxMmU2MGJmNjg4MjBmYWJjMTAxYWQ4YWUzNzRhMjBmMjA1NTViOGNhZjJhNDMyZjkyMDE2ZDg3IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI3ZWI3MDI1NzU5M2RhMDZmNjgyYTNkZGRhNTRhOWQyNjBkNGZjNTE0ZjY0NTIzN2Y1Y2E3NGIwOGY4ZGE2MWE2IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJkNzRjMzFiMGNmYjU5Yzc4NTNmNDc5YWI1OGFjOWM1Njc0MzM1NjUzMzRmOTY1MjlhNGU2NGE4OGNiNzJiMGNmIn0"
+        }
+      ]
+    },
+    {
+      "id": "claim_d738efd449c640db8f1b5e1d9f3fb375",
+      "statement": "The integrations workspace check pipeline is npm run typecheck && validate && build && node --test connector-contract.test.mjs, providing generated-deployment-contract coverage beyond the server suites.",
+      "evidence": [
+        {
+          "resource": "repo://integrations/package.json#L16-L16",
+          "version": "repo-lines-v1:sha256:2c80af401e6f3836ed5f9404f066e09850a7f07ae1a31a33d0558efcd01fa0f7:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMmM4MGFmNDAxZTZmMzgzNmVkNWY5NDA0ZjA2NmUwOTg1MGE3ZjA3YWUxYTMxYTMzZDA1NThlZmNkMDFmYTBmNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMmM4MGFmNDAxZTZmMzgzNmVkNWY5NDA0ZjA2NmUwOTg1MGE3ZjA3YWUxYTMxYTMzZDA1NThlZmNkMDFmYTBmNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWNmYzVjYWMxMGNiOTdiNDM5ZGI3YzRjYmVmY2EwZGFmMTdlMTBhYmY5YjY2YzU5NDUyMjY4ZmQ0MTY0MzVlMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNmFiYmE1OTVlMTk4ZmI3YWE5NTgzMWJkNWY3NzkyN2VkOGE2OWZiZDAxZjA2MzNhMjk5ZGUwZGJlMWJlZmE1MSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_dcd6cde5c26e4d3f8d822ccdc58e9202",
+      "statement": "Connector verification included a negative control: a deliberately wrong Cortex endpoint still passed generic SDK validation and build but failed its deployment-contract test, and a clean npm ci && npm run check subsequently exited 0.",
+      "evidence": [
+        {
+          "resource": "repo://docs/cortex-project-update-2026-11-03.md#L113-L119",
+          "version": "repo-lines-v1:sha256:50fe2f3cef954fdaaa4aa2586af3583fc948489a77acf7b7a428f3e735c92dac:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTA0YTQzOGMxNDEyODEzYWJhYjg5MjNjOGI0YWY3ZTRjMjlmYjkzMmI4MTBmNmNhNGVlNjk0ZDljMGQyM2M2MSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTYyM2Q4MzE5ODI3ZmRlNTYyNmM4NTFmN2VlZDFmNDY4OTZjMTZlMWRiMjA5YmVlZWIzODhlMDVhYWQ2MmJjZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTQ5MmUyNTFiMzAwZTVjNDI0NjJiMTBjMThjMzQ3ZDM5ZWMyNmNkNzA4YjRhNzFhYTdhZTg1YzBmNzZhNjQ5ZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmE1YzVkNTY4MTMyM2M0OGU5N2U0YThhNjg1MmY0NTYxMDg5ZTdhZmEzOTUyOGM4Njk3OTkzOTNjYTNhYmQ1YyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_b9735624f9d4402e93cc7c00b1f5c35d",
+      "statement": "The telemetry native-host verification used real host and injector but synthetic memory provider and model replies, so it does not attest live relevance, efficacy or already-running module-cache state.",
+      "evidence": [
+        {
+          "resource": "repo://docs/cortex-project-update-2026-11-03.md#L45-L54",
+          "version": "repo-lines-v1:sha256:49baf07dde35c986f3da2427ee0c5f8e35b44b3e4b23d774c185f15c481ef97c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZiYmNkYzYzZTI2ZjkxYTE0NThhYWY5Mjg5ZTE0NmIxYzgwMjRlYTA5MjBkMGZlNjYyZjlkMjIyMmQ0YWVhNmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1MmYzMjIzZDcwOWM3ZDNmNWY5NDM2N2FhM2UxNjI2MDExYTE3MjUwMmU1ODRlY2FmZjg1ZDgwZDQxYzk0YTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFkNTcyNTYyMTBjMTQyZTY3ZWNlNjUwNGZiOTAyMjhkZWIyYjk1M2I5OThjMjk0MzM2NTIzMzEzZTY2NDIzYTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRjNWYwN2EzZjYzYTFiOGM3MTE1N2UwNjE3NDEzODVlOGQ3NTMwNmEwOGY1MjkxNTU3NTU5NDE4YjBiZGE3ZWIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_15569114e4c2498081bac968de586a92",
+      "statement": "The 2026-10-28 offline usage baseline measured strict memory utilisation at 0% versus an identical placebo and 72.3% already-in-context redundancy, so demonstrated answer-level benefit of recall remains unproven in that setting.",
+      "evidence": [
+        {
+          "resource": "repo://audit/README.md#L15-L19",
+          "version": "repo-lines-v1:sha256:da456d068edec8a53491442fec02c399353e96c92b1912b9cf03a09d4dfcb75e:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDQ4YmZhYTZlN2U5YmZmZDdkODBkNWUxZDJhNGUxYjlkNGU5ODE5NDlmMzVkNGY2ZTYwYmNiMDkyZDljZTQ1YSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOWZlNWQ4N2I3Mjc5NzE1NmVlZWYzN2M1NDcxODM0MGVmYjY4YmZlNTgzZmYzMDJmNDlhZWQ5MzZiMzRhNGY4ZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNGJmM2JjN2MxMTA5YzdiNjJhMjIwZDY2NTI5ZTk2Y2M2YTkwYmZjYTI5NWMwOGRmYTZjNTUxMGM5OWZiYjRiNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_43303054197340d6a40aa26dcb734486",
+      "statement": "Automated coverage concentrates on hippocampus/entities/chunker, the MCP boundary, and (since 2026-11-06) reconsolidation scoping and the stdio catalog, leaving dream cycle phases, CA1/CA3, valence and the self-awareness subsystems without tests.",
+      "evidence": [
+        {
+          "resource": "repo://CONTRIBUTING.md#L42-L42",
+          "version": "repo-lines-v1:sha256:557cf055a8c5329ccee9c1420d17bf8ce4fce5e396d00345af17c27a29b412fb:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTU3Y2YwNTVhOGM1MzI5Y2NlZTljMTQyMGQxN2JmOGNlNGZjZTVlMzk2ZDAwMzQ1YWYxN2MyN2EyOWI0MTJmYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTU3Y2YwNTVhOGM1MzI5Y2NlZTljMTQyMGQxN2JmOGNlNGZjZTVlMzk2ZDAwMzQ1YWYxN2MyN2EyOWI0MTJmYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiM2JiOTc1MDJlNGRhZTA1NDNlN2EzNTQwNTVjOTFiMmU5MTY0ZmMzZDA2ZTNhZTg5NDgwNmRlNTM1NWQ3NzlhZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTE3YjEzZjRiNTlhYWE3NGE4YWI5NjYyZGI3NTI1NzNiODM4ZTA1Nzc0ZjA3NDdiMjVkNzA1NDI4OTg0OGEzYiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_f5e12456c59840ba8b2fa814802bb663",
+      "statement": "reconsolidation.test.ts proves the agent-scope boundary: scoped lookups pin agent_id, a foreign agent's memory returns not_found with zero UPDATE calls, the mutating UPDATE re-applies the owner predicate, and the removed dead valid_until=NOW() intermediate write is guarded against returning.",
+      "evidence": [
+        {
+          "resource": "repo://src/__tests__/reconsolidation.test.ts#L107-L165",
+          "version": "repo-lines-v1:sha256:2e41d9b61a0908db1744b1e469cbf3bec9f9a351da2225705d5f6cd487b10846:eyJzZWxlY3RlZExpbmVDb3VudCI6NTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYwOGI2OWIxMjMxZTc1MDMzNWQ5ZGQxZjc5ZDc4NmVjOGQzMjEzZTQ2MDRmMzRhMGExMmRjZTRjMDM0ZTBlYTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZmNDRiNWM4ODhhOTM2NDhhZGQ1NGQyMWFiNmU0NWI3NmJhYzFhM2ViMDRkM2ZjYjI2Mjk1N2ZlNzU2MTY2ZTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNhM2EzZTc4NGMyOTZhZGNlNTljNGJlNGI0NTAzZDJkN2E0MTZhMTAzMTc2ZDk1NmY5NDE5NDM0NmU4MmUwNWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImExY2M0OTBhNTE2OWQ5ZjQ3ZjhkM2Y2MDQzNzU2MThlZjMyNzdlMGJkMmUzZDE5OTQxOTI0ZTNhNzA0MjBiMDkifQ"
+        },
+        {
+          "resource": "repo://src/reconsolidation/index.ts#L100-L141",
+          "version": "repo-lines-v1:sha256:cffd34e3619ed1e99100be38b60d6e6eaf34e20084f76a4f5e4e72082b2017c1:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc2YWI0M2NhOWE0ZDVlNzk2MDM4ZWY2ZTVjZTQ2OWRkNjIzN2U3ZThjMDJmYmNkNmUzMTQzZjlhZGIzYmUxOGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxMzQ1MTgwMTA1YjBjNjZhNzdkYWQ1MWJiMzc5MDFhMzczMmM5NjU0YmE0ZGUzOTgxZjgxZTE4MTc1MjQ4YmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImEzOGMyMjkwOWFkMTViNjViZjQ3ODE2OWZkZTk0MmRlNjQzNGIzZTJhMzZhMTQzNzg3ZWE3MjYzMTQzYjcxMmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdlYWZkM2IxOGI5YmIxMTE5ZjVhMjQxMDRhNWYyYTNlMjVhNDYwNjMyOGNkMzE4MDJmZDVhZjE0Y2IxZjkwMTgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_8eb26eca2be8409980dec55f50c6858f",
+      "statement": "stdio-tool-catalog.test.ts snapshots the full 29-name stdio tool surface, asserts the cortex_dream enum exposes all six engine cycle types, and pins that exactly the four curated read tools carry readOnlyHint.",
+      "evidence": [
+        {
+          "resource": "repo://src/__tests__/stdio-tool-catalog.test.ts#L22-L125",
+          "version": "repo-lines-v1:sha256:4793417e726c9a8ac9312fcdf17ceef50bdeca3b828c45aac1664e20e2ee6740:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI3ZWI3MDI1NzU5M2RhMDZmNjgyYTNkZGRhNTRhOWQyNjBkNGZjNTE0ZjY0NTIzN2Y1Y2E3NGIwOGY4ZGE2MWE2IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJhM2RkZWY3MjQ3ODZiNGFmNDVhYjdjYWQ4MWQzNzdhZTU0M2JiNzg0MTI5NjU2OGZiNTIyNjk5OGFlYzIxNjM0IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIzY2JlNWQ0ZGNjNmI2YzBiYjFhMjgyZTJkNjQ0NWVlYmZhMDY1MzMzNzNkOWQzNzAzNjVkMTU1MzY4M2Q1YWVkIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.7.2",
+    "at": "2026-11-06T04:24:03.200Z"
+  }
+}

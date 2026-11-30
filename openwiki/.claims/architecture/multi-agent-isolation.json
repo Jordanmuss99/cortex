@@ -1,0 +1,144 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:d98410e187b628a28bcdf82853d1c6e02ec363f1f254731eadd0fd41954b4dc4",
+  "claims": [
+    {
+      "id": "claim_fd99c4bddb374737944e2931d3792246",
+      "statement": "Agent isolation is row-level: every cognitive table carries agent_id referencing the agents table whose external_id is a unique varchar handle, and reads filter by agent_id rather than using separate schemas or databases.",
+      "evidence": [
+        {
+          "resource": "repo://src/db/schema.ts#L35-L52",
+          "version": "repo-lines-v1:sha256:0effb900b0864e697fcfba1fc8b400c057d6a41b334da4a9e70f4b9504422d85:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1MzBlYjA4YzcyY2MzNWNiMWI1ZjJlODVhYWI1OGJiN2YzODQ4ZjdmOTlhOWY5NGZlZTQ5NmRmYTk1MDBiMmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM2MTYzNTNhZjliZjQ1MjUwZGZhODVlYzA1ZmJiNjIxYWFjM2Q2MmRiMDI2ZDg4OGZiMjFkNTc0MTM1OTMzOTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkyNmQ5NzY2MDUzZDljMzgxMWE4Mzc2M2I1OTdlMWU4ZTMzMDVkZThjY2E3OWMwMzM1ZmYyYjNlODNlODY3ZmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU3ODE0ZDZlZmM4NTJlNjUwMzllNDUyODc4MDZkNjk2MjI0N2EyYTJkMmM3NGEwMDY4ZDYwNWE5MDc4NTEyMTAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_db2f7aceae8048b99d5da06b7de49448",
+      "statement": "resolveAgent(externalId, createIfMissing) maps an agent string to a namespace id and, when createIfMissing is true, inserts a missing agent row with ownerId hardcoded to 'rez'.",
+      "evidence": [
+        {
+          "resource": "repo://src/mcp/server.ts#L50-L77",
+          "version": "repo-lines-v1:sha256:0c3ebcfc0856228f7d1e6b5c98d8ff5fa7f7c321129e7b274d221a646e99e72b:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3M2RmNmFmMjk4MTkzNmI5M2FmODZkMWRiOGRjZmFlMmZlNjc4MjMxYzhmY2ViZmQxM2FmYTYyMjkyNjgxODQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyMmZhYTUzNWJkMmVhM2Q1MmU3NDFlZDQ1NDQzNWI3ZmU0OWU4MzU4NmU5NDNkOThkODJiYmZiMjRkMWY1YzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU4OTE1YWY2ODRmNWUyOTE5MGQ1YTE1MWQ2ZmMzYTdiMDBmNjljNWZkOTI5ZDRmOThkYjQ1ZDdkNzZlMGNkMjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM3NjBiMWM3YTc5NzRlNTUwZDAxYWE0Y2YyMTdkZWE4YzNmOGY4N2RlZWQyM2NlNTdhNDM4NmRjYTIzOTQ0NmUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a636044d4d054d04873a3ac452f66f8d",
+      "statement": "The five agent-scoped tools (cortex_search, cortex_recall, cortex_init, cortex_prompt_context, cortex_reconsolidate) call resolveAgent(agent_id, !opts?.only), so stdio auto-provisions unknown agents while the allowlist-restricted HTTP surface throws AgentNotFoundError instead of creating namespaces.",
+      "evidence": [
+        {
+          "resource": "repo://src/mcp/server.ts#L1107-L1109",
+          "version": "repo-lines-v1:sha256:ca823d3b1c33ee7f3466d7ba063034074db3b6a45a9c5b3d44c17f4d538061bd:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDBhMjkyMTIzNDYwYjliMzRkZTBiYjU0NzViYTg1MjVlNWY2NzZhNTlhZWI4YTgyMDk0OTFmMjU4NzkwMTUzZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOGFmYjAzNzEwZjFkYjRjMDI4Njg3OGY4MmVkYmE1Mjg4NTIwODI3ZWVmYmIwMDJjNmI0MTgyN2YwOWIwNTRlMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTYyZTA2MjNlNGQ2MTg1NjFlMjlhZjI0MGQxMTkzZjk5MjUwZTY4MmFkOWUxNTAxMGYxMDY3NzY2ZTBhOTM2YyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiN2UxZjk4YzM0ZmJhYTliYzRkMDMyY2E1YWFjNWFmNDI0MTEyMDJlOGE0ZDhhNWZlN2Q2NzQyZDQyNjg4NzdiNCJ9"
+        },
+        {
+          "resource": "repo://src/mcp/server.ts#L169-L179",
+          "version": "repo-lines-v1:sha256:ad198b14871b91cb94246e9a16115c369df9ea1d9cbf432c95d2f701667b741d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNmYmI1ODZhY2M4OTFjNzM3OWVkZDcxZWIzZGYxZThkY2ZhYTNkY2Q3M2UzYWE4MTdjZWM0OTM3ZGU4MzdlOWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxMzQ1MTgwMTA1YjBjNjZhNzdkYWQ1MWJiMzc5MDFhMzczMmM5NjU0YmE0ZGUzOTgxZjgxZTE4MTc1MjQ4YmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkzNDVmZmQ3NDMxNDk0YTI1NTg0YzM2ZWEwNmY0OThjMzljMWYzNWE4NWQ0M2I1MDY3ZTQwNGExMWMwNDRmZGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVhNThhMjQzYzkwYzY5ZmY4OTMwNTcwMjVhOGRjMmY5Mzc1OTQ1Nzg2NGRiYjkyYmNlOGZiY2Q2MGNhOWNiMGYifQ"
+        },
+        {
+          "resource": "repo://src/mcp/server.ts#L201-L201",
+          "version": "repo-lines-v1:sha256:bdf299c7364cb2dd50cd0be58740b21b75881be7bd958d934fa0d99c04b15973:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYmRmMjk5YzczNjRjYjJkZDUwY2QwYmU1ODc0MGIyMWI3NTg4MWJlN2JkOTU4ZDkzNGZhMGQ5OWMwNGIxNTk3MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYmRmMjk5YzczNjRjYjJkZDUwY2QwYmU1ODc0MGIyMWI3NTg4MWJlN2JkOTU4ZDkzNGZhMGQ5OWMwNGIxNTk3MyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYWY5ZTk3MmM2YjdlMTFkZjJhMjg0ZTgxZGEzODFkOWZkZDI3NTc4ODY3NzBmYThjN2FhYzc5M2Q4YTZmZmJjMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODZmM2FiZDZhNDI4MGExYjI5OTE2YjQ1MTZiZDc2NDljNDczZDMxNjQyNDlhNDNkMThmZDRiYzQwZWM2MmUxYiJ9"
+        },
+        {
+          "resource": "repo://src/mcp/server.ts#L366-L366",
+          "version": "repo-lines-v1:sha256:bdf299c7364cb2dd50cd0be58740b21b75881be7bd958d934fa0d99c04b15973:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYmRmMjk5YzczNjRjYjJkZDUwY2QwYmU1ODc0MGIyMWI3NTg4MWJlN2JkOTU4ZDkzNGZhMGQ5OWMwNGIxNTk3MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYmRmMjk5YzczNjRjYjJkZDUwY2QwYmU1ODc0MGIyMWI3NTg4MWJlN2JkOTU4ZDkzNGZhMGQ5OWMwNGIxNTk3MyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzc0Y2Q3MTAwN2IxYTJkNzJlNjM2MDMzZWM3YjI4NmI1ZmYxYTI4YzhhNDAzNjBjMTdjMTRlNDdlMGVhYmY3MCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTZiMjA0YWVkZjI1OWVjNzYwMmRjMWJkM2ViZDA2ZjAyYmUxYjE1NmI1YzMyOTBmM2MzY2NjN2EzYzZjZDFhOSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_77769b3fed2c4440a2014598d610de5a",
+      "statement": "Boundary tests run each of the four curated tools against a mock database whose insert throws, proving unknown agents are rejected without provisioning.",
+      "evidence": [
+        {
+          "resource": "repo://src/__tests__/mcp-memory-boundary.test.ts#L134-L145",
+          "version": "repo-lines-v1:sha256:1f0da0107d10a0e11b470b6b6477ec9e4cc992734f3375928b4da13ec38a0849:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE1NzkyZGE4NThmNmYzZGQ2MTVlZDBhNWI0YTAyNGNmM2NhMWRhNjcyYjJlNzMyNTY5NWIxYzUwZmMyYzUyNzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI3NzlkMTE4ZDZlM2NiZjQ1MDUzOTc0OGRlZTdhNDMwN2FjYmU2NDQ2Y2JhMjk3ZjI3NjBmYTVkMGJiYTFiYzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg0MTA5N2Y2ZmJmNDUyZDdlY2Y5OWIxMTljMDdiYjhmZDllMGY4ZGMyZGZkMTY1ZjMwZmYyNWRlYzA5MWU3YjQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_0463257c91384043960c9489ec5ae83f",
+      "statement": "The curated cortex_search is proven write-free by asserting exactly one database execute (the SELECT) per call, so access counters are not updated over the restricted surface.",
+      "evidence": [
+        {
+          "resource": "repo://src/__tests__/mcp-memory-boundary.test.ts#L118-L121",
+          "version": "repo-lines-v1:sha256:c78e345169df7b441f733cb9228fc3db7ff2e9f26e0ec9c2d2708e204f65f5bf:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjY4YzY2YjdmYjQ4YzdlZTFhNzViZDc3ZTA1MWM3N2E5M2M1NmNiZGE1NDBhMWJiZjdhYmU5YTY2MjU3ZDZmMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiM2EzZTQ2Zjk0Mjc2YjZmNmY0ZWQxZjAyYWY3OGJlZjZhMmVlMWM0MzlkZDU1ODRiOTczOTQ4MzEzMjE0ZDJiNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzgwOWQzODcxNzE2ZjA4NzQ5OGI3MjU2OGUzMjQ5NTZhYjk1YzY0MTA5ZmE2MWFmMjc0NDFmMzMyZjhkNDg4NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYWU5ODM1MjNhMTg2ZjQ1NjRjYTI1MTQzNWFlY2ZlOTEyMmM3ZTQxZWU5NDBiMmU3ZTRkZDY0NjE0ZTY4NTk2OCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_c3bf014011974932997430b22bb3f255",
+      "statement": "A negative protocol test sets AGENTBRIDGE_MCP_URL and AGENTBRIDGE_MCP_TOKEN and traps global fetch, proving cortex_prompt_context returns memory-only context and never contacts the session service even with legacy environment configuration present.",
+      "evidence": [
+        {
+          "resource": "repo://src/__tests__/mcp-memory-boundary.test.ts#L105-L116",
+          "version": "repo-lines-v1:sha256:cd8276b69032ad0910cd4886d17485a70de7bf64306000faf34c7a3ee4ff32a7:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ1NmVjZTFiNjVkZjQ1MTgzMzA5YzNjY2MzZjZmMzQ0Y2I2NDIxNzAyMTQxZTdiYjllOGIzMzIzNDRkNTljYjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhM2U0NmY5NDI3NmI2ZjZmNGVkMWYwMmFmNzhiZWY2YTJlZTFjNDM5ZGQ1NTg0Yjk3Mzk0ODMxMzIxNGQyYjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI5ZGIzYjVhZDlkMDIzMzg0NTM4NDNhY2M0NTU0YzVhZWVlNzNhZGI1NWRhMjYyZGZkNjhkZTkxZGMyMjdkMmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImExMTExY2JlM2FjMzc5ZjY2MGViMzRiMjY3OTc1M2ZlZWNiZjJkYTM2Y2Y0YTg0YzBkNzhiZDg4NTI5NGQ1MTMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_9a2b220f033c480e89ff223a8aed96e0",
+      "statement": "Tests assert the restricted tools/list equals exactly CORTEX_READ_ONLY_TOOLS with readOnlyHint on every tool, no cortex_ingest, and no session-selector parameters in the context tool schema.",
+      "evidence": [
+        {
+          "resource": "repo://src/__tests__/mcp-memory-boundary.test.ts#L91-L103",
+          "version": "repo-lines-v1:sha256:1a4f0193cf048bb35ec210112e95beaf28ab16124cf6c499c24fb5ec4cb59992:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2Y2Q1ZDk1NjIxOWZjNzBiYzViMDRmYzM5MTdiY2IwMjNmM2IyOWUzMmUyNWYxMjg0MmNkM2YxN2NjNjY5OTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhM2U0NmY5NDI3NmI2ZjZmNGVkMWYwMmFmNzhiZWY2YTJlZTFjNDM5ZGQ1NTg0Yjk3Mzk0ODMxMzIxNGQyYjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMwZWZjNzA3ZjJhNTZlYTYzMmQ4NzNhNDQ1NGJiY2EzM2M1ODdkMDg1YmUzMDIwMzZkYjc0MWM0ZGVhYTE4ODAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVlOWMzY2VmMWIxZDMzNjUxZjM5M2M3YTJmYWI0ZWJjOTI0ZGFiYjM4ZjBkYzA0MWEzOTNmNmE3MWI1NjIwNjEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_89474e6a95df4ce083acd79424a6d36a",
+      "statement": "cortex_prompt_context declares token_budget as an integer nonnegative Zod schema, and tests prove invalid counts (-1, 1.5) are rejected before any agent lookup or memory query.",
+      "evidence": [
+        {
+          "resource": "repo://src/__tests__/mcp-memory-boundary.test.ts#L123-L131",
+          "version": "repo-lines-v1:sha256:90252bc7d1ea4347c7cc1610ff416353031e387bbf5a649e6ec04b3e66596dd3:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzcwYjdkZGUwNzY0ZGYwMDQ3NjcyNjNjZjJjZjg1YTc3YzFjZDBkNzQ4OGM0ODAxNTQxYTExYjg3NjJlMTkxYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiM2EzZTQ2Zjk0Mjc2YjZmNmY0ZWQxZjAyYWY3OGJlZjZhMmVlMWM0MzlkZDU1ODRiOTczOTQ4MzEzMjE0ZDJiNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDk4OTZmODMwNWJhNzJmZmU1OGNiNzlmYTc4NWE1NGQ1NzMxYjk0MGY0OTc2OWQ5Y2IyYzllZTA3MTY5NWE1YiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjI2N2JhYjRjMmZmM2E5YWU1NzFiNmY2YjA2YTdlMTMwMjEzNTBmYzBhM2UzYjgzMDIxOGJkYjNmZDFiNWFiYSJ9"
+        },
+        {
+          "resource": "repo://src/mcp/server.ts#L353-L358",
+          "version": "repo-lines-v1:sha256:7e96d3fe835be7be7c7b7a5fcf774e0666a2f46ab0f5297b80311bd6b6d81847:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzdkMjc1ZTA3NzE2ZTBhY2JlZGQxNWYyMmU1ZTg0YjM3YWMwZTM0YzU0MzQ1ODk2MWY0OTZhYTc5YTE3ZDMwOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZDhlOThkMTczODBkNmFmMDU2ZjFmMmFkZTlmYTRlNzZiMzQ3ODBlNThmZmRjNDQwZmFkMjE1Y2JhYTc4Mzc3YSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjNiZmEzZmRmOGNiNmJhZGIxZjRkOTNhYWM4YmQxYzhmYTExYmFjZGRmMTAwOWJlY2RlNTkxMTk5ZjQyZDJjNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGI4NTgyZDViM2JhYWQ3ZTJjZTc1NTFhMGY4MWRkMjlmYWRlMGUwYjliN2MwZGY1ZTFjNDkyZTZjMjM4OTJkYiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_adceb9d3ca32432680ed2496b510ec2a",
+      "statement": "Importing the shared MCP tool module must not invoke database initialization, enforced by an initDatabase spy asserted to have zero calls at import time.",
+      "evidence": [
+        {
+          "resource": "repo://src/__tests__/mcp-memory-boundary.test.ts#L22-L24",
+          "version": "repo-lines-v1:sha256:6206f3875ee5114e625301b8a1626f418e140133a3a43cae385c9312f74c3c4c:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYmFjNGZmY2IyMjM5MjQ5MzQyN2IxMDVjZjZmNGJmZjI4MTY2NzAwZGVjYjBkYjViZWYyNDUzZTQ0Njc1NWU1MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZmU0NWQ1OTc5N2Q1YjhmM2I5MzYwYjhhN2Y1ZjJhMDM0NGFmMGMzYWMwZWMxMjM3MTYxNjdiNzllZWU0YmFiNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjI4ODQwOGM0NjZkODMzMjhmNDRkZjkxOWYwYWRiYWMwYTZlZjBhNDAyYWZhODQwMWMwZjFmYmZjZTI0ZjM1ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjdhNmNjNjM0YTlkMzgzMmQ1YTUyYTI1ZmE0NTg1Y2ZlZmUxNjYzMjAyNWM1ZDMyOGQyZTA0YWEwY2M3MzMxNSJ9"
+        },
+        {
+          "resource": "repo://src/__tests__/mcp-memory-boundary.test.ts#L91-L93",
+          "version": "repo-lines-v1:sha256:6b58159be81223dd0177801792c58abb6aa728bec4fa5312580de112a727386b:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjZjZDVkOTU2MjE5ZmM3MGJjNWIwNGZjMzkxN2JjYjAyM2YzYjI5ZTMyZTI1ZjEyODQyY2QzZjE3Y2M2Njk5NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiM2EzZTQ2Zjk0Mjc2YjZmNmY0ZWQxZjAyYWY3OGJlZjZhMmVlMWM0MzlkZDU1ODRiOTczOTQ4MzEzMjE0ZDJiNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzBlZmM3MDdmMmE1NmVhNjMyZDg3M2E0NDU0YmJjYTMzYzU4N2QwODViZTMwMjAzNmRiNzQxYzRkZWFhMTg4MCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGYyMmFkNmUwMGE4ZTFhODk5YmNmYTEzMjA3Y2E3MjVhMDVjMTY1ODdhYmM2NGE1OTg1ODA5OWQxNmE2NDQxNSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_51f9f4d364a242f38155dea187a3a86b",
+      "statement": "The accepted 'Share project, preserve agents' decision makes canonical project labels (cortex-server, simsonline, deadlock-ai) documentation identifiers only — never a runtime resolver or a replacement for the database agent_id — and a matching worktree prefix or shared transport is not authority to combine stores.",
+      "evidence": [
+        {
+          "resource": "repo://docs/cortex-decisions.md#L8-L14",
+          "version": "repo-lines-v1:sha256:6795ed7df8c213ad7e7447d0b35fdd073750f4da07a66031ff479a73f46ccaa4:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGQ5M2YzMTQ5NDU3ZDc2ODA5NDQzNmMxZmJiYjM2Y2I2ODJhMzA0ZDY0NzU0MzhiZDZkOWQ5MjdlNjJjZTU3NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTllMTFlYmNhNGEwYmNkMzc5ZGM5ZTlhZDExYWQ0NjRjMTE5YjVjNTg2NjhlMDk2MmIzYWEzNTc5ZDZiZDg3OSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDVjNDViMzM1MDJjNzgzY2EzZTE3M2Q4N2ViYWZhYzU0ZjczZWJkNTJkYTE2NzBkMjFmZGM4ZmVlOWI4OTZkNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNmEyMjM4MDFlOGYwNzc4MTI0ZWUwNTVlZDlkNjI0ZWEzMzA5N2ZiNjQzOGFhZTE2ZmRkYWNlMjBjNTQ5ZTkxYyJ9"
+        },
+        {
+          "resource": "repo://docs/cortex-ownership.md#L32-L55",
+          "version": "repo-lines-v1:sha256:f55447ac395e702bf8d0421e58cbab20cbb8af8ef683ced509ccce3d306679b5:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEzZDYxNjdkNjI4ZDIzOGJmMzEzNDc2NTJiYjIxYjk4YjIxMWQ3NDM2M2YxOTQ1ZmMyYWY1OGJhMzM0NzhhMDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3ZWJlOGIxNzQ0MGEyODBlMzkyMjcwYzRkMWY2ODU5MThmMTNkOTllZTk5YjU1OWVjZDI1Nzk1MzMzNjEyYjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJkMTg2ZjI1MjJiYzg3YjA2MTljYjU1NDYyMWY2MzhmNTAyOTNhNTQzYzE2YTYyZTQ5Y2RjNmYwMzRhZTBmMWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJjNTY1ZmU2ODMwZDk5M2FjMzRkNTliZDU1ZmQ1M2UyZjUyMzY3MmMxMTFhZTRmOGMyMjQ1ZmNjODI2YTk3NzEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_2e6353f1ae3b4de5a9c1253393b1f187",
+      "statement": "The REST API is a third agent-resolution pattern: it queries agents directly and returns HTTP 404 for an unknown agentId without ever provisioning.",
+      "evidence": [
+        {
+          "resource": "repo://src/api/search.ts#L211-L219",
+          "version": "repo-lines-v1:sha256:71ef81ef3b8a923c49c11a221782944584f93d501b5d63073f869c9a209d6483:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNGRiNGJkMTUyZDA4ZDM5ZThhZjQ5OWJjOWFkOGZlNmQ3YTY0MTZiYWI3Nzg3N2ZhMzNkNTIzZGE1MGFjMzFiMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTQxOWE2ZGNjMDRlMjEzYTNjN2E3N2E0NTZiMDFlNzZkMWVmNzhjZDAwYmJlYzFkOGY4MTQ1OGZlOTNlZGM1NiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWQxZjZlYTY3MzUwMGEyZjRiMjk4OTMyNTM2ZTI5NDA3NjQ4MGFhYzBkOWJhMmRiZmViNjQwYzc3MzQ2NmU4OCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzg4YjdlYWI2MzcxOTI5MzQ2NzI1ZmUzMjIwNzNhYmE0NmYyNWNmMjBiMjdhZTUxMzNhNmQ4MTY4MTIxY2ZmZiJ9"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.7.2",
+    "at": "2026-11-06T04:24:03.200Z"
+  }
+}

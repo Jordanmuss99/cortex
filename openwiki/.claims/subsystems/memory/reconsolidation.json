@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:5c5a5c1edabd9a7f9ce0b774395a7ca21ed4d8eea8a7fca4a4c765a47d4cebdd",
+  "claims": [
+    {
+      "id": "claim_7038933ad2414e239d835bd9462b2edb",
+      "statement": "A memory is modifiable only within LABILE_WINDOW_MS of one hour after recall, with reconsolidate returning distinct not_found, not_labile and window_closed statuses instead of throwing.",
+      "evidence": [
+        {
+          "resource": "repo://src/reconsolidation/index.ts#L132-L141",
+          "version": "repo-lines-v1:sha256:0febada92624656de2b31f96c1fc07ccbc00bb288878ad3a1a8a17ca5f300c16:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg2ZGZiNWQwZDAzNmNlYWI5OTQ3YWM3Y2M5ZDQ4YTY5NWM3ZmI5OTY2Y2E4ZjUxMWUyYjg3OTBkNjE4ZjZjMjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxMzQ1MTgwMTA1YjBjNjZhNzdkYWQ1MWJiMzc5MDFhMzczMmM5NjU0YmE0ZGUzOTgxZjgxZTE4MTc1MjQ4YmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ2YWUyY2JkOTI5MmVhMTUxNjU2MjY3NDJiMWJkNDZkNWZmNDA2MzRmMGMwODBiZTdlZDQ5MzQ3YjAwMTM0OGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYzZjZhMzU2OTYxZTg1ZDVhYjQ0NjE1NWE3ZjgyZGVlYmYxM2ZjZTNkY2I3MTMyZjJjYmUyZjVhYTdmNjQwMmMifQ"
+        },
+        {
+          "resource": "repo://src/reconsolidation/index.ts#L31-L31",
+          "version": "repo-lines-v1:sha256:c8f01a7c0dbdd941febbe797748c9be5f94ac531cd7177e1818666a103d5233e:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzhmMDFhN2MwZGJkZDk0MWZlYmJlNzk3NzQ4YzliZTVmOTRhYzUzMWNkNzE3N2UxODE4NjY2YTEwM2Q1MjMzZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzhmMDFhN2MwZGJkZDk0MWZlYmJlNzk3NzQ4YzliZTVmOTRhYzUzMWNkNzE3N2UxODE4NjY2YTEwM2Q1MjMzZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMmE0OGU2N2JhZTEzOTg0MDFjOGM4Yjg0ZmQ2YzI3NzAxYjg4ZGJlZGZlMjRmNTQzZTZjODM1MzE2MGRhYmJjNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjg3MWFlMDkyNzBlN2FlOTg5YWUwZTRiNTJiODE2NDJmNzM4ODE2ZTRmYzI5NDdiNDEzZGI0OTBlNThhMmEyNCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_59ad7438a97a4066947d67026d3d90fc",
+      "statement": "markLabile is called only from the REST hybridSearch path on hybrid-plus-CA3 result ids and is intentionally unwrapped in try/catch, while MCP search and recall never open reconsolidation windows.",
+      "evidence": [
+        {
+          "resource": "repo://src/api/search.ts#L127-L145",
+          "version": "repo-lines-v1:sha256:5d4fd28424a3443377cd5c7a5e132056567b52de4f79d2873b67e77302e2eab8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMzYWMxZDUxNzBlZmUzZmI5Y2QxYzdjNzE3M2Q1MDM0NGZkNWJjODM0ZWY2ODQ3NmNlODJlNTI4MDNlNjk1Y2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxMzQ1MTgwMTA1YjBjNjZhNzdkYWQ1MWJiMzc5MDFhMzczMmM5NjU0YmE0ZGUzOTgxZjgxZTE4MTc1MjQ4YmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBmMDgwN2RjM2I1NDAyYjI2ZjdlNDVlNTg4YmZjNTFjYTEzZjAwN2E3ZTllZjJjMzBkY2YwMTcwMjk0ODgwZTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlhOGEzMmE3YTA0NjcyYmY2N2NmZmNhNDU3MzQ4NWQ2MmY2Y2M5NWJlMmQyNzMyZmI2NGExMDVjZDJmNjc4ZGQifQ"
+        },
+        {
+          "resource": "repo://src/reconsolidation/index.ts#L57-L66",
+          "version": "repo-lines-v1:sha256:27c276e4e81f1f1ee190d9e1b4ccd7fea7c54aa81824a295127852fc0a254ad8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQxMTRiMjkxMjgzZTBiMjE1N2IwZDNmOGNhMzgzNmNlNTJhMDY2ZTdmZGNmMjczNTQzNjZkYmUwMDZiNGViZGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyMmZhYTUzNWJkMmVhM2Q1MmU3NDFlZDQ1NDQzNWI3ZmU0OWU4MzU4NmU5NDNkOThkODJiYmZiMjRkMWY1YzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFmOTQxY2UzY2I0NDI4MjM4ZDU1N2FlZmZmZTc1ZThmZTIyOTJiM2ZjMDQ3ZDhlYzI0ZDk1MTFlYjA0NTlhMjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc5Mjk5YWI1MDA0MzcxZTk1ZWQ4ZTBiOTZjYmI0MzMxMzFjNWQzNzMzZTkyMTJhMzA4MGZiZDM4NTliZmIzNTcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ee021257994a4f3dbc3dfa657ac80ffb",
+      "statement": "Every successful update first writes a correction cognitive artifact containing the original content, new content, reason and timestamp, which is the audit trail because the memory row itself is overwritten.",
+      "evidence": [
+        {
+          "resource": "repo://src/reconsolidation/index.ts#L143-L162",
+          "version": "repo-lines-v1:sha256:89b5f24759fc0d1648bc799a77b4c1c617c06bdf5549d5285f6b0407ef26b803:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjViMzI1NmUwZWIwNTExYTk0MGE5M2RmYWU2MWYxNTRmNDdjMThmM2U4NTAwN2Y0OTM0YzNlMjljNGQwOWNlYzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY4NzJjMTRiOWVjMzMxZjE3MzNkM2I2YTc2MzZlNGM1OGMwYTg0YTY1MTI0OTg3NTMyNDIwYjZkODEzOGFmMjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFlNTZmNzlhMmVlYTg0ZGExNGY5NGE4MjEzYmM1ZjBkMTNjYWUwYWQ1OTg5Yzg3NjY0Y2FiZTE1ZjA2MjA2YzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU0Y2I0NGQxMjkxNjdiOGY2ZGQxNjllZDNmYTkxMmZmYmE1OWU0MmE2MDgxYTU2M2QzZWI4MzRkMTVlZTFjNjEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_4b2fa16cebea43b9948d802c05ca1fcc",
+      "statement": "The update re-embeds new content, re-runs hippocampalEncode, rewrites entities/tags and novelty, raises resonance by 1.5 capped at 10, sets valid_from to now with valid_until null, clears last_recalled_at to restabilize under the owner agent predicate, and replaces the single hippocampal_codes row without touching existing synapses.",
+      "evidence": [
+        {
+          "resource": "repo://src/reconsolidation/index.ts#L164-L214",
+          "version": "repo-lines-v1:sha256:42400ecdfa710cd3604e4d01f2c9b4c9388faf370f710d852274a9288560111e:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQxZTdhZjUxOTAyN2M0NzYzOTJiMTUwZjA5NWJlM2Y3ZWY0NWQxMTQxNTQ0Y2YzZjI0MDNiZWJmNDYzNmMxYzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyYmRlNTM2YWE2MWM1NjU3OTJjZWJkNzE4MjIzNzBlYzE4NzFhYjc1OWQ3YWMzYTFlYzRlZTk3ZTQ1ZGZjM2YiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY3M2Q0ODcyMGY5Y2NlM2IwMjRiZWYxYzQ0MWU0MWM5NTIyNWViNDc4YzcyNmY5YmI2Y2Q0MTQ0M2Q0NWFhYzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhlNGQ1NjYwYWRjYzQyZjU1ZGUyMTlhZTc3ZmFiNjY0YjRiMGUzNzkzMTBiNTI1YmYwMzM2YTQ5YzkxMzQ1ODEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f62e89361dfa4c3cb2977aef5d1aafa5",
+      "statement": "REST 404s an unknown requesting agentId before updating, maps not_found to 404 and not_labile/window_closed to 409 with distinct messages, while the cortex_reconsolidate MCP tool resolves the agent and renders the same statuses as guidance text.",
+      "evidence": [
+        {
+          "resource": "repo://src/api/reconsolidate.ts#L14-L54",
+          "version": "repo-lines-v1:sha256:21bf4027214b2619ad97332f815f1bed6a0ca0aabbb6dd0f8e335c71d4c8bc8e:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE4ZThjOTIxYzhhNDExMTI3MGRlNDhjNDYyYjQ5MWVlZjYwNGU0MTFjOTUyOGRmM2ZmMjM3YmFjOGI1NTAwNjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlYjcwMjU3NTkzZGEwNmY2ODJhM2RkZGE1NGE5ZDI2MGQ0ZmM1MTRmNjQ1MjM3ZjVjYTc0YjA4ZjhkYTYxYTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImEwNzRlNjJiNGQxYWUzMTcwZTFjNDlkM2I3ZjUwNjViYTdhN2I5YjI1NTEwODg3ZmEyOGZlMWZhYjIyYjlhYTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBjMmYzZGY2NzE1N2RmN2EzYzIxNmVkYTQ0OWM1MWQ2MTc3ZjcyMDBlZGM0MmVkNTk0OTQ4NWU0ZmYwNzRmZTcifQ"
+        },
+        {
+          "resource": "repo://src/mcp/server.ts#L1097-L1130",
+          "version": "repo-lines-v1:sha256:c4695ca2a0abfe1fd81f448ae63f0434817743a67c9c2369386f0567e9dbca48:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNiNDMzYzg3YjI0OGE4Zjc1NGVhYzI5ZTFjNjI5NDc1OTQzNTAyM2QyZWU4YjAxYWFjZGQxYmQ5YTIxMDg5ZTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBlZjMyOWRkOGUxNzhjZjhhMDEzY2IzYzhiODZmNTAxMWViYWNiNGRiZjAxZDQ4YzM3YTZhMjUxM2FhYzg5YTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE4OGE1ZTk4YjIzMjZmZmVlNzRjYWUwNTFlMTgyZmJmYzQxZGQ0NGI5ZTMzNTI4MzYyMzgzMTEwNDVkYWEzZDYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI4ZDAxODIyYzA0YWQ0YmI3MzM2NDgwZjBmZTUyMDUzZmE0NjhiZWU2OWE1NDM1MDBjZmUxOWYwNTA5ZTc3Y2UifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_01140fdbdf9f41ac83bd9e23a1ba1f79",
+      "statement": "Neither cortex_reconsolidate nor cortex_labile is in CORTEX_READ_ONLY_TOOLS, so the remote HTTP MCP surface cannot trigger reconsolidation at all.",
+      "evidence": [
+        {
+          "resource": "repo://src/mcp/http-server.ts#L31-L36",
+          "version": "repo-lines-v1:sha256:c7f2df2e752245e49e3bb2bad0d7944ff7984deda04bb712f530a7f65fda1fcb:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDVmMzE2MTkyZTE5MzlkZGVjZjc2YTRkMjdmYWNmM2ZkYmExMDMyMjMwODViMDdkZTViZWZiYTk0NDExODRiYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZWMzNTAwMTMxZDQxMWRhZWJhY2M1YWE0YTNiMTllZTljMjk4ZmM0N2U5NGU0ZDJlNjMzOGVlZDZjNzBmZWQyOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTAwMWJjODUxMjAxMTk1NTNlMzY1MmI0YWZmNjc0NDk5ZmMzNGJjYmQzMTQ2MDI5MDU2MTllODVjOGUwYTFlNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDhiMjRjZGFkMWNlYzdmMzJiZjk0ZmFhYTYwYzNhNzk1NDQxMmIxNjZhMTc1Mzk5YmFjNmIxOGVhYmM0NzRmNyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_2af1a79398874600b8d7a8acde3ae48f",
+      "statement": "reconsolidate takes an optional owning-agentId scope that pins both the lookup and the mutating UPDATE to agent_id, both callers pass it, and reconsolidation.test.ts proves a foreign agent's memory returns not_found with zero writes.",
+      "evidence": [
+        {
+          "resource": "repo://src/__tests__/reconsolidation.test.ts#L107-L165",
+          "version": "repo-lines-v1:sha256:2e41d9b61a0908db1744b1e469cbf3bec9f9a351da2225705d5f6cd487b10846:eyJzZWxlY3RlZExpbmVDb3VudCI6NTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYwOGI2OWIxMjMxZTc1MDMzNWQ5ZGQxZjc5ZDc4NmVjOGQzMjEzZTQ2MDRmMzRhMGExMmRjZTRjMDM0ZTBlYTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZmNDRiNWM4ODhhOTM2NDhhZGQ1NGQyMWFiNmU0NWI3NmJhYzFhM2ViMDRkM2ZjYjI2Mjk1N2ZlNzU2MTY2ZTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNhM2EzZTc4NGMyOTZhZGNlNTljNGJlNGI0NTAzZDJkN2E0MTZhMTAzMTc2ZDk1NmY5NDE5NDM0NmU4MmUwNWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImExY2M0OTBhNTE2OWQ5ZjQ3ZjhkM2Y2MDQzNzU2MThlZjMyNzdlMGJkMmUzZDE5OTQxOTI0ZTNhNzA0MjBiMDkifQ"
+        },
+        {
+          "resource": "repo://src/reconsolidation/index.ts#L100-L141",
+          "version": "repo-lines-v1:sha256:cffd34e3619ed1e99100be38b60d6e6eaf34e20084f76a4f5e4e72082b2017c1:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc2YWI0M2NhOWE0ZDVlNzk2MDM4ZWY2ZTVjZTQ2OWRkNjIzN2U3ZThjMDJmYmNkNmUzMTQzZjlhZGIzYmUxOGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxMzQ1MTgwMTA1YjBjNjZhNzdkYWQ1MWJiMzc5MDFhMzczMmM5NjU0YmE0ZGUzOTgxZjgxZTE4MTc1MjQ4YmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImEzOGMyMjkwOWFkMTViNjViZjQ3ODE2OWZkZTk0MmRlNjQzNGIzZTJhMzZhMTQzNzg3ZWE3MjYzMTQzYjcxMmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdlYWZkM2IxOGI5YmIxMTE5ZjVhMjQxMDRhNWYyYTNlMjVhNDYwNjMyOGNkMzE4MDJmZDVhZjE0Y2IxZjkwMTgifQ"
+        },
+        {
+          "resource": "repo://src/reconsolidation/index.ts#L187-L201",
+          "version": "repo-lines-v1:sha256:cb03e21d199eaa35a9cf3055db98a153d885c7021e94b047033269aba8d4f300:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3NGE5ZTM5YTRlNDRiMDE4YzM4MjE5ZDQ1MmRhZTc4MDJmZTgzMTU3Y2Y3NzMwMWQ5MjU1MDQ5YjQ3ZTJiYzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVjZmM2MjhlNzU3NWI1MzMzNWFlOTZhZDIzNDM0NjYxODFjOGVmZDI0NzQ5NGM4ZDU5ODVjMzQ4ZWM5OGM5MDUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg1ZWFlZmYxYzc4ZWVjNWFmMzgzODIyYTAyNjc3OWZmMWE0ZDhmNjVkMzhhMDFmMzJhZTFmNTQ3ZmRhMTI3YjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM0OTBhYzU5YzFjNzA2YTliY2UxYTI0YjM4MjNiZGMwYjY0NDZlYzgxMTI4YjczMzA1OWUyZTk3ZWNlZWJmNGUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_1717dcd51ab746aeb761525bde1c8124",
+      "statement": "getLabileMemories enumerates an agent's active memories recalled within the past hour, backing cortex_labile and the GET /api/v1/reconsolidate/labile inventory endpoint.",
+      "evidence": [
+        {
+          "resource": "repo://src/reconsolidation/index.ts#L238-L262",
+          "version": "repo-lines-v1:sha256:1950b86c5eb2dc91eaab46a6206b54252e91bece3af742a72ad1a1290c3e8d43:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlkZTViODJiN2VhNTU5NWQxOGMxMjU4ZjA5NTE1YjJhZTg4MzBlZTFmZjc0NjJiMTNhOWRjZmIxNDVhYmRmMDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyMmZhYTUzNWJkMmVhM2Q1MmU3NDFlZDQ1NDQzNWI3ZmU0OWU4MzU4NmU5NDNkOThkODJiYmZiMjRkMWY1YzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU5OWE3ZmE4MWM2ZDFmNGVhZTM2YjViNjk0MjAwMmY3OGMwMDg0NDlmMjVlOGEyOTcxNjM5MzI3OTIxMDEyYjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.7.2",
+    "at": "2026-11-06T04:24:03.200Z"
+  }
+}

@@ -1,0 +1,150 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:efeed6beaba226faeafab3c2127b41ea6b51b4286bcab7bde26c8c7a5d567928",
+  "claims": [
+    {
+      "id": "claim_e34d66396c8a4672a5075f6b5ba3357f",
+      "statement": "runDreamCycle supports full, sws_only, rem_only, resonance_only, pruning_only and consolidation_only, and since 2026-11-06 the cortex_dream MCP enum exposes all six while REST /api/v1/dream validates cycleType against the same set with a 400 on anything else.",
+      "evidence": [
+        {
+          "resource": "repo://src/dream/dream-cycle.ts#L39-L75",
+          "version": "repo-lines-v1:sha256:5b212401ab3622d29f0b918f74821f6936a0c88d63e568d331646ae7fb172ad0:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJmYzM2NWM4ODgzZGQyMDVhNzk4MGZjMDhmNGQxOTQyMTViOTdiYTY1ODMxNDQ0MzU1ZDRmNjUxZmNlNzAwNzEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY0ZDYwZDhlMGZjNTIzMzBjOWI2MjcwMzQ0YzQyZTIyYjMyYTEzYjVkNTkyMmQxZWRhOTliMmRkNDg1MmI0YjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYwNTVkMjIwNDZkMGUyYzc2MTQ4ZjJkZjgxNmJkNjdkMDM5MjlkMDI4MmI0NGE1Zjk5MGYwNjgyZmI0ZTBkZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE5ODQ2ZTkxOGQxNDllNDc4MGQ5ZTVlYWFiZDRjZDgxY2Q1ZmY0OThjZGYyMTU5YjAxODQzMTBjOGQ3OTRiMTAifQ"
+        },
+        {
+          "resource": "repo://src/mcp/server.ts#L693-L696",
+          "version": "repo-lines-v1:sha256:b774e882d59c75510f22afe758a34b78d16bf501c78f704f3c3df17929528cda:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMmU1YTE1OTg3YjQ2M2ExYzZlOGYyYWQzMmM1MTMyY2EyYWJlM2RmOGViMzk4Y2MyZmRmMTdlYzVkNzc3ZDQxOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODIxNmIwN2JiODM0ODhmYzc3OGQ0NzU2ODNkYTNiYmEyYzJlOGJiZTRjZTVmZDVkNDcxZDY4ZjIwODRiYWI4ZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjNiZmEzZmRmOGNiNmJhZGIxZjRkOTNhYWM4YmQxYzhmYTExYmFjZGRmMTAwOWJlY2RlNTkxMTk5ZjQyZDJjNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDM1NGY0NjFhMDJlNGFkYzJjNzM1NGE4Yjk2NmYwYjM0NzUxNmY3NjJiMDQxZjY0ODYwOGZkYWEwNGExZGI4YiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_76b92b4eda3349e09e69feb79967b90a",
+      "statement": "Every cycle is journaled: a dream_cycle_logs row is inserted at start and updated with stats and discovered insights on completion or failure, with errors captured into the stats JSON rather than thrown to the caller.",
+      "evidence": [
+        {
+          "resource": "repo://src/dream/dream-cycle.ts#L129-L152",
+          "version": "repo-lines-v1:sha256:9ab6ac4d48d92e5fad9a0408180aa06a2de79c80ac2284c1f533fca7668845e8:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUzNDUzZDE3ZDk3MTFiZTYxZGIyOTJkODY1MTU2OTA4Y2JkMDAxNzg1NDA0MjMzZDc4YmJlZTI3MTEzMjFjOGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxMzQ1MTgwMTA1YjBjNjZhNzdkYWQ1MWJiMzc5MDFhMzczMmM5NjU0YmE0ZGUzOTgxZjgxZTE4MTc1MjQ4YmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIyNjY5ODU2ZGEyOTdjZGZjNTgzNTFmNzc2YjQ5NjVkYzkyMWU0ZDBmYTEwMjY5NjVmNDcyODYzM2Y0OGEyZDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFhOWM2YzY4OGQ0MzMxYjE1ZjBkNzYxOTM3NGUwNjZlNjM2ZjRhZWM2OTJkNDNjZjgyYTg0YTBmYzg5NmY1Y2IifQ"
+        },
+        {
+          "resource": "repo://src/dream/dream-cycle.ts#L48-L70",
+          "version": "repo-lines-v1:sha256:8e9fe15165ce1d62babbb1f069f36704eaa7301a7e23c93b438e84a0c8619288:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ3ZDFhZjIyZTQwNTk2MzNlOTUwOWQ5Y2M4MTg1MDA3MjFjZDNmZTA4N2E3MmM4YTIwMjJiMTEwZjM1ZWY4YWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUzZmI5M2VjY2ZhYzExNmZjN2Q4OGQ3OTk1ZGRkOTJiOTdiMmEyZDQ5YjMxZDM5NmU2ZWEyYjFhZmFlOGQ4MGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFkMTM0NzNjOGM1NjZhYzU0NGUzOGFiMzUzY2JhZmY4Y2U2YjIyODA2Yzg0OGMzZjIxNjY0MDQzYTdhYWNmNWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE4Y2QyZWU1ZmRiNDU2ZTVkYjFhYjU0MTllODRiZTYxMGQ0MGZlY2ZhZDdkMzZiMWYzMWViODMyMjBkMWM2M2MifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_178d52854b9f4c72a6e8ed354171f876",
+      "statement": "Phase 1 recomputes resonance_score for all active memories as a weighted sum (x10) of stability-adjusted Ebbinghaus decay divided by 1+0.3*ln(access+1)+0.2*connectivity, log access frequency, synapse connectivity, priority weight, access feedback and novelty.",
+      "evidence": [
+        {
+          "resource": "repo://src/dream/dream-cycle.ts#L174-L216",
+          "version": "repo-lines-v1:sha256:28220ab6f74e2335985537890a6aaf68d1e75ef831f9164bf6d735d976e1a025:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFiZDgyMmQwNjg5ZDMzMDYzZGYxY2RiZTZjOTg3NTY0NTRkMGVhODJkYzk5OTM3YzczZGNmMTM3M2JmYjMwZDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyMmZhYTUzNWJkMmVhM2Q1MmU3NDFlZDQ1NDQzNWI3ZmU0OWU4MzU4NmU5NDNkOThkODJiYmZiMjRkMWY1YzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRiYmViMmZkYWM4NmIwODk2MjQ2NTNlM2U2NjIxNDk2ZTk5YzVjMDRkZTdiMDIzYzVjYzIxMDA1ZTgzMjI1MzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImEyZDM0NmVjYWFlMTJmY2M0NjUxYjg3NjY0ZDQxNjIxZDQ3NWRlNWZjMmExZjZkOTVkNzZiYzczMWUwMTc1OTYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_295bed6258174078ac5c7fd08af62e27",
+      "statement": "Pruning thresholds are adaptive PERCENTILE_CONT P5/P15 values computed only over priority>1 active memories, capped by safety floors of 2.0 for delete and 4.0 for archive to prevent catastrophic pruning on skewed distributions.",
+      "evidence": [
+        {
+          "resource": "repo://src/dream/dream-cycle.ts#L241-L256",
+          "version": "repo-lines-v1:sha256:05a02e838126236a0ca1ef6a174f48abf53930551d368ae7ce3ec5f87af50495:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFkM2ViNGQ4ZDllZjU5YjY2ODRmNzU4OWM2NmU2Y2Y4ZmM3YTRjZDg1NjFkNzRmNzQyZmNjZmVmZDRmZWE0YmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVjZDc3ODk1MGYyYThhZTk3NmJlYzQzY2M4ZDI0ZGEwYjg3NDFlZmEwNTMwYjQzM2MzYmU3ODdiY2E1MDlhZDciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU0NmZlODBjZDRhNzdkNmM0M2RiZTJhZmE3OGFhODVmNDg1MTQ2ZDJiYjdkMzU5MTFlYWQxNjk0NDY2N2JjNDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ5ZTEwOWViYjE2ZjZlMzYwN2JkNDZhM2I4YTQ3MWZhZGNmNDhlNWQzNmJkMDVmYWUyOGJlZGFhOTUxNDY4ZWUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_dfa491ab4151433cacf1fc9d91a103a0",
+      "statement": "Tier 1 marks deleted only memories older than 30 days below the delete threshold with decay_resistance at or below 0.5, and Tier 2 archives those older than 14 days below the archive threshold with decay_resistance at or below 0.4; P0/P1 rows are excluded from both, and pruning is a status change rather than a row delete.",
+      "evidence": [
+        {
+          "resource": "repo://src/dream/dream-cycle.ts#L262-L294",
+          "version": "repo-lines-v1:sha256:18cdefc53f9f06ba6a4fd737132c7417849966e37efa1e7e1aa2146d05c56ca6:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNlNDU3YWQ4MTI2YzZlNWQzMjA1Mzg5M2Y4M2M0MjU2YzRiYTg2NDcyM2UwMmVlN2VmMWJhNjFjMzAzNGM3MzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhhM2EyMDUxNDc4ZjQwYTkwMDM4MmY0ZjU2MzM5NTlhMjgzZmQzMzJmMWQ1ZGEyYjBjZGY3MjZmZjYwMDk2ODYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFjZmI3Y2Q2MTlmNWEzY2JjZjNlYzJlYzMyYmRlNThlNjkzNThhYjBhZTRlMThhNGZjOTZlODRjNjk0MmRiOTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM3MTAyNzU1ODA5NTM4NWM0N2VmMTE1ZWQxMzJmNWVhOTU4Y2JlNzFhM2VhZDA0ZmZmZjVhNDdjYjIyMTdmY2UifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_6e1857c7f87b438eae203359281f3d5a",
+      "statement": "Phase 2 applies multiplicative decay (1-decay_rate) to all agent synapses then hard-deletes those below 0.1 strength, and separately deletes screen-observation memories older than 7 days.",
+      "evidence": [
+        {
+          "resource": "repo://src/dream/dream-cycle.ts#L296-L325",
+          "version": "repo-lines-v1:sha256:54ea851caf015cacfef57acfde1926ec19621efb95e209bd58aad577a5e27a15:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgzODkwNjhjZDc0YmI2ZTNjZjBiYzcxYTQ4YzJhMTVjNDk0M2NmZGQ4NDFmMDI0NWQwNzU2ZjNmOWI2ZmRmYWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEyYTM1NGY2ZTIwODdiYTkzMGM4ZDdjNzgwZDY3ZWIwMzkwZTQ4ZDZlZWQzZWNlMTkwNjc2ZjVlOTMxZmZmNTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYxNTRlNWYyODNiYjYwMjI0OTkwZDFmMDY3OGZmNjVlYjNjNDg0ZDI3ZjBiZGNlZmE0MzhhNmEzZTMxYjEwYzkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY5ODM0OTU0ZTVjMGI2NWFhN2I1MGI0M2RkMjE1MDM4OTk2ODk2OWYyMWRlYjQ1NDg2MzZkNGU1OTk2NGE4ZTMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_8fb04828ab0d44beb9548d39b97f724a",
+      "statement": "Consolidation selects up to 300 active memories with resonance at least 5.0, finds union-find connected components over synapses stronger than 0.3, and for each cluster of 3+ members stores an insight cognitive artifact and strengthens intra-cluster synapses by 0.2 capped at 1.0.",
+      "evidence": [
+        {
+          "resource": "repo://src/dream/dream-cycle.ts#L349-L451",
+          "version": "repo-lines-v1:sha256:75fce6a6832630eae3d297ca4535f42581b37b38f3454b7a369cafe29cb6bed4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAzLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIyNDVmMjYxOGZjOWM3NWRhMDBhN2MyZTdjOTAwMTgzOTA3YThkMTg5ZWI3YTZmYmYwOTQ0ODViMDhlYjc4ZjU2IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJiYWZiNGRkZjM4NzA1OTE2YTJiOWUxNzc4MWI1ZDgyZDg0MWZjYzAyYTJiY2YwYTdkYzc0ZTMxZTg1Mzg5ZmJjIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIyMjcwNzNjMjEzODA1NDU3YTMzNjVhZGM2MGFkNzhlMzM1ZTIwYWYxYTJhNTlhZDE2OTlkYmYxMDE2OWEwMzI5IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJiOTJhYzAxMzliMDQ4ZTE1OGJkODBkNjQyNTcwNGM2MWUwMmM4NTk3M2M0N2M2NWRiOWMzZjg4Y2IwZDlkODYzIn0"
+        },
+        {
+          "resource": "repo://src/dream/dream-cycle.ts#L496-L525",
+          "version": "repo-lines-v1:sha256:9930aaf8c364883bd1a6943d1be4f9dea4f3c282d1e6a313ee3859792880d290:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYzMzY0OWZkYzJjYmNiNmE2OTg1MGZlZjMxNmU4YzBmOTgwNjk1ZDM1NjJkNDEyMWY5ZTM5MzlhNDk1NmFhNTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE0MTlhNmRjYzA0ZTIxM2EzYzdhNzdhNDU2YjAxZTc2ZDFlZjc4Y2QwMGJiZWMxZDhmODE0NThmZTkzZWRjNTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJhYTE2NTYyNTg4ZTZlM2Y0YWMyM2ZhMDkxZTcyZTFjNDBmNjdhY2IxMThlMGJmZDQ3NjgwNmU3NjUwNjFkMTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZmNDc0OGI2YjNhMTEwOTY3YTRjM2UzZThjZDQ5NDc5YTc1YTM0YzVhOGUwYTU0NjIwY2VkZjNmMTFiNzUyOWYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_5baa6410351b4bca850632cf3d69c081",
+      "statement": "Cluster summaries are LLM-generated abstractive 1-2 sentence insights (150 max tokens, temperature 0.3) with automatic fallback to an extractive entity/tag summary when the LLM call fails.",
+      "evidence": [
+        {
+          "resource": "repo://src/dream/dream-cycle.ts#L470-L494",
+          "version": "repo-lines-v1:sha256:45726554286cbecc9653d8ec4cafeb875f76098c4b6dbe5bd63b761ee2faac8b:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1ZTU4NTIyMjU4NTM1MjNjNGZmYTU0M2RhYzVmY2FmZDRjOTMzNDM2MWI5NWNlODA4OTIzYWY5ZWI2ODQ2NjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE0MTlhNmRjYzA0ZTIxM2EzYzdhNzdhNDU2YjAxZTc2ZDFlZjc4Y2QwMGJiZWMxZDhmODE0NThmZTkzZWRjNTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc5NTU0M2VhNWE0NWZjMTYzYTMxMTMxYzhkMWNlYmEwNWE5M2M3NmJjNGZmYTQzNmJiYzU3NjEwZWNhNjBjNmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFiMjlmZTBlMmYxNGFkNDU0YWE3OGI0ODc0ZTdlYzhkNTdmNzUzZTg1Yzc2MWRmYWJhZmMzYjVjODZjMjEzMjgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e9f9ff9cec6446cb9999c817cd684a67",
+      "statement": "Free association samples up to 200 pairs from 50 random memories creating weak semantic synapses for dense cosine between 0.6 and 0.85 lacking an existing semantic edge, plus a non-fatal sparse pass creating synapses for DG overlap between 0.15 and 0.45.",
+      "evidence": [
+        {
+          "resource": "repo://src/dream/dream-cycle.ts#L552-L651",
+          "version": "repo-lines-v1:sha256:c2e6bd53d919d01bf338144a1ee7d59cf2d6cca9e71e2a9b373ffe98cf47d0ac:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIyNzhkYmU4ZGEyYTY2OWY1MGNlYTkzZWM4MTY2MDgzMjhmNDZhZjIyYThhYjFhMGUyMTE2MjUzNzVlMWRhZGE0IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI3MTM0NTE4MDEwNWIwYzY2YTc3ZGFkNTFiYjM3OTAxYTM3MzJjOTY1NGJhNGRlMzk4MWY4MWUxODE3NTI0OGJmIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJiZTEwMzYyZWE2MTcxYjMyZGQ0YWNkOTU3M2YzMWE2ZjY3ZGMzZDQxYTQzYTRmNzRlMDhmMTE2ZDQwZTg3YWY2IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI4MjYyMWE0MjdkYzE0MWYyODJhNTU1OTNhMDk5ZmNhY2ZiYmMwZGEyM2Y2MzU2Y2MwMzZkNTlmMTE5NjBlYzRjIn0"
+        },
+        {
+          "resource": "repo://src/dream/dream-cycle.ts#L653-L708",
+          "version": "repo-lines-v1:sha256:45e39fb9dc7614e383c1d998c841a03d10b3332c76d81ea9ffc3b000b644526b:eyJzZWxlY3RlZExpbmVDb3VudCI6NTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgzNGQyNTdhNjc3ZmI0ZjA1OTVmYmVmODQxY2YxM2JkNmU5ZDdhMmQ3NWI4Mjg4ZmZkMTRkYTc4YTU0MmFjY2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxMzQ1MTgwMTA1YjBjNjZhNzdkYWQ1MWJiMzc5MDFhMzczMmM5NjU0YmE0ZGUzOTgxZjgxZTE4MTc1MjQ4YmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU4NTA4YjZjYjA1ODlhYmE3NTAzMjAyZGUyYzhmODdlZDliMTljZDU4NjUzZmQwMWEzZTY3NWUzYWI3YjU5NjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVjNzQzYTJhMzI0YzA2ZTUzMjUyYmRlZjUzYjRlYzg5NDc5MmJlMjZlNzdmYzc2OTRjODlhMmYyMGE0NTNlZDYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b2b65bc70de2403380c072609026ad4e",
+      "statement": "phaseSynthesis scans the last 24 hours of strength 0.2-0.4 synapses whose endpoints come from different source values and writes a synthesis cognitive artifact per pair, marking it actionable when the memories share entities.",
+      "evidence": [
+        {
+          "resource": "repo://src/dream/dream-cycle.ts#L724-L796",
+          "version": "repo-lines-v1:sha256:c4e163bc93cff037bd3eb27d3030c35de412d9ed67ce025b21908f19fcb839a2:eyJzZWxlY3RlZExpbmVDb3VudCI6NzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAzZTc2ZDM4NmFjZjFlMzI0YjczODk3ZTMxNThkZmJhMGU0NDZlM2M3NmU3NThiNzQ0ODJkYTA3Y2NlOTZkYTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxMzQ1MTgwMTA1YjBjNjZhNzdkYWQ1MWJiMzc5MDFhMzczMmM5NjU0YmE0ZGUzOTgxZjgxZTE4MTc1MjQ4YmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJhYzExYjVhMTY2OGYyOTI0MzExZjUwZjA4YTE1OTQxNjhhYTNhMzZmMDUzMWI5MzE0ZTgxZjFlMGQzYjJiYmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg1OTQ3MTg2NDQ3MDYxNDRhNjYzMGEwZmE4NWFkMDdjNThlYTQwMzk4Y2ViYzZlOWQwYzU0N2IwNzYwNmFhNzYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_0a2400defe49473d98b732d46c85735d",
+      "statement": "The dream CLI resolves the agent without provisioning and exits 1 when unknown, while the REST route 404s on unknown agents and both reuse the same runDreamCycle implementation as the MCP tool.",
+      "evidence": [
+        {
+          "resource": "repo://src/api/dream.ts#L25-L53",
+          "version": "repo-lines-v1:sha256:6f86811d7684d3569dfced3125d33c2ea1454408fdd959759cf24db4ff41922e:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE4ZThjOTIxYzhhNDExMTI3MGRlNDhjNDYyYjQ5MWVlZjYwNGU0MTFjOTUyOGRmM2ZmMjM3YmFjOGI1NTAwNjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhYTBjMzQzOTEyZGY4MmFiNmIwMjFiMDljMDM3MWMyMGVkN2MxNDIzYjk2ODlmOGMxOTNhM2ZhNzI0ODZjYzgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJiOWJjMDFmYzA3NjlhMTRkZGM5NjI1NTAzMDQzOTE1YjVmYWZhMTM1N2Y4ZmM0YThlOTgzNmY5Y2Y0OWNkMjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU2MzlhYzg0MWMzNTBkZjYwODY4MWMzMDc4NTBlNWVmZmU4YWRhNzc4NDc3NWU4M2U1NDFlNTYyNWM0YjcyMmQifQ"
+        },
+        {
+          "resource": "repo://src/dream/dream-cycle.ts#L802-L828",
+          "version": "repo-lines-v1:sha256:b8d558fd46c52930cd78afb56216130f8a9029199fc70383b89b2720d2567bce:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ0YjdjNDhhMGM0ZmNkYjEzMTFlODNlNWVlZWNkNjQ3MDAzMjA2Nzc0MGRjMzVmNjcwNzM4MTg0OGRhOTcwYzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyMmZhYTUzNWJkMmVhM2Q1MmU3NDFlZDQ1NDQzNWI3ZmU0OWU4MzU4NmU5NDNkOThkODJiYmZiMjRkMWY1YzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNhZjU5MmNiMDBiNzdlNWM3MWU2NGZmZTc2ODA5MmQ1ZmMxYTMxYzUwZTdmNmQ3Mjg3ZGI0MzkyZWIwMTJhNGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoyLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYzMzAxNzU3ZTZmNDg5Y2ZkYjljMWNjNzBjYTk5NmM2OTE3ZmQxNDQ3MWM2OGRlMjM2MDcyNDJhODhmYjBhNzIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_dceb5df70cbf4dc6836dcdb52ed909b4",
+      "statement": "The project's own CogBench run scores compounding intelligence (post-consolidation retrieval improvement) at 0.44 mean, so the wake-up-smarter outcome is partially demonstrated rather than proven.",
+      "evidence": [
+        {
+          "resource": "repo://benchmarks/cogbench/results.json#L72-L77",
+          "version": "repo-lines-v1:sha256:82f3e3cf7a2f6f83ba880b613b3e464a61ce72d20ac8fbbee280c5ce3be50775:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOWUzYWE1NjExNGI1NGYxOTEzY2VmOWM2ZGNiMDY3YTg1MjI4ZjFlOWNiZjY2MjRjN2RkZWY1MGQyMDY5MWVkZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzZmYjM0MTRhYmQ0NzNiNzAzM2I0YjM0OWE5NGI4YjY3ZWE3MjQzMTk0YTZhNmY0MzZmMDEzNmQ2YWEyMTBhMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTRkMWViZjk1NDE0Y2U0MGM4NjZmMmM0ZmRjYzNjMjliZGRmYTU5MzFjMGRhYWY4NGJlNTRmNDE2MzVhMWI4OSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTAxMTM3MGRjZGE3ZGI2M2JiNTVmZDE1NmU4OTNhYzI3YzdjYWY5ZWExYWUxNDRhNjViMTBmYmQ3MzE0ZWVlOCJ9"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.7.2",
+    "at": "2026-11-06T04:24:03.200Z"
+  }
+}

@@ -1,0 +1,148 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:4181bc4991f74aa8a8cdbcfc15ecc752ed6a90ab798b333cae7babfa65c2f1e1",
+  "claims": [
+    {
+      "id": "claim_7c8e80e66db0464a9fa311f67bffa566",
+      "statement": "Procedural memories live in a separate decay-free layer storing skill/workflow/pattern/preference/heuristic entries embedded as one vector over name+trigger+description+steps, starting at novice version 1 with episodic source_memory_ids links.",
+      "evidence": [
+        {
+          "resource": "repo://src/procedural/index.ts#L1-L10",
+          "version": "repo-lines-v1:sha256:64ee628e38ad8588bc0136f90c75d8702def34249f794d9b6aeb5a13422c7cc9:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ1ZDVhYmFjYTIyNjgwYWU5NTMzNjcwMGRmNzY2MzYxOTdhN2NiNmMwMDRmNGNkNzlhYzFiMWZkMmYwYWM0YTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVkYjU0NGE1ODg2MzQzNTBjMTkxNjlhODI0M2I1MzFiZjMwOTVlYjU3YzhmYjAzZTQ0ODM2OTQzZjA4MTY4ODEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUyMDMwOGYzYzRhODhhMjViODE4Yzg2OTk0NGIwODU5OWE3ZGI5ZjdkZjFlNmY0ZTI2OWJhMzZhMGJkN2NhZGEifQ"
+        },
+        {
+          "resource": "repo://src/procedural/index.ts#L40-L72",
+          "version": "repo-lines-v1:sha256:0349201217148b45a05fca3a97a57a1f9cbe5584dabdd923598e62d9ae1d97d5:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZjZmI3ZDAzNjcwN2EzNDM3MGY1N2RjYTkzNTc2Y2Q2MDU0MDZiM2MxMmUxY2E5YzNhZTkyMTNkYmMyY2E5MGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyMmZhYTUzNWJkMmVhM2Q1MmU3NDFlZDQ1NDQzNWI3ZmU0OWU4MzU4NmU5NDNkOThkODJiYmZiMjRkMWY1YzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYwMzc1OGI0ZDRlYmM4YzRlZTM3ZmM2ZjhlOTgwNzE2ZjY2NTdkYzJkMDEyYmQ5OGZhMTk5MzNhNTU2ZDk4M2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJjZTYzZmFkNDdkYzkxOTY4NjEyNmM2MGU5MTdhMWY1NDI1NjY5ZjE3ZjM4ZjFhY2UzMjE2YjYyYzg1YWJmZjQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_75b5e4a165124a0dbad36eeca9d365a6",
+      "statement": "retrieveProcedural ranks candidates by exact trigger-context ILIKE match first and cosine similarity second, labeling matches trigger, semantic above 0.7 cosine, or domain.",
+      "evidence": [
+        {
+          "resource": "repo://src/procedural/index.ts#L83-L132",
+          "version": "repo-lines-v1:sha256:aaf2b5e5187a54c015ddafb07841a27c7457e1bf9bf7f3eec60d3532e96768cb:eyJzZWxlY3RlZExpbmVDb3VudCI6NTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU3MTY2YzVmOWRkMTM4OGQ0ZTRkMjBlOWE2M2NlOGJjNzA3NTkwNjlmNWEyZDBjMDkxMTc2NzQyMjIwZmM4NWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJjOGEzN2FkYjlkZWY0ODIyMmY3YTZhNDgxNjczNTc5ZjQ3NDBkM2I2MGY5NWU2MGU1NmFhMDQxMTg0YjZjNjIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRlYWM0MzE0YzA1MDNjNWI3YWM2OTM0ZWJkM2YyNWZkNjk1ODY4ZTMzODEyODNlMmM0MjU1ZmJjZThmNmM5YTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY4YWMxYjc1ODBjMTkzNzRiOGMyZDg3MDY2NTI0YmRjMmRkYzRmM2Q4NzFkMjYwOTFiMTIyOTQ0NjRiMDU5MWYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c09820f0f706476aac80bcd344f63da2",
+      "statement": "recordExecution recomputes proficiency against thresholds of 3 executions at 60%, 10 at 80%, and 20 at 90% starting from the stored value with only upgrade branches, so proficiency never demotes when success rate later falls.",
+      "evidence": [
+        {
+          "resource": "repo://src/procedural/index.ts#L166-L229",
+          "version": "repo-lines-v1:sha256:9c6b0a37f9d41313e9c9a5a5dd9a05e96b23cfb5b069c421d5131f4893ceaec6:eyJzZWxlY3RlZExpbmVDb3VudCI6NjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYxZTZiMjQ1MGQ0NmZlNGFjYzllMGU2NmRmZGQ4MGRhYTI5ODI1OGMwYjcxZTU2MmZhNWM5MjZjOTg4YTg2ZmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyMmZhYTUzNWJkMmVhM2Q1MmU3NDFlZDQ1NDQzNWI3ZmU0OWU4MzU4NmU5NDNkOThkODJiYmZiMjRkMWY1YzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc5YThlNGVhZWNmOGIzMTQ5ZjNjYjgzZWY1NzNhMWM2ODcwZTQxNjYzYmM4YzcyZTQ1NGNjMWY1N2Y4YmM4NDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY0NDgxOTc0ODhhNWIwM2Y5NmM4NGYxNjkyNTlkMmQ0YjcxYjA3NWM0YTM1MzYxNDI5NmQxNDBkMWIxNDZjZmQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_21fd5ac10ed346c082a69d7c02753992",
+      "statement": "refineProcedural merges field updates, re-embeds the combined skill text, and increments the version column in place.",
+      "evidence": [
+        {
+          "resource": "repo://src/procedural/index.ts#L237-L287",
+          "version": "repo-lines-v1:sha256:8ba454d733c1f6981ab5963f93a6c3532a037d228319b0a1f5269b66772bedb1:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRjZGQ5NTJkODgyMmY0ZjkzZmQyZTA5ZjE0ZGQ3YjQzNTkwMmE4ZTQ4ZGJhN2Q0MjU1YTdmY2M2MjAwODQ2NWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyMmZhYTUzNWJkMmVhM2Q1MmU3NDFlZDQ1NDQzNWI3ZmU0OWU4MzU4NmU5NDNkOThkODJiYmZiMjRkMWY1YzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRiY2JlZWYzM2QwOWNlNTZhMGFhZGU4YTg4MDY5MWUyYTVlZDFmNmM3NGQzYWM0OGQ1YTljMWQzOGJjNjUzMzUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_28697580a0ef4de6a8ba462b15c390c2",
+      "statement": "The proprioception self-check reads ~/.openclaw skills, cron/jobs.json and openclaw.json from the host filesystem, making cortex_self_check coupled to an OpenClaw-style operator environment rather than a portable diagnostic.",
+      "evidence": [
+        {
+          "resource": "repo://src/proprioception/self-check.ts#L1-L19",
+          "version": "repo-lines-v1:sha256:fc063f1cb425134449851b1e8ef4969793ec92ea5746db22500448c16093d4ba:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ1ZDVhYmFjYTIyNjgwYWU5NTMzNjcwMGRmNzY2MzYxOTdhN2NiNmMwMDRmNGNkNzlhYzFiMWZkMmYwYWM0YTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlYjcwMjU3NTkzZGEwNmY2ODJhM2RkZGE1NGE5ZDI2MGQ0ZmM1MTRmNjQ1MjM3ZjVjYTc0YjA4ZjhkYTYxYTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQwMDQ4NzJhNjcyMTY5NWNlNTU1NzdhY2E0ZjIyYmZiY2IzY2UwZDBjM2QwN2IxNjk0NzVmOTRiYWZiMmI3MzcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_273aa910ab154e5eb440845e025a8207",
+      "statement": "Diagnostic output comprises skills validity, cron overdue/failed lists, channel configuration, a drift score built from sycophancy flags, em-dash counts and unauthorized actions, alerts, and an overall healthy/degraded/critical verdict persisted to self_diagnostics.",
+      "evidence": [
+        {
+          "resource": "repo://src/proprioception/self-check.ts#L20-L39",
+          "version": "repo-lines-v1:sha256:9af7162269f396162dcf064e30264932e2535033a92d9b74bfcf7ef8d7ce305e:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ5NDU1N2M5MGFjZDU5M2YxNjZhNmU2MmRlNWM0NmE0ZDUyZmQ5ZjNiNTVlZjU2MjZlY2VmMjkyMDQ3ZjNhNDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyMmZhYTUzNWJkMmVhM2Q1MmU3NDFlZDQ1NDQzNWI3ZmU0OWU4MzU4NmU5NDNkOThkODJiYmZiMjRkMWY1YzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBlMDllYTM2NDE5MzU2NTEzY2VhNWEwZGU4NWUyZmQ2YTc2MDAxOGFiYTFlNGI5MmRkYjkzMDViZDQ1NjhlN2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJkNzFhZjc4N2UxMGFmYjAwNGUyNGQxN2FiM2YzZGJjM2JmZjgyYzg1N2UzOGM5NWIwMzY1NjMzZjg5ZGY5ZDUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_22803946a80a4f79be23ba658e2f61c4",
+      "statement": "The three background reasoning threads are deterministic database queries rather than LLM calls, with the strategic thread scanning recent P0/P1 memories and decision artifacts and the operational thread depending on host cron files.",
+      "evidence": [
+        {
+          "resource": "repo://src/cognition/background-threads.ts#L1-L42",
+          "version": "repo-lines-v1:sha256:e1c24e4fc984a731050084e58a5cc532376b91868b8020f88ae9fe2c9145584a:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ1ZDVhYmFjYTIyNjgwYWU5NTMzNjcwMGRmNzY2MzYxOTdhN2NiNmMwMDRmNGNkNzlhYzFiMWZkMmYwYWM0YTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVjZmM2MjhlNzU3NWI1MzMzNWFlOTZhZDIzNDM0NjYxODFjOGVmZDI0NzQ5NGM4ZDU5ODVjMzQ4ZWM5OGM5MDUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjllZTMwODY0YjY3MTA4NGIwZDE3YWIwOTA3NGZkNzI5ZmViZTI4ODE0Mzc2NWY3MTk0YjZiOGQ0Y2E2M2Q4ZTcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_3a4fe8ba8c51445ebe8089ce807b919e",
+      "statement": "Screen capture shells out to the macOS Peekaboo CLI and converts any command failure into an empty string, so cortex_observe silently degrades to Unknown values off macOS and its observations are ephemeral memories pruned after seven days by the dream cycle.",
+      "evidence": [
+        {
+          "resource": "repo://src/perception/screen-observer.ts#L22-L33",
+          "version": "repo-lines-v1:sha256:cadddd6591496e1457cacb298c1ab584bcdc82e39e4d38fac235901c25ad9f75:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY0OWM3MTRiY2UwY2VjNzU5YWNiMGYyZGE2MDBlNDgzZmMwODFjNjU2NTVhODBlNmVjZGFhZGVlYzE1MmVlZjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY1MzFhZjQ4ZjkwYzY5YTI3NmRiZjIzMDhlMDA0MmQ4YWNhZDU4YzQ5M2ZmN2JjNDFmYTU0ODBjZGY2OWRlZGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI2OGYwM2ZmNWY1MWIzNDI4Zjg3OTJiODM5MzJhZmFhNTEyYjZlNDM5MWU3NjU3Njg3MzIzMWRkYzdjY2I0YzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAzYTU1M2VmOGJlNmZiY2FmMzdiZWZiN2YzMDE2YzFmNDg4MDYyZWQ3Y2RiMTkxZmM1MDNhYzBlYWYyZGM2ZGEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ce3524fb4a024f8e927ac6fc0de2b444",
+      "statement": "Reasoning traces are stored as cognitive_artifacts rows with artifact_type reasoning_trace and confidence-scaled resonance, a type outside the cortex_artifact tool's four-value enum and the schema comment.",
+      "evidence": [
+        {
+          "resource": "repo://src/metacognition/reasoning.ts#L21-L36",
+          "version": "repo-lines-v1:sha256:f99a8edd999ed8d8d2a989aa14bffdd463a30b9bdf3c81dc263d338fad1b11fd:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2ZGE5YTViOTk3ZmMyOWUzMTQ0Mjc1MGJkNzA0MWY2OGE1YzdhMzUwYWVmZTA0ZDM0OThmMTZlZTllOWM2OGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyMmZhYTUzNWJkMmVhM2Q1MmU3NDFlZDQ1NDQzNWI3ZmU0OWU4MzU4NmU5NDNkOThkODJiYmZiMjRkMWY1YzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM3NmU4YTYzMjhkMTBmN2VlNmZhMzE5Yjc0NGZkYzI4NGU2ZTA4OGU4NjIwZTljYTkwMjI5ZTExNDI4Y2FlNDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQzZDY1MTk1YjA4ZjM2ZTliMzE2OWExOWVmNDg5M2U3MzUwNjI5YjkxODZkNzExZDRjNGU1OWFhYjczOGMzOWEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_0a93bbde0b404fa2af7952b79198e3d5",
+      "statement": "The weekly audit selects the last seven days of reasoning_trace artifacts and scores consistency, confidence distribution, patterns, bias indicators and SOUL.md/PRIME-CONTEXT.md alignment, reading those alignment files from the host filesystem.",
+      "evidence": [
+        {
+          "resource": "repo://src/metacognition/audit.ts#L1-L40",
+          "version": "repo-lines-v1:sha256:67b3fa22817bafd3d9256c65307d02347237d31eaccad500b58bc0f29622e0ac:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ1ZDVhYmFjYTIyNjgwYWU5NTMzNjcwMGRmNzY2MzYxOTdhN2NiNmMwMDRmNGNkNzlhYzFiMWZkMmYwYWM0YTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBjOWNmM2QxNDJjYjkwMjYzNjc1OGUxOTkyOTI4YWYzNmQzZGYzNDUwZTIxODRlM2Y3ZDExYjZmNmJkODQ4ZWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE4NjU3ODIwZjYxMDdjYWVlMzFmMmNjYWIzNThkNTY3NDNlZjk4NWNkN2JhMGMyNjZkZmQ4ZGJmZjAwMzY5YWIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d86f3964991942de8ca262c60f8afd6f",
+      "statement": "Empathic modeling infers principal energy, stress, focus state and ADHD state from recent message patterns into the principal_state table with a confidence score, as heuristic inference rather than measurement.",
+      "evidence": [
+        {
+          "resource": "repo://src/db/schema.ts#L313-L335",
+          "version": "repo-lines-v1:sha256:501d6600fca1fb7b21e9194a333ea4160db97ab5ee972e882947cfb33d93bcc5:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI5YjQwMTM3Yzg0MWY1ZmNhYmE5NGJjNWE0NGY1MWMzMGE4NmI3OWM1YmE1NDc3MTNkZmU2NDg4MTRjZjM0ZWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU4NmYwNWE0NTRmZTQyMzQ1MzJmNGUxODRiMzNkM2Q3YjMxMjcxZjA3MGYyOWUyODI4MTU5YzRjM2Q3Y2YyNzciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY2YWVjMTdlYjgwY2ZhYjQ4ZmRlYzA2OGRkZDNhZWUyODZmZGE0ZjdjMGYzM2U3YWQwMzkxNzFkN2UyY2EyYTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY2OWZjNTQ4OTk4NDllZDIzNzQ4NThiMWVlNWNjNDJjYzk5OTk5NmMxZjdiZWY1Yzk2MGMyOTRjYzI3OTJjYWEifQ"
+        },
+        {
+          "resource": "repo://src/empathy/state-model.ts#L1-L30",
+          "version": "repo-lines-v1:sha256:f4d64782c54c506cc6ba3d86af3097e360abb0efff44fc6a0439c0fbf3e60dbb:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ1ZDVhYmFjYTIyNjgwYWU5NTMzNjcwMGRmNzY2MzYxOTdhN2NiNmMwMDRmNGNkNzlhYzFiMWZkMmYwYWM0YTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA3NjJlZGI4Njg2Yzc0NGE2YWNjNmM0MmE2YTJiYTZmNmI0MThlMGQyODhiNDc1MDExMGVjMzI4MDYwMmVmY2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI1NDM5Y2UyYWRlMjRiYTc5YjVkMDE0ZmUxZmMwNDY5MTIwNTFhNzY4NzIwMjgxZDYzMjAyYzNiYzY1YmI4MGIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_5477cb1fa5044482a2f61990865a9d39",
+      "statement": "Metacognition audits and background threads have MCP tools but no REST endpoints, so the scheduled runner script is the intended automation entry point for them.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/run-metacognition.ts#L1-L14",
+          "version": "repo-lines-v1:sha256:b0e98c01086d0647def05b2571618ac10bd1a57d6ebf6853ba94be10791350e3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ1ZDVhYmFjYTIyNjgwYWU5NTMzNjcwMGRmNzY2MzYxOTdhN2NiNmMwMDRmNGNkNzlhYzFiMWZkMmYwYWM0YTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM1YmE4NmUxZWFmNDg3OWQ0NDVkZmEwODUzY2M3NDA1MTg3NTM4OGZmZDhkZDcwOTc3MmE1MjEzNWM2MWIwZWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ1YjNiYjJkOGRlZDgyYTU1MDZmYzE3MmQ3ZDY5NGU2YzYwMWI0YzkzOTA0NjBjOWU3N2EwMTg2YjYyMTc2NjUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_251e9b82153a4a3fa6eb7739c6519d36",
+      "statement": "CogBench scores procedural learning at 100% mean while the environment-dependent and untested self-awareness phases have no automated test coverage in src/__tests__.",
+      "evidence": [
+        {
+          "resource": "repo://benchmarks/cogbench/results.json#L1-L80",
+          "version": "repo-lines-v1:sha256:57bee05c13c6a592355c9f0f47f3254e1f1f3c3500a0d4c0432147abcfabbc74:eyJzZWxlY3RlZExpbmVDb3VudCI6ODAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgzZWFlN2U2YTRkM2M3MWJjYzk2MzI4YzUxOWZiYTI5NDFlZTQ4Njk2OGE2ZDYzMjJmYjA4Y2ViNDRlM2VmZDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQwMzVmOWFiYzA3YWVmNjU0NDMyYjU1MmUwNmY3NDExNDM4NTY0ZjM4Njc2YTgyNGU2Zjg2MDc5MzQ1MWZhMmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE0ZDFlYmY5NTQxNGNlNDBjODY2ZjJjNGZkY2MzYzI5YmRkZmE1OTMxYzBkYWFmODRiZTU0ZjQxNjM1YTFiODkifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.7.2",
+    "at": "2026-11-06T03:25:06.240Z"
+  }
+}

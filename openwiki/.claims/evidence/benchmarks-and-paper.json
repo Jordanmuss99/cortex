@@ -1,0 +1,134 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:79d533252793faa433e045c514ad7804ca8c41e25d110963e35902840880c890",
+  "claims": [
+    {
+      "id": "claim_519082b70638470c8609b1bb4f52e466",
+      "statement": "BENCHMARKS.md publishes CORTEX V2.4 LongMemEval scores of 100% across R@1/R@5/R@10/MRR on 500 questions and LoCoMo R@10 93.6%/MRR 70.4%, all with zero LLM reranking and no hand-coded question patches.",
+      "evidence": [
+        {
+          "resource": "repo://BENCHMARKS.md#L9-L43",
+          "version": "repo-lines-v1:sha256:255c9370393866853b5eabaacb12c3cd500c7ce96345f65e595d9a18709b3ec5:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNjNDczODczOTljODNiNDVkODZhZGYyNDQ4YWE3ZjA5N2IzMmNkMmZmYzIwYzYyYTZmNmQwYzQ5NjM0ODIyZjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1YjBhYjBiNTczYWUzYzJmMTgwMmM1ZDgwNDc4ZTE0Nzk5YjFhNTE1ZGYxYjUyNzMzNzAyM2VkY2E2Y2Y3MmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgzZTBkZWY4NzU1MDBhNGNkZDJmZjE5ZmY4NzE4ZWY3MjBlMWY3YjE0OWExNDRiNmJiMWQ3ZDI0MTZiZmUzODciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgzZTBkZWY4NzU1MDBhNGNkZDJmZjE5ZmY4NzE4ZWY3MjBlMWY3YjE0OWExNDRiNmJiMWQ3ZDI0MTZiZmUzODcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e8b24359e88d4ddb8440887e1920dbb8",
+      "statement": "The v2.4 technical note reports LongMemEval-s full-haystack scores of R@1 89.4 / R@5 97.8 / R@10 97.8 / MRR 93.0 for the same version, conflicting with BENCHMARKS.md's 100% headline claim.",
+      "evidence": [
+        {
+          "resource": "repo://paper/drafts/cortex-v2-4-technical-note.md#L19-L26",
+          "version": "repo-lines-v1:sha256:8dbda4179f247faeb8eebd67ea9aa7785d7a651c289778720adefc37bf48a2dc:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzM2NjU3Zjg0ZWE0MjliMTcyOTEyMTYwYzU3ZGQ2NDBlYmVkMjVlZjUwZDE1OGY5MDRkOWQwZWRiMGU3YTA2YSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjY5MGIzYmM1M2ViODhmNDUwMDY5YzQ4OTQ2Mzg2ZjAwYmVhZmZlZDg5ODQyMGVhOTBjNmVmMTI2Y2YwMDBlZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTVjY2ZjMzc1OGIzYjhkMDdjOWQ1ZjEwMzcxOGQxNTkyNmU1ZGVmODQxZmNjZmQ2Mjg0ZmMxZTQwZWEyOWJmZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODNlMGRlZjg3NTUwMGE0Y2RkMmZmMTlmZjg3MThlZjcyMGUxZjdiMTQ5YTE0NGI2YmIxZDdkMjQxNmJmZTM4NyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_69520194f1fe4e038b5d22fa026e4e75",
+      "statement": "The LoCoMo runner documents an honest top_k=10 policy, noting top_k=50 would retrieve everything and bypass retrieval on the 19-32 session conversations.",
+      "evidence": [
+        {
+          "resource": "repo://benchmarks/locomo/run.ts#L13-L14",
+          "version": "repo-lines-v1:sha256:001b6fdef9894e70b3f6579c8f381b1c7af2a76d09aa0d913067fc0d42915e41:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWIwYWJmZTQ2MWE5OWU4YzU5ZmZmNzExNzlkMTU2ZWIyMThmOGJkNTY4ZWE1MmRhMmFjMjNiNTMxODgxZDEyZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNThhMGMyMzllZTY1OGY0N2FmZjRhNWQ4ODM1YTZkNzk1YmIyNzM4ZjU0NTMzNWU5YjExZWM2ZTdhYzcxNDRhYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTVkYzIxNTlmMWJlNDk0ZDM2MzM3Yjc4OWFlYjM0YTA2ZGQ5NmE2MTUyZWE2YjgwNTM5ZWE0YTZjZDliMTFjZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODU2ZTZlNWY4NDc1MGQ3MjY5MmZkMGE4YTBkODgzMzliNmJhYTEwMzY4ODRmMzZjZjNjMzNlNzg5ZDA0ZDczZCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_ba48b99e66974a08bfd8708575493239",
+      "statement": "Published reproduction paths are dataset downloads plus npx tsx benchmark runners, and paper/reproducer/run_full.sh which writes timestamped artifacts into paper/artifacts/v2-baseline.",
+      "evidence": [
+        {
+          "resource": "repo://BENCHMARKS.md#L103-L117",
+          "version": "repo-lines-v1:sha256:cc724f0185cdb8367973b88b99e32e58502e73ec2abdaec38fde51219b393766:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFhNTI5OWE3MGQ1NGJhODI0ZTczMzk4MmY0NGZjYTU5ZjZkNzFlMWQyM2MxM2ExN2ViYjY1Y2QwZGUzMzkwYjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlYzU2OGVhZGRjYzQ4NDAyNmYxZTMyYWYyMmM3NWYzODUzNjJjZjJjNWMxZGQ5NjhjMDU5MmY1NzE5NTgzMzAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgzZTBkZWY4NzU1MDBhNGNkZDJmZjE5ZmY4NzE4ZWY3MjBlMWY3YjE0OWExNDRiNmJiMWQ3ZDI0MTZiZmUzODciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgzZTBkZWY4NzU1MDBhNGNkZDJmZjE5ZmY4NzE4ZWY3MjBlMWY3YjE0OWExNDRiNmJiMWQ3ZDI0MTZiZmUzODcifQ"
+        },
+        {
+          "resource": "repo://paper/reproducer/README.md#L8-L18",
+          "version": "repo-lines-v1:sha256:371f9910d72ec1ab7224d7d0c492730dba79a84681e881e7d4b1e642bfdc72b6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZiZWNkYmVmNmRjYmFhOGJlNWVlYTBhZDFkOTE2ZjY2NzFjMTlkNDJhNzc0OTJjYjBhOTlkNWM3YTA4ZDM2YzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlYzU2OGVhZGRjYzQ4NDAyNmYxZTMyYWYyMmM3NWYzODUzNjJjZjJjNWMxZGQ5NjhjMDU5MmY1NzE5NTgzMzAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFhMzRkMzY3MzU0MDJmMzI2OWJkZGNmNTZiMDBkYTMyZWIwM2Q3MTYzNGE1ZTdmYTkzM2ZhMzgwMzNiM2I2YzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA0YjM0NWUzNDM0YzU2OGFiMjQyOTcxYzU0ZTQ0NTljZGM3MTcxNDU0ZGFlNTY4Yzg4NGQzOTA1MDBhNGYxZDkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f68cecf8d2ff43ee9805bdf062ba963c",
+      "statement": "The technical note's claim that results are reproducible from a single make bench invocation is drift: no Makefile exists in the repository, and the documented entry point is the reproducer shell script.",
+      "evidence": [
+        {
+          "resource": "repo://paper/drafts/cortex-v2-4-technical-note.md#L26-L26",
+          "version": "repo-lines-v1:sha256:f690b3bc53eb88f450069c48946386f00beaffed898420ea90c6ef126cf000ed:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjY5MGIzYmM1M2ViODhmNDUwMDY5YzQ4OTQ2Mzg2ZjAwYmVhZmZlZDg5ODQyMGVhOTBjNmVmMTI2Y2YwMDBlZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjY5MGIzYmM1M2ViODhmNDUwMDY5YzQ4OTQ2Mzg2ZjAwYmVhZmZlZDg5ODQyMGVhOTBjNmVmMTI2Y2YwMDBlZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjNkNTdhMzBkYjk1MjJkZDM1Yjg1NWY2NGY4MjNhNDZlNDBkNjI2NGVhNzNiZjRjY2UyN2QwMjliNTRiYzFlNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODNlMGRlZjg3NTUwMGE0Y2RkMmZmMTlmZjg3MThlZjcyMGUxZjdiMTQ5YTE0NGI2YmIxZDdkMjQxNmJmZTM4NyJ9"
+        },
+        {
+          "resource": "repo://paper/reproducer/README.md#L17-L18",
+          "version": "repo-lines-v1:sha256:be3b1f9039d0f5625febb3eb21ac084cb933040c478ca305b616cce4965d55f7:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTg5MTRhOTY4NDJmNTQ2ZTRiZTdkNWQ4ZjBmMjU3YmMyZWFiZTc0YTk5NjI1Njk2NDRlYjM3OTBkZTFkNDZmZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiN2VjNTY4ZWFkZGNjNDg0MDI2ZjFlMzJhZjIyYzc1ZjM4NTM2MmNmMmM1YzFkZDk2OGMwNTkyZjU3MTk1ODMzMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWVkYjk4MGZjYTIxMDU1Nzg1ZWY3NmM0MTMzN2U4MDIyNGQ4NGQ0MTRlMTFjZGU0MzM4YWJhN2JjNmUyM2ZiMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDRiMzQ1ZTM0MzRjNTY4YWIyNDI5NzFjNTRlNDQ1OWNkYzcxNzE0NTRkYWU1NjhjODg0ZDM5MDUwMGE0ZjFkOSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_977c6a0159554a3e9a7776e6b3178310",
+      "statement": "CogBench evaluates seven cognitive capabilities across 49 scenarios and 135 queries with a geometric-mean composite score and bootstrap 95% CIs, run by an evaluator that talks to a live CORTEX instance and marks emotional-recall and compounding-intelligence as dream-dependent tasks.",
+      "evidence": [
+        {
+          "resource": "repo://benchmarks/cogbench/README.md#L23-L58",
+          "version": "repo-lines-v1:sha256:0e5a5ed369f0379857e5d617fbb8311e1f84eef588a592ce999451649c8292a3:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJkN2ExNzE2N2FiMTBjODlkZDFlNmIxMTQwMmY4M2Q4ZjFiY2ZlOTFiMjE4NjQ1MzVkNmFiMDU5MGYxYjBmMWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZmZThhZDhkMjAzMGVmOTc2MWI4YTUzN2QzMTY3NDkzMjM1NzE1YmIyZGFhOTE1NDlmOGU5MjU2NjgxYzYxYjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJiYWVhMzQ0NGY5ODA4ZDIxY2M2ZGQ1ODhkYTc1ZDgxYTU0ODU5MTkzYjMzYTRhZGE1MDQwMjg4ODlhZTkzNjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAxNDVjODUyZTM5NWFkMWMwZWZiNDJjZWYwYWIyYzBiZTVjNjllNWVkODNjNjM4M2UyZWY5OGMwY2VjZDkxYmIifQ"
+        },
+        {
+          "resource": "repo://benchmarks/cogbench/run.ts#L50-L60",
+          "version": "repo-lines-v1:sha256:a06f45698eda2befb5d355ec157788b029d977e105a4223b84477b987cc38c73:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVmNzQ1ZjJjODI4YzdjYzUwNWVjOGEwNjMyNTUzM2RmYjJhNzhiN2JlZTA5NjVhMjkyZGQ2YWY4NWU5NjkzM2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk0MWJhOTVhZDAyYzIyZGUyZjNjZTZlMDcyNDliNzEwOWFhM2E4NDQ4N2E3YmEzMjYyYTEzYTk0ZDAwMDVhYWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNkMDIwMTNlODI0NzEyNTQ0NWIxNzNlYTFlZDE4OWNlZTAyOWY2YmExYjhkZTJlZTljNjZiZTYxZDgyODM4NzciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg5M2I5YjI3N2Y4NDg3ZmY4NDU4NzIxMWE1ZDk0MGQ5NmJkMTlkMjU2ZmNkNDkzYzlkMWRmOWRhYTkwZDFkZjgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d51e4b116b424d798f8e65c9b11e744c",
+      "statement": "The committed CogBench results artifact records system CORTEX V2.4 with composite 0.785: temporal validity 1.0, reconsolidation 0.9925, novelty 0.889, emotional recall 0.58 (4 of 8 passed), and compounding intelligence 0.44.",
+      "evidence": [
+        {
+          "resource": "repo://benchmarks/cogbench/results.json#L1-L80",
+          "version": "repo-lines-v1:sha256:57bee05c13c6a592355c9f0f47f3254e1f1f3c3500a0d4c0432147abcfabbc74:eyJzZWxlY3RlZExpbmVDb3VudCI6ODAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgzZWFlN2U2YTRkM2M3MWJjYzk2MzI4YzUxOWZiYTI5NDFlZTQ4Njk2OGE2ZDYzMjJmYjA4Y2ViNDRlM2VmZDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQwMzVmOWFiYzA3YWVmNjU0NDMyYjU1MmUwNmY3NDExNDM4NTY0ZjM4Njc2YTgyNGU2Zjg2MDc5MzQ1MWZhMmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE0ZDFlYmY5NTQxNGNlNDBjODY2ZjJjNGZkY2MzYzI5YmRkZmE1OTMxYzBkYWFmODRiZTU0ZjQxNjM1YTFiODkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e215a9b2e3294efda19a3c39136e4c8c",
+      "statement": "BENCHMARKS.md's CogBench table lists emotional recall at 56.5% while the committed results.json records 0.58, a raw-artifact versus summary-table conflict within the published evidence.",
+      "evidence": [
+        {
+          "resource": "repo://BENCHMARKS.md#L129-L139",
+          "version": "repo-lines-v1:sha256:b40c8b855b2c9f57e55f273c155164bf4a2b52542d8967aa0f1d9503c137d0f0:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ1ZDEwZGJiYTg3ZGY1MzNhMmI4ZjI2OWM2MjM0ODdkNzczOGU2ZjBhMTFiZWM1NjllNjUyMjY4OWE3N2M1MzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNmNzA0NTM5NjAzZjU4YjBjMmY3MDgyMGQwOGEyYjFhOGQ1MDcyNjk3YjE4NDhkYzQ3ZmU0MjQxMThiNGI1MjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg5ZWU0NWM1NmE4YjZhMTFhM2ZmOGY3Mjg3ZGJkZTA4MmQ1ZDEzNDEzMWFlNjMwMjg4ODVlNTE1MGQ1YWZmOWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ2MTc2YTFkYTJlNzdkY2FkNDZmMDM1NGIwOGE3MDU2YWIxZTJhYTJiMjY3Yzg1NmRhZTcwOTY1MDc1M2U3YzAifQ"
+        },
+        {
+          "resource": "repo://benchmarks/cogbench/results.json#L48-L53",
+          "version": "repo-lines-v1:sha256:bb4a3015c48f2df711126996a65b90b22157960336af4675548a4cf89732356e:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2Q1NDJiODQ2ZGZkZmFiMDhlM2M5MGVlNzI3ZjA5NWU0NjhjOTE1MGIzZmNlMjE1NjRlNWIxNDljNjEyOGI2ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTFhYzBmMDI1OTAzZTQ3ZjRmZmQ0MWM2Y2Q4ZTI5MDhhZjFmODFmZDhiZDczYzU5ZTRkNjQzMjliNmI4MzdlZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTRkMWViZjk1NDE0Y2U0MGM4NjZmMmM0ZmRjYzNjMjliZGRmYTU5MzFjMGRhYWY4NGJlNTRmNDE2MzVhMWI4OSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTZkNzJkMmY2NTcwNzM5MTEwMTgzNzBiYjMzNGE4NzA4NWEzMzdlNDZkY2M2NTcwZjkzOGRhZTQyN2VlMDBhOCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_14b5930638e84cfaa32612683cfaa8fa",
+      "statement": "Timestamped raw benchmark JSON artifacts from 2026-04-17 are committed under paper/artifacts/v2-baseline as the evidence chain behind the paper numbers.",
+      "evidence": [
+        {
+          "resource": "repo://paper/artifacts/v2-baseline/v2_ts_lme_s_top10_20260417T005342Z.json",
+          "version": "repo-file-v1:sha256:d7bda008a90bef0899f8b44b5cda438e32cba064160bb3e3eed918bbc90ba322"
+        },
+        {
+          "resource": "repo://paper/reproducer/README.md#L22-L27",
+          "version": "repo-lines-v1:sha256:a5d7f55db9ad6a6d4fe3fc3308ea25ccee455327bfd2cd7933381101ffd3b967:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWNiMTlhODlhM2M3YmE4NmI0YThiMWYyZDE4M2VhZTY5ZTIwMGYxMWU1NzE4ZjFkMzcwY2UzMDgxMzM2MGZhOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYWEyNDhhNDdjODk2MGM0OGRhOTYzNjdhM2M1ZmMzZWY4Y2Q4YzczMTM5NWE0N2JlNDNlOWRkOGM3OWNiOWZlZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDRiMzQ1ZTM0MzRjNTY4YWIyNDI5NzFjNTRlNDQ1OWNkYzcxNzE0NTRkYWU1NjhjODg0ZDM5MDUwMGE0ZjFkOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZWRjZWE0MThjNGU1NzE5MWVmYjFkNmFlZWQ1NmI1YjA5YTY2NmIyYmZiYzI2NzNkMDliOGNhZGEyMmQxMzQ5NyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_b048d2718914431ba842f84155048039",
+      "statement": "The three-product ecosystem parity claims (TypeScript flagship, schema-compatible cortex-python, SQLite cortex-lite) are published positioning not verified by this repository's own tests.",
+      "evidence": [
+        {
+          "resource": "repo://README.md#L288-L302",
+          "version": "repo-lines-v1:sha256:39d8c5792f1ca5b522a83a7f67e89f10e4e8c90f9844490a6491a57c52e6bfcb:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNlNTQwMzgyYzdmZTBkN2FmZjZiZWUzNGQ5YjAzNjZmYjZkMzI3MzNiODJiYmZlYzM2Yjc1OTNjOTg5ZDI1ODMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNkM2MwMjg3NDIzYTcxOGYwMjc0NTQ5OGI4MDg4YWU3M2ZlOTMyNDgzYTA2N2ZiMGE0ZDRmOTVjYzFlMDVmODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjEzYjY2ZDY0ZjA4ZjBiNzhlOTBhZDk1N2JkNGY0NWM5MzAwYTlhMjQxZDgzNThlMzUwNDJkMGU2MmRlNDRlNDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA3NTUyMzMwNzYxMWM1YzJkOGM0MGQxM2Q2NGE1ZGQyM2RhODk4YzIyMWE1MTZkNDljNGY0NjA3NTcyODRiMWQifQ"
+        },
+        {
+          "resource": "repo://paper/drafts/cortex-v2-4-technical-note.md#L40-L50",
+          "version": "repo-lines-v1:sha256:c08b55f4b54b4d1e532d588de7bb81c7a465ccfbe566bc090439b2f8d0477da3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRhYmEwYmRmM2Q4MTg0YjM2ZDE3NDAwNjY4YWMyODA1NTY2YmQ0NDE5ZGJlOGU3ZDdmNDYzNTlkOWVlODE2Y2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2Yjk1Y2I2NmQwMDNlOWFjNjZlZmYwNzVhNDU2MzZmNjA0MWYzMWIxZmRkYTVhYTA3YTkxODNmNTQ2ZTI0YzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBiODUyNDUzMDhhYTMxNjViYjZlMDVlZDFhZmIzNWFlNmMzZDhhOTcwODVjY2E4MzU1Y2E2Yzg5YjUwOWJiZTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY4NDlhYTI3YTk4N2M0MDcwYzY4YmJhZGI0NDdmNDJkNDhjYjgxOTRlOGMyZTNmOThhYzJmYjA5ODZjMWE5YTIifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.7.2",
+    "at": "2026-11-06T03:25:06.240Z"
+  }
+}

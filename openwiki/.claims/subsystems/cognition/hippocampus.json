@@ -1,0 +1,140 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:93266fea471ee3b93d28b70b0370362978a5d4b0aad9e0b7477335278e97d9a4",
+  "claims": [
+    {
+      "id": "claim_190c0004e2dc466da0db0c6c6b931e3e",
+      "statement": "dgEncode deterministically expands 1024-dim embeddings to 4096-dim sparse codes via a lazily-built seeded (314159265) Mulberry32/Box-Muller Gaussian projection, ReLU, top-5% k-WTA selection (~204 active neurons), and L2 normalization, throwing on any non-1024-dim input.",
+      "evidence": [
+        {
+          "resource": "repo://src/hippocampus/dentate-gyrus.ts#L31-L87",
+          "version": "repo-lines-v1:sha256:250068243673d367a94d0126da1678381d2924d66af3b993fd545a9e8a0f4df6:eyJzZWxlY3RlZExpbmVDb3VudCI6NTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ0Nzk1YTRhZDVkN2VlMDllZjA0NDMyMmFhNjMyNDZkNjNmM2I0OWMwOTZlZDFhMmI0OTY1M2RhOTI1MWJkNWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyMmZhYTUzNWJkMmVhM2Q1MmU3NDFlZDQ1NDQzNWI3ZmU0OWU4MzU4NmU5NDNkOThkODJiYmZiMjRkMWY1YzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc0Mjc5OTkxZDZmNmNiNGQ3Nzg3MmY5NTY4NmRjZGNmM2U4ZjJkMGZhMjUwYTFmZWMwNDc1MGFjNGE2ZjRjZGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFlODQ2NzNlODE5YTkyNTBmMDY0ODcyZWJhZjhmNzk4NmQxODFmZjZiMTdjNTNjZjIwZGM2YjYyNGVjZGVkMzIifQ"
+        },
+        {
+          "resource": "repo://src/hippocampus/dentate-gyrus.ts#L97-L150",
+          "version": "repo-lines-v1:sha256:5ad2665f78d0ca081915bc6238cf3b10219a895932b212a621203e4ede4d3407:eyJzZWxlY3RlZExpbmVDb3VudCI6NTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFhYjkxOThlZWQwODI1MWZkNmIwYTMzZjA5NmRhNTNhYjc0YmRhNDFmYzQ2YWM0YTQwZTA5MDVhYjU1ZDA0MDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyMmZhYTUzNWJkMmVhM2Q1MmU3NDFlZDQ1NDQzNWI3ZmU0OWU4MzU4NmU5NDNkOThkODJiYmZiMjRkMWY1YzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJiMzU2ZmZmYzJiMWRjOWM5YTg2YTFmZTEyZGExODNjOGY4ZmRmNTRiN2YzZDI4N2RjZWMwNTk4M2JhNjA5ZWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJkZDkxMGI4NjMxMjZmZmIzZjliNTliNTYwYWU4OTM1NmM0NTM5NjFlZGY1M2Q4MDhlOGI5YmJjYjBlNzEwMDgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_83d6f968afb44ca1a317bd68cae9451d",
+      "statement": "sparseOverlap computes an index-matched dot product with a sqrt(min/max support) asymmetry correction so equal-K codes yield exact cosine and self-overlap equals 1.0, while sparseJaccard measures magnitude-independent index-set overlap.",
+      "evidence": [
+        {
+          "resource": "repo://src/hippocampus/dentate-gyrus.ts#L152-L199",
+          "version": "repo-lines-v1:sha256:ed8c6fb6f58b8b1f1eff41898278a9532984295d345d611c9de94ef43ddde135:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ1ZDVhYmFjYTIyNjgwYWU5NTMzNjcwMGRmNzY2MzYxOTdhN2NiNmMwMDRmNGNkNzlhYzFiMWZkMmYwYWM0YTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyMmZhYTUzNWJkMmVhM2Q1MmU3NDFlZDQ1NDQzNWI3ZmU0OWU4MzU4NmU5NDNkOThkODJiYmZiMjRkMWY1YzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImViZDJhZTgzZDAyN2QyYTZmY2EwZTliMjhiMzNjNmQyODc2NDgxMWNhN2U0YTZhYzEyZmM4YmRlOWE3MmQ2MDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZiYWE3NWYxMDU5NTc1OWU1NjVhZDk0MjAyOWFiYWQyNmExNTIwMzFhODUwN2UxZTkwY2NlYThiNjczMjIwMmYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_aa2927231f76489bbd6e8dad7b3be4b4",
+      "statement": "The DG suite verifies dimension, L2 normalization, determinism, wrong-dimension rejection, 5% sparsity, ReLU non-negativity, and overlap identity/symmetry/monotonic properties.",
+      "evidence": [
+        {
+          "resource": "repo://src/__tests__/dentate-gyrus.test.ts#L13-L110",
+          "version": "repo-lines-v1:sha256:0c18941967581f330f89a6f64d0b751ffd59c5ed43e97f948d0b2facafb03c2c:eyJzZWxlY3RlZExpbmVDb3VudCI6OTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM1NjM1ZjFkZDNmMGZjM2NjMTlkMDkxOGE0Y2Y3MjczYzA4YmRiYTk4ZjAxNzliMDI4ZDcwMGI5NDExMDk5NjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkxMDU5YzhjZmI1YTA3MmM2ZjY0ZGQzZDFiZmRiYzM1NmZiZWM5M2FlZWM4ODc5MWRhN2VkYmE4OWMwODg1ZGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlmNTVlNzBjY2Q1OGViOWJlYzNlMTUyMjdlOWUwYTI0ZWM2NTNhMTExYzY1OTZjMDliMTJmYjhkMTAzMjc1N2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkxMzYwNzM0YTc1ZThjYzJhNjY4ZDQ4YWI0YWI3NTZiNGM2YTVkNzc0M2NkOTcwOWI0ZmNjNDUwYzI1NmE4NGYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_3cce1e925e0a4580a5e2c422d0078725",
+      "statement": "computeNovelty builds the network's prediction as the similarity-weighted centroid of the agent's top-5 dense neighbors across all time and scores novelty as 0.6 dense mismatch plus 0.4 sparse mismatch of the DG-encoded centroid.",
+      "evidence": [
+        {
+          "resource": "repo://src/hippocampus/ca1-novelty.ts#L51-L133",
+          "version": "repo-lines-v1:sha256:ce4c0b921cecacc85b1029bd9abdfa3b360f72ae2b37d3c14bca4021a95156bf:eyJzZWxlY3RlZExpbmVDb3VudCI6ODMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFmMjBhMDg2M2I3MmVhZjQ4NTRlNzZkOTE4OWQ0YzYxMmY2OWNhMDZmMWM0ZTBlNzFiYjdjNmQxNGZiMWZmYTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAyNGYzNGYwOTk2MGZmYWE0ZjM1MDU3MTE4ODBkY2I0ZjlhNTBjN2E2YzZlYTBlNDIxOGY0MzljYjdhZmIwNzgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk1Y2ExYjJiY2NhNmRiOThkOTM3MDFjZGYxNjU0ZDRmZjBjYzljZWQyY2EwMDg1MDJlN2ZiMTc5YzYzYWM3MmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY2MjYyMGEyYmEwZDAxZDkxYWNmZDViZmI3ZGUxZjk0MWU2YTQxOWFkYzI1MzVhMzUxM2I4NjA5ZTI3ZjkwNTQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_5e86cf0f68264558bbc045b78b6361a1",
+      "statement": "CA1 applies sparse gating (damping by 0.4+0.6*(1-overlap) when sparse overlap exceeds 0.5 with moderate dense mismatch), a x1.3 contradiction boost when dense mismatch exceeds 0.7 and sparse overlap is below 0.1, and maps the result to resonance x1.6 with priority elevation above 0.7 novelty and x0.6 at or below 0.3.",
+      "evidence": [
+        {
+          "resource": "repo://src/hippocampus/ca1-novelty.ts#L135-L163",
+          "version": "repo-lines-v1:sha256:734cef2bd546d5a1504e60bd793167c5d6c7fb27ada2177c2008781c4e80a84e:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIxMGQxZWEzNmRlNThiM2ViMDY0ZDQzNTQwYzJmZDlhZjE5YjRiNDUzZTE0MTcxMGE2NTdmZTczOGVjMjU0ODciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxMzQ1MTgwMTA1YjBjNjZhNzdkYWQ1MWJiMzc5MDFhMzczMmM5NjU0YmE0ZGUzOTgxZjgxZTE4MTc1MjQ4YmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMwODRjOTZkMTNmZDZmMTFkMjMwYTMzMDVkNDVkZWUyZDBkOGEzNmY2NjMyYjMwZjIwMGY3ZWMwMzIzMDc0N2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNkMjY3Njg5MGZhNjU5MGQ3NGJhMjQ4ZGM3NTlkNjc4ODRjMmM0NDVhNGY5NWFiNWQxY2YxMDdhOGVhY2JhZmYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_797391e78e4b42fc8fcd533cd946d641",
+      "statement": "DG and CA1 run inside hippocampalEncode at ingest and reconsolidation time, while CA3 patternComplete runs only at query time and is invoked exclusively from the REST hybrid search path.",
+      "evidence": [
+        {
+          "resource": "repo://src/api/search.ts#L98-L108",
+          "version": "repo-lines-v1:sha256:a91a570fd30f793a6302e31ca8c1ca0b2df557a8e48e4370bb8250aced54441d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVjNTQ1M2VjOGMwYTMzZjkxZGQ2YWIyMWI5YjBmZGQxYWJkN2I0NzQyN2Y5YzA2OWIzYzQ3MjEwNTUxNWI4MzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxMzQ1MTgwMTA1YjBjNjZhNzdkYWQ1MWJiMzc5MDFhMzczMmM5NjU0YmE0ZGUzOTgxZjgxZTE4MTc1MjQ4YmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU1NTgwMzI2NmIyMDMzYmQ5YjQ0N2NhNGFmZWUwMTlmYTEzN2VmZTY4ZjlhZjM2ZWY1NGI3YjJkNjA0NzBmNjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVmNmU2ODYzOWIxY2RjNGNjMTY5MjZhOTA2OGQ0N2Q1OTZmNjYzYmY2ZDFkYWQwZGY3NGNkNmE5ZWU3ZTk5YzkifQ"
+        },
+        {
+          "resource": "repo://src/hippocampus/index.ts#L38-L55",
+          "version": "repo-lines-v1:sha256:d10aa17bd6778aa93b9aa141825785e0e1367cd9430f87086562b3de9e8e8f8c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEzNjdiMjRhZDNlMzUyZWNjMjc3NTZhNDUwNTI0OGUxMzgzYzIyODA1NjdhNWRkMWYwZDNlZDFiMzNiMGM5YmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyMmZhYTUzNWJkMmVhM2Q1MmU3NDFlZDQ1NDQzNWI3ZmU0OWU4MzU4NmU5NDNkOThkODJiYmZiMjRkMWY1YzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFmNThiMDhhMjlmN2QyNWZlM2U0OTY1NGMwNWRkMzgzOTFlZjRmMWRhNzljMmI3OTZiMjNkY2U1MmZjYWM5OTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a1d76f1d63cb4bac84602cd91c18e591",
+      "statement": "patternComplete seeds the top-20 memories by SQL-computed sparse overlap, spreads activation for two recurrent iterations with beta 0.3 over synapses of at least 0.15 strength, and pulls in outside neighbors stronger than 0.5 during the first iteration.",
+      "evidence": [
+        {
+          "resource": "repo://src/hippocampus/ca3-pattern-completion.ts#L29-L31",
+          "version": "repo-lines-v1:sha256:896c9bc9416d396a7d66eb8db4841f4a69020ca4e15f4a69e795d1e7d2f45eae:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTk3YWRiNDhlMWYzOTg0MDkyMTAxNzcxZTUzM2IwMTUyMDBmMGRjMjkxMGVmYTJhZTM1YTJjOTFlN2RiNjM3NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTY4OWU4YTBiY2U2NGQ3MmIxMDRkZGYwZGFiYTdmMzg2YjY2MDE5OTc4ZDM4ZDRiZDRlZTkzNzllZWJkYzU4NCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNGU4M2MwOTRjMGRhOWNiODkzMTYyNGFiY2UzNWEwMWVjZjE2ZjhlZTA0MmJhZjQwMTM1ZGMxMDhkMDg1NzlmZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzY1ODkxOTNhZjcwOTNkNDBhNjc0OTQyMGMxNzJlNDc4Nzk0MjZmYjc0MzExYTY2ZjJlZTZhNGE1ZjY0M2MxNiJ9"
+        },
+        {
+          "resource": "repo://src/hippocampus/ca3-pattern-completion.ts#L42-L112",
+          "version": "repo-lines-v1:sha256:cceab8b779e007f331a5f59e0569f9f6c6ed49fec5320e8022bdc58e880de57c:eyJzZWxlY3RlZExpbmVDb3VudCI6NzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEzZDVhMDdiY2IxMzc4NGRmZjJkNDUxZTg5ZjVjZWY3NGY4ZmYwODkzNTliNDI5OTg5OTRiMWM0M2Y3NWM1ZjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxMzQ1MTgwMTA1YjBjNjZhNzdkYWQ1MWJiMzc5MDFhMzczMmM5NjU0YmE0ZGUzOTgxZjgxZTE4MTc1MjQ4YmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk1ZDUzYTBmMTIyNGYwODVkYTk2NjkwZDU0Mjg5NGJlNjNiNzI1NTM5NTdiNDk4NmMzYmQ0OTQ0YWJkMDQwMDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJmMDU4MWE1YjUwOTg0Y2RkNTFkOGNmMjMyOGE0Y2MwOGY5ODljNGM5ZWUwODdiZTQxNWExNjc3MzA1Yzg1ZTQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_cc73f32e93694461b552a3eceb6a9eee",
+      "statement": "Sparse-overlap candidate retrieval pre-filters with the GIN-indexed && array-overlap operator and scores SUM(LEAST(query_val, stored_val)) over unnested index/value pairs in PostgreSQL.",
+      "evidence": [
+        {
+          "resource": "repo://src/hippocampus/ca3-pattern-completion.ts#L163-L197",
+          "version": "repo-lines-v1:sha256:1dd9134ec6fcc486144d10a1e737c70e7330d978e24035edeb502aa36fb376a6:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM2MjQ1Mzg2NmEwZDA4NTA2M2JkYmMxODkwMWE0MmY1MGQ1OTMxNmY2MGNiYTQyMWJjYTVjMDg3YTBkMmVjMzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVjZmM2MjhlNzU3NWI1MzMzNWFlOTZhZDIzNDM0NjYxODFjOGVmZDI0NzQ5NGM4ZDU5ODVjMzQ4ZWM5OGM5MDUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE0YzAyNTkwNmE3ZjhiYjQyZmFjMjAxOWI3NDgwYjYxNGJjN2IxMjFhOGU2OTdjMmQxMzgzNTgxNmZiNGFlZDQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNiYTliN2VkNWI1MWM4NjY4NTU1NGU5ZDg0Zjk0MDcwZjA3NDFmZjM5ODdmN2Y0OTdlZDFlMTVmMzgyOWMyYzcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_eee3b77ff85540899e0ce50ee6260050",
+      "statement": "In-code postmortems record that until the 2026-04-10 fixes, a CTE name colliding with PostgreSQL's OVERLAPS predicate plus drizzle's composite-ROW array serialization silently disabled the entire CA3 path behind its own try/catch, so pre-fix claims about pattern-completion contribution are invalid.",
+      "evidence": [
+        {
+          "resource": "repo://src/hippocampus/ca3-pattern-completion.ts#L141-L162",
+          "version": "repo-lines-v1:sha256:fc419079530e974f3f4c649367cff575f92129b3b26348e6f2765cf1c49a19b8:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM1MzZkYTIzYzQ2ZDE1ZDA4MGJmNzY5MzZiMzYzMTIxYjRiMzlkMGVhNDNhYzg4OWQzMTQ5NTUxMjQ3YWQxOTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlOGU5ODViOTNjMzY5YzMwNzI5ODkzM2MyNWE4YTFkYTZiMmZlY2Y3YWE4OTMxMDRhYWMzZDRkNjNmOTg1ZDMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQyNjBiNDA4MjJiOWFkMjI3Y2ZmZmNjNjdlODcxYTE2MmY5NzkxOTkzYWQwMTMzOGQ3NGYyYzc1OTY3NzVjNGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVmNWUwYzMyY2U0ODZhNDdhMDkzZmU0Y2IxMTZiODIyODU4ZDE3ZDBhYmNmODQ5YmVkMWEwMDg0NjVmMTJiMzQifQ"
+        },
+        {
+          "resource": "repo://src/hippocampus/ca3-pattern-completion.ts#L249-L256",
+          "version": "repo-lines-v1:sha256:df4cdf6c886b0f988870577469c587e5d388ab9062e921d47bf25e417a561d2a:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjkyOTBmYzVlMmFiOGIxOGY0MjNjZjA0MGNiNzUyMjU1YmU1NWM4YzdiYTQ5MzM5ZmQxYTE0MDA3OWFjOWM5OSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZDY5YWIzMjFmMzBlZTY1OTA3ZDcxMGY5NzU0NDhiMzQ0OGJiNTJhNTkzZWJkNDgyNjQxNmJhZjYxMjg4NDcyMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjkxN2RlYTE5ZmM3MzM5MDc4ZTQyOWEwODMxMWVhMDQ1OTdiNWEwZjE4NmI2MTUyNTUzMzQxYjJjYzJhYWU4OCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDU2MTBlNGQ4OGJiYjUwYzNmOWM2NzVhNGFmMTExNmUxMWI2OWQ1NWI4ZDdjODhjZjI2NzZlYzI5Yzk2NmRjZCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_fe55990c7ec841c1bfa45e213f010739",
+      "statement": "backfill-hippocampal.ts batch-DG-encodes active embedded memories lacking hippocampal_codes rows, since pre-feature memories are invisible to CA3 and unjudged by CA1 until backfilled.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/backfill-hippocampal.ts#L1-L48",
+          "version": "repo-lines-v1:sha256:a20368fd35f1ad559f44e5abc224d888cbbcc80d609524c806cc8fa09f981127:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ1ZDVhYmFjYTIyNjgwYWU5NTMzNjcwMGRmNzY2MzYxOTdhN2NiNmMwMDRmNGNkNzlhYzFiMWZkMmYwYWM0YTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc4MzFlYjhkNDJjZmFhOWRiYjRhNzIyZTA4YTk3ZTdmZWIzNzU1YzY2MDY4NGE5NWNmODUzY2NhYzUxNmY3NjkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVhNmMyZGViNzRhNjczZWRkNTdhNmVkZDUwOTI4ZDQ0OTc4NDczMzY4Y2Q0NzU2ZjljZGQxNmY3NzZkMDhkM2YifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_cebe032ad4674a0282ec2d579494a469",
+      "statement": "computeSurpriseGating's 24-hour recency-window comparison is the explicitly superseded predecessor of CA1's all-time predictive comparator.",
+      "evidence": [
+        {
+          "resource": "repo://src/hippocampus/ca1-novelty.ts#L16-L17",
+          "version": "repo-lines-v1:sha256:dbb293370d0d2faf3bdd0b891751f6ad7d179b67e7621de15a8386668f6fb979:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYWQxMGIzYzNiYWM3NjFmZTkyYzU4Y2Y5ODlhMGI0MjE0ZDkyMjVhNmQ3Nzc5MDIzMjNhM2EwODFkNTExY2UwMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjFkOWE1N2VmYjViODg4MGI4ZjMzNWI0N2JmMDkyMmRjYzMwZWI4NWM2NjI2NTRmYmI3ZTRkNGVkZmZlODViMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDEzMmZkZWI0NDlkNjVjYjI2NWYyZTk1MDAxYzMyM2MwNWI5M2I3ZDEyNTk3OGJjMDkyYmFhMWVlMmYzMzRmZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOWFmYmE2MGEwYzMwZDI2Mzc5OGE5NzI5ODYzMjlkNTg2YWMwYzk2ZWUxZDFkMjM0MTYxYjgwNWJhYzViMWVhNCJ9"
+        },
+        {
+          "resource": "repo://src/ingestion/surprise-gating.ts#L4-L18",
+          "version": "repo-lines-v1:sha256:fd5ae57bff6c2b51349197d46cf3486635b45c94ee469d8a262047f5c9f4c7ea:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ1ZDVhYmFjYTIyNjgwYWU5NTMzNjcwMGRmNzY2MzYxOTdhN2NiNmMwMDRmNGNkNzlhYzFiMWZkMmYwYWM0YTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1ZDEwMmFmZGRmODMyNmQ0MmFhNDdmZThkNTI2NWFhZGU1MzAxN2UzOTgyZmQwOGRmNDM0YTRlZDQ2M2Q2YTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY0ZTJkOGJjOGUyZmE2ZmNhNmRjYTEyNGE0NmE1YmQ4NWUwYzNhNjM4MzhhYjU0NTdhNTc2ZTFhOTMwYWI0ZWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUyNDQ4Yzg4ZGFkNTNjYjk2MjlhNjhmNWM4MDE2NjU5MGU5NDBmMjk2ZTFhZTU1ZDdjYjI3NmZkMDU3MWFmYTgifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.7.2",
+    "at": "2026-11-06T03:25:06.240Z"
+  }
+}
