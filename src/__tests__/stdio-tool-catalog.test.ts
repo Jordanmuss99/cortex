@@ -34,6 +34,8 @@ const FULL_SURFACE = [
   "cortex_labile",
   "cortex_monologue",
   "cortex_observe",
+  "cortex_overseer_export",
+  "cortex_overseer_import",
   "cortex_prompt_context",
   "cortex_reason",
   "cortex_recall",
@@ -67,7 +69,7 @@ async function connectFullSurface() {
 }
 
 describe("stdio MCP tool catalog", () => {
-  it("registers exactly the documented 29 cortex_* tools", async () => {
+  it("registers exactly the documented 31 cortex_* tools", async () => {
     const { client, server } = await connectFullSurface();
     try {
       const { tools } = await client.listTools();

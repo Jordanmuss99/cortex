@@ -138,4 +138,46 @@ describe("Dentate Gyrus — Pattern Separation", () => {
       expect(sparseJaccard(code1, code2)).toBe(1.0);
     });
   });
+
+  describe("multi-model dimension support (768d, 1024d, 1536d)", () => {
+    function makeDimEmbedding(dim: number, seed: number): number[] {
+      const emb = new Array(dim);
+      for (let i = 0; i < dim; i++) {
+        emb[i] = Math.sin(seed * (i + 1) * 0.013 + 0.25) * 0.5;
+      }
+      return emb;
+    }
+
+    it.each([768, 1024, 1536])(
+      "deterministically projects %id embeddings to 4096d with K=204 sparsity",
+      (dim) => {
+        const embA = makeDimEmbedding(dim, 7);
+        const embB = makeDimEmbedding(dim, 777);
+
+        const codeA1 = dgEncode(embA);
+        const codeA2 = dgEncode(embA);
+        const codeB = dgEncode(embB);
+
+        expect(codeA1.dim).toBe(4096);
+        expect(codeA1.indices.length).toBe(204);
+        expect(codeA1.values.length).toBe(204);
+
+        // Deterministic per-dimension seeded projection cache
+        expect(codeA1.indices).toEqual(codeA2.indices);
+        expect(codeA1.values).toEqual(codeA2.values);
+
+        // L2-normalized non-negative activations
+        const normSq = codeA1.values.reduce((s, v) => s + v * v, 0);
+        expect(normSq).toBeCloseTo(1.0, 3);
+        expect(codeA1.values.every((v) => v >= 0)).toBe(true);
+
+        // Pattern separation holds across supported dimensions
+        expect(sparseJaccard(codeA1, codeB)).toBeLessThan(0.5);
+      }
+    );
+
+    it("rejects unsupported arbitrary dimensions", () => {
+      expect(() => dgEncode(makeDimEmbedding(512, 1))).toThrow(/expected 1024-dim/i);
+    });
+  });
 });

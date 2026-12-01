@@ -315,30 +315,36 @@ async function evaluateScenario(
     const fixtureMap = await ingestScenario(agentId, scenario.memories, false);
     const allNodeIds = [...fixtureMap.values()].flat();
 
+    // Constrain top-k below total memory count so retrieval must genuinely rank & bridge
+    // multi-session facts rather than returning 100% of the corpus by default.
+    const evalTopK = Math.max(3, Math.min(4, scenario.memories.length - 2));
+
     // Step 2: Baseline retrieval (pre-consolidation)
     const baselineScores: number[] = [];
     for (let qi = 0; qi < scenario.queries.length; qi++) {
       const query = scenario.queries[qi];
       const keywords = config.requiredKeywords[qi];
 
-      const results = await search(agentId, query.query, 10);
+      const results = await search(agentId, query.query, evalTopK);
       const allContent = results.map((r) => r.content.toLowerCase()).join(" ");
       const hits = keywords.filter((kw) => allContent.includes(kw.toLowerCase()));
       baselineScores.push(hits.length / keywords.length);
     }
 
-    // Step 3: Run full cognitive pipeline (synapse formation + dream)
-    await ingestScenario(agentId, scenario.memories, true);
+    // Step 3: Clear unlinked baseline nodes, then run full cognitive pipeline (hippocampus + synapses + dream)
+    await clearAgent(agentId);
+    const fullFixtureMap = await ingestScenario(agentId, scenario.memories, true);
+    const fullNodeIds = [...fullFixtureMap.values()].flat();
     await runDreamCycle(agentId, "consolidation_only");
 
-    // Step 4: Post-consolidation retrieval
-    const synapseCount = await countSynapses(allNodeIds);
+    // Step 4: Post-consolidation retrieval (constrained top-k window to measure associative bridge uplift)
+    const synapseCount = await countSynapses(fullNodeIds);
 
     for (let qi = 0; qi < scenario.queries.length; qi++) {
       const query = scenario.queries[qi];
       const keywords = config.requiredKeywords[qi];
 
-      const results = await search(agentId, query.query, 10);
+      const results = await search(agentId, query.query, evalTopK);
       const allContent = results.map((r) => r.content.toLowerCase()).join(" ");
       const hits = keywords.filter((kw) => allContent.includes(kw.toLowerCase()));
       const postScore = hits.length / keywords.length;
@@ -350,7 +356,7 @@ async function evaluateScenario(
         : postScore > 0 ? 1.0 : 0.0;
 
       // Synapse Utilization: did the system form meaningful connections?
-      const maxPossibleSynapses = (allNodeIds.length * (allNodeIds.length - 1)) / 2;
+      const maxPossibleSynapses = (fullNodeIds.length * (fullNodeIds.length - 1)) / 2;
       const synapseUtil = maxPossibleSynapses > 0
         ? Math.min(synapseCount / maxPossibleSynapses, 1.0)
         : 0;
@@ -370,7 +376,7 @@ async function evaluateScenario(
           keywordHits: hits.length,
           totalKeywords: keywords.length,
           synapseCount,
-          totalNodes: allNodeIds.length,
+          totalNodes: fullNodeIds.length,
         },
       });
     }

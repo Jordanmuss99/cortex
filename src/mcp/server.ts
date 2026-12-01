@@ -32,8 +32,9 @@ import { getRelationship, listRelationships, updateRelationship, addOpenItem, fo
 import { storeReasoningTrace } from "../metacognition/reasoning.js";
 import { runWeeklyAudit, formatAuditResult } from "../metacognition/audit.js";
 import { writeInnerMonologue, getRecentMonologue, formatMonologue } from "../metacognition/inner-monologue.js";
-import { reconsolidate, getLabileMemories } from "../reconsolidation/index.js";
+import { markLabile, reconsolidate, getLabileMemories } from "../reconsolidation/index.js";
 import { storeProcedural, retrieveProcedural, recordExecution, refineProcedural } from "../procedural/index.js";
+import { registerOverseerBridgeTools } from "./tools.js";
 import { eq, sql, desc, and } from "drizzle-orm";
 import "dotenv/config";
 import { PACKAGE_VERSION } from "../lib/version.js";
@@ -97,10 +98,11 @@ type HybridRow = {
   recency: number;
 };
 
-// Hybrid 7-factor memory search (semantic + text + recency + resonance + priority +
-// emotional valence). Extracted verbatim from cortex_search so cortex_prompt_context
-// reuses the SAME scoring logic (plan A2/A3) rather than re-implementing search.
-// Read-only: performs no writes (access-count telemetry stays in cortex_search).
+// Hybrid memory search with Reciprocal Rank Fusion (RRF, K=60) across dense vector
+// cosine, PostgreSQL FTS (websearch_to_tsquery + disjunctive ts_rank_cd), and 2-hop
+// CA3 synaptic activation spread. Shared by cortex_search, cortex_recall, and
+// cortex_prompt_context as a single read-only SQL query (zero writes, preserving the
+// restricted HTTP counter-free & single-query contract).
 async function runHybridSearch(
   query: string,
   agentId: number,
@@ -110,50 +112,152 @@ async function runHybridSearch(
   const embeddingStr = `[${queryEmbedding.join(",")}]`;
 
   const results = await db.execute(sql`
-      WITH vector_scores AS (
+      WITH base_nodes AS (
         SELECT
-          id,
-          content,
-          source,
-          source_type,
-          priority,
-          resonance_score,
-          entities,
-          semantic_tags,
-          created_at,
-          valid_from,
-          valid_until,
-          superseded_by,
-          1 - (embedding <=> ${embeddingStr}::vector) AS cosine_sim,
-          CASE
-            WHEN content ILIKE ${"%" + query + "%"} THEN 1.0
-            ELSE 0.0
-          END AS text_match,
-          EXP(-0.023 * EXTRACT(EPOCH FROM (NOW() - created_at)) / 86400) AS recency,
-          LEAST(resonance_score / 10.0, 1.0) AS norm_resonance,
-          CASE priority
+          mn.id,
+          mn.content,
+          mn.source,
+          mn.source_type,
+          mn.priority,
+          mn.resonance_score,
+          mn.entities,
+          mn.semantic_tags,
+          mn.created_at,
+          mn.valid_from,
+          mn.valid_until,
+          mn.superseded_by,
+          1 - (mn.embedding <=> ${embeddingStr}::vector) AS cosine_sim,
+          (
+            0.65 * COALESCE(
+              ts_rank_cd(
+                to_tsvector('english', mn.content),
+                websearch_to_tsquery('english', ${query}),
+                32
+              ),
+              0.0
+            )
+            + 0.35 * CASE
+              WHEN plainto_tsquery('english', ${query})::text = '' THEN 0.0
+              ELSE COALESCE(
+                ts_rank_cd(
+                  to_tsvector('english', mn.content),
+                  replace(plainto_tsquery('english', ${query})::text, ' & ', ' | ')::tsquery,
+                  32
+                ),
+                0.0
+              )
+            END
+          ) AS text_match,
+          EXP(-0.023 * EXTRACT(EPOCH FROM (NOW() - mn.created_at)) / 86400) AS recency,
+          LEAST(COALESCE(mn.resonance_score, 5.0) / 10.0, 1.0) AS norm_resonance,
+          CASE mn.priority
             WHEN 0 THEN 1.0
             WHEN 1 THEN 0.8
             WHEN 2 THEN 0.5
             WHEN 3 THEN 0.3
             WHEN 4 THEN 0.1
             ELSE 0.5
-          END AS priority_boost
-        FROM memory_nodes
-        WHERE agent_id = ${agentId}
-          AND status = 'active'
-          AND embedding IS NOT NULL
+          END AS priority_boost,
+          COALESCE(ev.recall_boost, 0) AS emotional_boost
+        FROM memory_nodes mn
+        LEFT JOIN emotional_valence ev ON ev.memory_id = mn.id
+        WHERE mn.agent_id = ${agentId}
+          AND mn.status = 'active'
+          AND mn.valid_until IS NULL
+          AND mn.embedding IS NOT NULL
+      ),
+      seeds AS (
+        SELECT id, GREATEST(cosine_sim, text_match) AS seed_score
+        FROM base_nodes
+        ORDER BY GREATEST(cosine_sim, text_match) DESC
+        LIMIT 20
+      ),
+      hop1_edges AS (
+        SELECT
+          s.id AS seed_id,
+          bn1.id AS target_id,
+          0.3 * ms.connection_strength * s.seed_score AS spread_score
+        FROM seeds s
+        JOIN memory_synapses ms
+          ON (ms.memory_a = s.id OR ms.memory_b = s.id)
+         AND ms.connection_strength >= 0.35
+        JOIN base_nodes bn1
+          ON bn1.id = CASE WHEN ms.memory_a = s.id THEN ms.memory_b ELSE ms.memory_a END
+         AND bn1.id <> s.id
+      ),
+      hop1 AS (
+        SELECT
+          target_id,
+          MAX(spread_score) AS spread_score
+        FROM hop1_edges
+        GROUP BY target_id
+      ),
+      hop2 AS (
+        SELECT
+          bn2.id AS target_id,
+          MAX(0.225 * ms.connection_strength * h1.spread_score) AS spread_score
+        FROM hop1_edges h1
+        JOIN memory_synapses ms
+          ON (ms.memory_a = h1.target_id OR ms.memory_b = h1.target_id)
+         AND ms.connection_strength >= 0.35
+        JOIN base_nodes bn2
+          ON bn2.id = CASE WHEN ms.memory_a = h1.target_id THEN ms.memory_b ELSE ms.memory_a END
+         AND bn2.id <> h1.target_id
+         AND bn2.id <> h1.seed_id
+        GROUP BY bn2.id
+      ),
+      ca3_spread AS (
+        SELECT target_id AS id, SUM(spread_score) AS ca3_score
+        FROM (
+          SELECT * FROM hop1
+          UNION ALL
+          SELECT * FROM hop2
+        ) hops
+        GROUP BY target_id
+      ),
+      ranked AS (
+        SELECT
+          bn.*,
+          COALESCE(c.ca3_score, 0.0) AS ca3_activation,
+          ROW_NUMBER() OVER (ORDER BY bn.cosine_sim DESC, bn.id ASC) AS dense_rank,
+          CASE
+            WHEN bn.text_match > 0 THEN ROW_NUMBER() OVER (
+              ORDER BY (CASE WHEN bn.text_match > 0 THEN 0 ELSE 1 END) ASC, bn.text_match DESC, bn.id ASC
+            )
+            ELSE NULL
+          END AS fts_rank,
+          CASE
+            WHEN COALESCE(c.ca3_score, 0.0) > 0 THEN ROW_NUMBER() OVER (
+              ORDER BY (CASE WHEN COALESCE(c.ca3_score, 0.0) > 0 THEN 0 ELSE 1 END) ASC, COALESCE(c.ca3_score, 0.0) DESC, bn.id ASC
+            )
+            ELSE NULL
+          END AS ca3_rank
+        FROM base_nodes bn
+        LEFT JOIN ca3_spread c ON c.id = bn.id
       )
-      SELECT vs.*,
-        COALESCE(ev.recall_boost, 0) AS emotional_boost,
-        (0.45 * vs.cosine_sim
-       + 0.18 * vs.text_match
-       + 0.12 * vs.recency
-       + 0.10 * vs.norm_resonance
-       + 0.05 * vs.priority_boost
-       + 0.10 * COALESCE(ev.recall_boost, 0)) AS hybrid_score
-      FROM vector_scores vs
-      LEFT JOIN emotional_valence ev ON ev.memory_id = vs.id
+      SELECT
+        r.*,
+        (
+          0.30 * (
+            LEAST(GREATEST(r.cosine_sim, 0.0) / 0.35, 1.0) * (61.0 / (60.0 + r.dense_rank))
+            + CASE
+                WHEN r.fts_rank IS NOT NULL THEN LEAST(r.text_match / 0.15, 1.0) * (61.0 / (60.0 + r.fts_rank))
+                ELSE 0.0
+              END
+            + CASE
+                WHEN r.ca3_rank IS NOT NULL THEN LEAST(r.ca3_activation / 0.35, 1.0) * (61.0 / (60.0 + r.ca3_rank))
+                ELSE 0.0
+              END
+          )
+          + 0.25 * GREATEST(r.cosine_sim, 0.0)
+          + 0.10 * LEAST(r.text_match, 1.0)
+          + 0.10 * LEAST(r.ca3_activation, 1.0)
+          + 0.10 * r.recency
+          + 0.08 * r.norm_resonance
+          + 0.04 * r.priority_boost
+          + 0.08 * r.emotional_boost
+        ) AS hybrid_score
+      FROM ranked r
       ORDER BY hybrid_score DESC
       LIMIT ${limit}
     `);
@@ -221,6 +325,7 @@ server.tool(
       } catch (err) {
         console.error("[cortex_search] access count update failed (non-fatal):", err);
       }
+      await markLabile(resultIds);
     }
 
     const formatted = rows
@@ -241,7 +346,7 @@ server.tool(
           verboseInfo = `\nPriority: P${r.priority} | Resonance: ${Number(r.resonance_score).toFixed(1)} | Valid: ${validFrom} — ${validUntil} ${superseded}`;
         }
 
-        return `## Memory #${r.id} [${src}] (score: ${Number(r.hybrid_score).toFixed(4)})\nCosine: ${Number(r.cosine_sim).toFixed(3)} | Text: ${Number(r.text_match).toFixed(0)} | Recency: ${Number(r.recency).toFixed(3)}${verboseInfo}${entities}${tags}\n\n${r.content}`;
+        return `## Memory #${r.id} [${src}] (score: ${Number(r.hybrid_score).toFixed(4)})\nCosine: ${Number(r.cosine_sim).toFixed(3)} | Text: ${Number(r.text_match).toFixed(3)} | Recency: ${Number(r.recency).toFixed(3)}${verboseInfo}${entities}${tags}\n\n${r.content}`;
       })
       .join("\n\n---\n\n");
 
@@ -386,7 +491,7 @@ server.tool(
 
     // Get system stats
     const memoryCountResult = await db.execute(sql`
-      SELECT COUNT(*) as count FROM memory_nodes WHERE agent_id = ${agentId} AND status = 'active'
+      SELECT COUNT(*) as count FROM memory_nodes WHERE agent_id = ${agentId} AND status = 'active' AND valid_until IS NULL
     `);
     const synapseCountResult = await db.execute(sql`
       SELECT COUNT(*) as count FROM memory_synapses
@@ -394,7 +499,7 @@ server.tool(
          OR memory_b IN (SELECT id FROM memory_nodes WHERE agent_id = ${agentId})
     `);
     const avgResonanceResult = await db.execute(sql`
-      SELECT COALESCE(AVG(resonance_score), 0) as avg FROM memory_nodes WHERE agent_id = ${agentId} AND status = 'active'
+      SELECT COALESCE(AVG(resonance_score), 0) as avg FROM memory_nodes WHERE agent_id = ${agentId} AND status = 'active' AND valid_until IS NULL
     `);
     const lastDreamResult = await db.execute(sql`
       SELECT cycle_type, stats, started_at, completed_at
@@ -406,7 +511,7 @@ server.tool(
     const topMemories = await db.execute(sql`
       SELECT id, content, source, resonance_score, priority, entities
       FROM memory_nodes
-      WHERE agent_id = ${agentId} AND status = 'active'
+      WHERE agent_id = ${agentId} AND status = 'active' AND valid_until IS NULL
       ORDER BY
         CASE priority WHEN 0 THEN 100 WHEN 1 THEN 50 ELSE 0 END
         + resonance_score
@@ -427,7 +532,7 @@ server.tool(
     const activeEntities = await db.execute(sql`
       SELECT unnest(entities) as entity, COUNT(*) as mentions
       FROM memory_nodes
-      WHERE agent_id = ${agentId} AND status = 'active' AND entities != '{}'
+      WHERE agent_id = ${agentId} AND status = 'active' AND valid_until IS NULL AND entities != '{}'
       GROUP BY entity ORDER BY mentions DESC LIMIT 15
     `);
 
@@ -659,7 +764,7 @@ server.tool(
     // Get final counts
     const [memCount] = (
       await db.execute(sql`
-        SELECT COUNT(*) as count FROM memory_nodes WHERE agent_id = ${agentId} AND status = 'active'
+        SELECT COUNT(*) as count FROM memory_nodes WHERE agent_id = ${agentId} AND status = 'active' AND valid_until IS NULL
       `)
     ).rows as Array<{ count: string }>;
 
@@ -725,7 +830,7 @@ server.tool(
 
     const [memCount] = (
       await db.execute(sql`
-        SELECT COUNT(*) as count FROM memory_nodes WHERE agent_id = ${agentId} AND status = 'active'
+        SELECT COUNT(*) as count FROM memory_nodes WHERE agent_id = ${agentId} AND status = 'active' AND valid_until IS NULL
       `)
     ).rows as Array<{ count: string }>;
 
@@ -739,16 +844,21 @@ server.tool(
 
     const [avgRes] = (
       await db.execute(sql`
-        SELECT COALESCE(AVG(resonance_score), 0) as avg FROM memory_nodes WHERE agent_id = ${agentId} AND status = 'active'
+        SELECT COALESCE(AVG(resonance_score), 0) as avg FROM memory_nodes WHERE agent_id = ${agentId} AND status = 'active' AND valid_until IS NULL
       `)
     ).rows as Array<{ avg: string }>;
 
     const statusBreakdown = await db.execute(sql`
-      SELECT status, COUNT(*) as count FROM memory_nodes WHERE agent_id = ${agentId} GROUP BY status
+      SELECT
+        CASE WHEN status = 'active' AND valid_until IS NOT NULL THEN 'superseded' ELSE status END as status,
+        COUNT(*) as count
+      FROM memory_nodes
+      WHERE agent_id = ${agentId}
+      GROUP BY 1
     `);
 
     const sourceBreakdown = await db.execute(sql`
-      SELECT source_type, COUNT(*) as count FROM memory_nodes WHERE agent_id = ${agentId} AND status = 'active' GROUP BY source_type
+      SELECT source_type, COUNT(*) as count FROM memory_nodes WHERE agent_id = ${agentId} AND status = 'active' AND valid_until IS NULL GROUP BY source_type
     `);
 
     const lastDream = await db.execute(sql`
@@ -1121,7 +1231,7 @@ server.tool(
     return {
       content: [{
         type: "text" as const,
-        text: `Memory #${memory_id} reconsolidated.\nReason: ${reason}\nResonance boost: +${result.resonanceBoost.toFixed(1)}\nOriginal preserved as artifact #${result.artifactId}.\n\nPrevious: "${result.previousContent?.slice(0, 200)}..."\nUpdated: "${result.newContent?.slice(0, 200)}..."`,
+        text: `Memory #${memory_id} reconsolidated → successor #${result.successorMemoryId ?? memory_id}.\nReason: ${reason}\nResonance boost: +${result.resonanceBoost.toFixed(1)}\nOriginal preserved immutably (superseded_by: #${result.successorMemoryId ?? memory_id}) and as artifact #${result.artifactId}.\n\nPrevious: "${result.previousContent?.slice(0, 200)}..."\nUpdated: "${result.newContent?.slice(0, 200)}..."`,
       }],
     };
   }
@@ -1245,6 +1355,8 @@ server.tool(
     return { content: [{ type: "text" as const, text: `Procedural memory #${procedural_id} refined → v${newVersion}` }] };
   }
 );
+
+registerOverseerBridgeTools(server);
 }
 
 // ─── Start Server ───────────────────────────────────────
