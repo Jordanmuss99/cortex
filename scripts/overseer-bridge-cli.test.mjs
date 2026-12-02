@@ -1,9 +1,28 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
-import { inspectBridgeExchange, parseJsonl, runBridgeExchange } from "./overseer-bridge-cli.mjs";
+import { fileURLToPath } from "node:url";
+import {
+  assertCortexOwnedWritePath,
+  DEFAULT_INBOUND_STAGED_FILENAME,
+  inferProjectFromAgentSlug,
+  inspectBridgeExchange,
+  inspectInboundExchange,
+  isCortexOwnedWritePath,
+  parseJsonl,
+  parseMemoryTomlCortexSync,
+  runBridgeDoctor,
+  runBridgeExchange,
+  VALID_PROJECT_IDS,
+  validateProjectId,
+} from "./overseer-bridge-cli.mjs";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const CLI_PATH = path.join(__dirname, "overseer-bridge-cli.mjs");
 
 function makeTempFixture(t) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "cortex-bridge-cli-test-"));
@@ -20,7 +39,7 @@ test("inbound dry-run classifies Overseer records, swarm episodes, echoes, prior
   const inboundPath = path.join(exchangeDir, "overseer-export.jsonl");
   const lines = [
     JSON.stringify({
-      project: "overseer",
+      project: "tooling",
       agent: "builder-1",
       provenance: "overseer",
       source_type: "note",
@@ -28,7 +47,7 @@ test("inbound dry-run classifies Overseer records, swarm episodes, echoes, prior
       content: "Overseer routing note approved.",
     }),
     JSON.stringify({
-      project: "overseer",
+      project: "tooling",
       agent: "studio-1",
       provenance: "overseer",
       source_type: "swarm_episode",
@@ -36,21 +55,21 @@ test("inbound dry-run classifies Overseer records, swarm episodes, echoes, prior
       content: "Swarm episode [done]: updated Studio widget validation.",
     }),
     JSON.stringify({
-      project: "overseer",
+      project: "tooling",
       agent: "echo-agent",
       provenance: "cortex",
       priority: 2,
       content: "Echo back from Cortex.",
     }),
     JSON.stringify({
-      project: "overseer",
+      project: "tooling",
       agent: "rule-agent",
       provenance: "overseer",
       priority: 0,
       content: "Standing P0 rule should stay local.",
     }),
     JSON.stringify({
-      project: "overseer",
+      project: "tooling",
       agent: "tag-agent",
       provenance: "overseer",
       priority: 2,
@@ -58,14 +77,14 @@ test("inbound dry-run classifies Overseer records, swarm episodes, echoes, prior
       content: "Pinned always_follow note.",
     }),
     JSON.stringify({
-      project: "overseer",
+      project: "tooling",
       agent: "leak-agent",
       provenance: "overseer",
       priority: 2,
       content: "Do not export tok ghp_1234567890abcdefghij",
     }),
     JSON.stringify({
-      project: "overseer",
+      project: "tooling",
       agent: "file-agent",
       provenance: "overseer",
       priority: 2,
@@ -78,6 +97,8 @@ test("inbound dry-run classifies Overseer records, swarm episodes, echoes, prior
 
   const report = inspectBridgeExchange({ exchangeDir, agentsRoot });
   assert.equal(report.mode, "dry_run");
+  assert.equal(report.dryRun, true);
+  assert.equal(report.direction, "both");
   assert.equal(report.inbound.exists, true);
   assert.equal(report.inbound.read, 7);
   assert.equal(report.inbound.invalidJson, 1);
@@ -86,9 +107,11 @@ test("inbound dry-run classifies Overseer records, swarm episodes, echoes, prior
   assert.equal(report.inbound.skippedEcho, 1);
   assert.equal(report.inbound.rejectedPriority, 2);
   assert.equal(report.inbound.rejectedSecret, 2);
-  assert.deepEqual(report.inbound.projects, ["overseer"]);
+  assert.equal(report.inbound.rejectedProject, 0);
+  assert.deepEqual(report.inbound.projects, ["tooling"]);
   assert.deepEqual(report.inbound.agents, ["builder-1", "studio-1"]);
   assert.equal(fs.existsSync(path.join(exchangeDir, "cortex-export.jsonl")), false);
+  assert.equal(fs.existsSync(path.join(exchangeDir, DEFAULT_INBOUND_STAGED_FILENAME)), false);
 });
 
 test("outbound dry-run vs apply exports valid active CortexEngram JSONL and filters suppressed nodes", (t) => {
@@ -153,7 +176,7 @@ test("outbound dry-run vs apply exports valid active CortexEngram JSONL and filt
     "utf8",
   );
 
-  const dry = runBridgeExchange({ exchangeDir, agentsRoot, project: "overseer", apply: false });
+  const dry = runBridgeExchange({ exchangeDir, agentsRoot, project: "tooling", apply: false });
   assert.equal(dry.mode, "dry_run");
   assert.equal(dry.outbound.agentsScanned, 1);
   assert.equal(dry.outbound.nodesScanned, 5);
@@ -166,7 +189,7 @@ test("outbound dry-run vs apply exports valid active CortexEngram JSONL and filt
   assert.equal(dry.outbound.readyForApply, true);
   assert.equal(fs.existsSync(path.join(exchangeDir, "cortex-export.jsonl")), false);
 
-  const applied = runBridgeExchange({ exchangeDir, agentsRoot, project: "overseer", apply: true });
+  const applied = runBridgeExchange({ exchangeDir, agentsRoot, project: "tooling", apply: true });
   assert.equal(applied.mode, "apply");
   assert.equal(applied.outbound.wroteFile, true);
   assert.ok(applied.outbound.wroteBytes > 0);
@@ -176,7 +199,7 @@ test("outbound dry-run vs apply exports valid active CortexEngram JSONL and filt
   const { records, invalidJson } = parseJsonl(fs.readFileSync(outPath, "utf8"));
   assert.equal(invalidJson, 0);
   assert.equal(records.length, 1);
-  assert.equal(records[0].project, "overseer");
+  assert.equal(records[0].project, "tooling");
   assert.equal(records[0].agent, "overseer-abc12345");
   assert.equal(records[0].provenance, "cortex");
   assert.equal(records[0].cortex_id, "101");
@@ -187,12 +210,14 @@ test("outbound dry-run vs apply exports valid active CortexEngram JSONL and filt
   assert.match(records[0].content_sha, /^[0-9a-f]{64}$/);
 });
 
-test("auto project inference maps OmO agent slugs to Overseer project IDs when --project is omitted", (t) => {
+test("auto project inference maps OmO agent slugs to canonical Overseer project IDs and rejects unmapped slugs", (t) => {
   const { exchangeDir, agentsRoot } = makeTempFixture(t);
   const samples = [
     ["lucid-salk-7cfd8649", "Deadlock coordinate invariance note."],
+    ["simsonline-dev-11223344", "SimsOnline lot cache note."],
     ["spaces-project-tracker-ce94d6b8", "Spaces API route note."],
     ["tools-41d5763e", "Tooling workflow memory."],
+    ["xcl-ee7bd35b", "Unmapped workspace note should be rejected."],
   ];
   for (const [slug, content] of samples) {
     const dir = path.join(agentsRoot, slug, "runtime");
@@ -204,9 +229,12 @@ test("auto project inference maps OmO agent slugs to Overseer project IDs when -
     );
   }
   const report = runBridgeExchange({ exchangeDir, agentsRoot, apply: false, includeRecords: true });
-  assert.equal(report.outbound.eligible, 3);
+  assert.equal(report.outbound.eligible, 4);
+  assert.equal(report.outbound.rejectedProject, 1);
+  assert.deepEqual(report.outbound.invalidProjects, ["xcl"]);
   assert.deepEqual(report.outbound.byProject, {
     "deadlock-ai": 1,
+    simsonline: 1,
     "spaces-project-tracker": 1,
     tooling: 1,
   });
@@ -214,8 +242,326 @@ test("auto project inference maps OmO agent slugs to Overseer project IDs when -
     report.records.map((r) => [r.agent, r.project]),
     [
       ["lucid-salk-7cfd8649", "deadlock-ai"],
+      ["simsonline-dev-11223344", "simsonline"],
       ["spaces-project-tracker-ce94d6b8", "spaces-project-tracker"],
       ["tools-41d5763e", "tooling"],
     ],
   );
+  assert.equal(inferProjectFromAgentSlug("cortex-99aabbcc"), "tooling");
+  assert.equal(inferProjectFromAgentSlug("overseer-00112233"), "tooling");
+  assert.equal(inferProjectFromAgentSlug("deadlock-ai"), "deadlock-ai");
+});
+
+test("inbound mode validates canonical project IDs, blocks echo variants, deduplicates, and produces safe preview", (t) => {
+  const { exchangeDir, agentsRoot } = makeTempFixture(t);
+  const inboundPath = path.join(exchangeDir, "overseer-export.jsonl");
+  const lines = [
+    JSON.stringify({
+      project: "deadlock-ai",
+      agent: "architect",
+      provenance: "overseer",
+      priority: 1,
+      confidence: 0.9,
+      external_id: "ov:node:1",
+      content: "Deadlock Lyapunov invariant stays bounded.",
+    }),
+    JSON.stringify({
+      project: "simsonline",
+      agent: "builder",
+      provenance: "overseer:ruling",
+      priority: 2,
+      content: "SimsOnline roof mesh rebuilds on edit.",
+    }),
+    JSON.stringify({
+      project: "spaces-project-tracker",
+      agent: "reviewer",
+      provenance: "overseer",
+      source_type: "swarm_episode",
+      priority: 2,
+      content: "Swarm episode [done]: verified spaces API auth.",
+    }),
+    JSON.stringify({
+      project: "tooling",
+      agent: "lead",
+      provenance: "overseer",
+      priority: 3,
+      content: "Cortex bridge dry-run defaults to read-only.",
+    }),
+    // Duplicate of ov:node:1
+    JSON.stringify({
+      project: "deadlock-ai",
+      agent: "architect",
+      provenance: "overseer",
+      priority: 1,
+      external_id: "ov:node:1",
+      content: "Deadlock Lyapunov invariant stays bounded.",
+    }),
+    // Echo variants
+    JSON.stringify({
+      project: "tooling",
+      agent: "echo-1",
+      provenance: "cortex:omo",
+      priority: 2,
+      content: "Cortex prefixed provenance echo.",
+    }),
+    JSON.stringify({
+      project: "tooling",
+      agent: "echo-2",
+      provenance: "overseer",
+      tags: ["provenance:cortex"],
+      priority: 2,
+      content: "Tagged provenance:cortex echo.",
+    }),
+    JSON.stringify({
+      project: "tooling",
+      agent: "echo-3",
+      provenance: "overseer",
+      source: "cortex:omo:tools/42",
+      priority: 2,
+      content: "Cortex source prefix echo.",
+    }),
+    JSON.stringify({
+      project: "tooling",
+      agent: "echo-4",
+      provenance: "overseer",
+      external_id: "cortex:node:42",
+      priority: 2,
+      content: "Cortex external_id echo.",
+    }),
+    // Invalid / missing projects
+    JSON.stringify({
+      project: "overseer",
+      agent: "legacy-proj",
+      provenance: "overseer",
+      priority: 2,
+      content: "Legacy project name overseer must be rejected in favor of tooling.",
+    }),
+    JSON.stringify({
+      project: "unknown-project",
+      agent: "bad-proj",
+      provenance: "overseer",
+      priority: 2,
+      content: "Unknown project must be rejected.",
+    }),
+    JSON.stringify({
+      agent: "missing-proj",
+      provenance: "overseer",
+      priority: 2,
+      content: "Missing project ID must be rejected.",
+    }),
+    // Superseded record
+    JSON.stringify({
+      project: "tooling",
+      agent: "old-agent",
+      provenance: "overseer",
+      status: "superseded",
+      priority: 2,
+      content: "Superseded note must be skipped.",
+    }),
+  ];
+  fs.writeFileSync(inboundPath, `${lines.join("\n")}\n`, "utf8");
+
+  const report = runBridgeExchange({
+    mode: "inbound",
+    exchangeDir,
+    agentsRoot,
+    apply: false,
+    previewLimit: 2,
+    includeRecords: true,
+  });
+
+  assert.equal(report.mode, "dry_run");
+  assert.equal(report.direction, "inbound");
+  assert.equal(report.outbound, null);
+  assert.equal(report.inbound.read, 13);
+  assert.equal(report.inbound.eligible, 4);
+  assert.equal(report.inbound.swarmEpisodes, 1);
+  assert.equal(report.inbound.duplicates, 1);
+  assert.equal(report.inbound.skippedEcho, 4);
+  assert.equal(report.inbound.rejectedProject, 3);
+  assert.equal(report.inbound.skippedSuperseded, 1);
+  assert.deepEqual(report.inbound.projects, [...VALID_PROJECT_IDS]);
+  assert.deepEqual(report.inbound.invalidProjects, ["(missing)", "overseer", "unknown-project"]);
+  assert.deepEqual(report.inbound.byProject, {
+    "deadlock-ai": 1,
+    simsonline: 1,
+    "spaces-project-tracker": 1,
+    tooling: 1,
+  });
+  assert.equal(report.inbound.preview.length, 2);
+  assert.equal(report.inbound.preview[0].project, "deadlock-ai");
+  assert.equal(report.inbound.wroteFile, false);
+  assert.equal(fs.existsSync(path.join(exchangeDir, DEFAULT_INBOUND_STAGED_FILENAME)), false);
+
+  // Project filter on inbound
+  const filtered = inspectInboundExchange(inboundPath, "simsonline");
+  assert.equal(filtered.eligible, 1);
+  assert.equal(filtered.skippedProjectFilter, 4);
+  assert.deepEqual(filtered.projects, ["simsonline"]);
+
+  // Inbound --apply writes staged file in allowed temp path
+  const applied = runBridgeExchange({
+    mode: "inbound",
+    exchangeDir,
+    agentsRoot,
+    apply: true,
+  });
+  assert.equal(applied.mode, "apply");
+  assert.equal(applied.inbound.wroteFile, true);
+  const stagedPath = path.join(exchangeDir, DEFAULT_INBOUND_STAGED_FILENAME);
+  assert.equal(fs.existsSync(stagedPath), true);
+  const staged = parseJsonl(fs.readFileSync(stagedPath, "utf8"));
+  assert.equal(staged.invalidJson, 0);
+  assert.equal(staged.records.length, 4);
+  assert.equal(staged.records[1].provenance, "overseer:ruling");
+});
+
+test("project ID validation and CLI mode/project validation reject invalid values", () => {
+  for (const id of VALID_PROJECT_IDS) {
+    assert.equal(validateProjectId(id).valid, true);
+  }
+  assert.equal(validateProjectId("").valid, false);
+  assert.equal(validateProjectId("overseer").valid, false);
+  assert.equal(validateProjectId("xcl").valid, false);
+
+  assert.throws(
+    () => runBridgeExchange({ mode: "invalid-mode" }),
+    /Invalid --mode/,
+  );
+  assert.throws(
+    () => runBridgeExchange({ project: "not-a-project" }),
+    /invalid project ID/,
+  );
+});
+
+test("dry-run safety refuses --apply against C:\\ProgramData\\Overseer and non-Cortex paths", (t) => {
+  const { root, agentsRoot } = makeTempFixture(t);
+  const forbiddenServiceDir = "C:\\ProgramData\\Overseer\\cortex-exchange";
+  const forbiddenOverseerRepo = path.join(os.homedir(), "Workspace", "Tools", "overseer", "cortex-exchange");
+  const forbiddenRandom = path.join(os.homedir(), "some-unrelated-dir");
+
+  assert.equal(isCortexOwnedWritePath(forbiddenServiceDir), false);
+  assert.equal(isCortexOwnedWritePath("C:/ProgramData/Overseer/cortex-exchange"), false);
+  assert.equal(isCortexOwnedWritePath(forbiddenOverseerRepo), false);
+  assert.equal(isCortexOwnedWritePath(forbiddenRandom), false);
+  assert.equal(isCortexOwnedWritePath(path.join(root, "cortex-exchange")), true);
+  assert.equal(
+    isCortexOwnedWritePath(path.resolve(__dirname, "..", ".omo", "evidence", "overseer-bridge")),
+    true,
+  );
+
+  assert.throws(
+    () => assertCortexOwnedWritePath(forbiddenServiceDir),
+    /C:\\ProgramData\\Overseer is strictly read-only/,
+  );
+  assert.throws(
+    () => runBridgeExchange({ exchangeDir: forbiddenServiceDir, agentsRoot, apply: true }),
+    /Refusing --apply/,
+  );
+  assert.throws(
+    () => runBridgeExchange({ mode: "inbound", exchangeDir: forbiddenServiceDir, agentsRoot, apply: true }),
+    /Refusing --apply/,
+  );
+  assert.throws(
+    () => runBridgeExchange({ exchangeDir: forbiddenOverseerRepo, agentsRoot, apply: true }),
+    /Refusing --apply/,
+  );
+});
+
+test("--doctor detects Windows service vs repo-local staging divergence and reports alignment when unified", (t) => {
+  const { root } = makeTempFixture(t);
+  const overseerRepoDir = path.join(root, "overseer-repo");
+  const serviceDataDir = path.join(root, "programdata-overseer");
+  const memTomlPath = path.join(overseerRepoDir, "config", "memory.toml");
+  fs.mkdirSync(path.dirname(memTomlPath), { recursive: true });
+  fs.mkdirSync(path.join(serviceDataDir, "cortex-exchange"), { recursive: true });
+  fs.mkdirSync(path.join(overseerRepoDir, "cortex-exchange"), { recursive: true });
+
+  fs.writeFileSync(
+    memTomlPath,
+    [
+      "[cortex_sync]",
+      "enabled = true",
+      'exchange_dir = "cortex-exchange"',
+      'export_file = "overseer-export.jsonl"',
+      'import_file = "cortex-export.jsonl"',
+      "bridge_omo_memory = true",
+    ].join("\n"),
+    "utf8",
+  );
+
+  const parsed = parseMemoryTomlCortexSync(fs.readFileSync(memTomlPath, "utf8"));
+  assert.equal(parsed.enabled, true);
+  assert.equal(parsed.exchange_dir, "cortex-exchange");
+  assert.equal(parsed.export_file, "overseer-export.jsonl");
+
+  const diverged = runBridgeDoctor({
+    overseerRepoDir,
+    memoryTomlPath: memTomlPath,
+    serviceDataDir,
+    exchangeDir: path.join(overseerRepoDir, "cortex-exchange"),
+  });
+  assert.equal(diverged.mode, "doctor");
+  assert.equal(diverged.readOnly, true);
+  assert.equal(diverged.aligned, false);
+  assert.equal(diverged.status, "diverged");
+  assert.equal(diverged.memoryToml.isRelative, true);
+  assert.match(diverged.reason, /Windows service mode resolves relative exchange_dir/);
+  assert.ok(diverged.divergences.length >= 2);
+  assert.ok(diverged.fixes.some((f) => f.id === "set_cortex_env_read_only"));
+  assert.ok(diverged.fixes.some((f) => f.id === "align_memory_toml_shared_dir"));
+
+  // Now align using a single shared absolute exchange_dir
+  const sharedDir = path.join(root, "shared-exchange");
+  fs.writeFileSync(
+    memTomlPath,
+    `[cortex_sync]\nenabled = true\nexchange_dir = "${sharedDir.replace(/\\/g, "/")}"\n`,
+    "utf8",
+  );
+  const aligned = runBridgeDoctor({
+    overseerRepoDir,
+    memoryTomlPath: memTomlPath,
+    serviceDataDir,
+    exchangeDir: sharedDir,
+  });
+  assert.equal(aligned.aligned, true);
+  assert.equal(aligned.status, "aligned");
+  assert.equal(aligned.memoryToml.isRelative, false);
+  assert.equal(aligned.paths.windowsService.exchangeDir, sharedDir);
+  assert.equal(aligned.fixes[0].id, "aligned");
+});
+
+test("CLI --inbound --dry-run --json and --doctor --json run cleanly as read-only subprocesses", (t) => {
+  const { exchangeDir, agentsRoot } = makeTempFixture(t);
+  const inboundPath = path.join(exchangeDir, "overseer-export.jsonl");
+  fs.writeFileSync(
+    inboundPath,
+    `${JSON.stringify({
+      project: "tooling",
+      agent: "worker-1",
+      provenance: "overseer",
+      priority: 2,
+      content: "Subprocess CLI inbound dry-run check.",
+    })}\n`,
+    "utf8",
+  );
+
+  const inboundRaw = execFileSync(
+    process.execPath,
+    [CLI_PATH, "--inbound", "--dry-run", "--exchange-dir", exchangeDir, "--agents-root", agentsRoot, "--json"],
+    { encoding: "utf8" },
+  );
+  const inboundJson = JSON.parse(inboundRaw);
+  assert.equal(inboundJson.mode, "dry_run");
+  assert.equal(inboundJson.direction, "inbound");
+  assert.equal(inboundJson.outbound, null);
+  assert.equal(inboundJson.inbound.eligible, 1);
+  assert.equal(fs.existsSync(path.join(exchangeDir, DEFAULT_INBOUND_STAGED_FILENAME)), false);
+
+  const doctorRaw = execFileSync(process.execPath, [CLI_PATH, "--doctor", "--json"], { encoding: "utf8" });
+  const doctorJson = JSON.parse(doctorRaw);
+  assert.equal(doctorJson.mode, "doctor");
+  assert.equal(doctorJson.readOnly, true);
+  assert.ok(Array.isArray(doctorJson.fixes));
+  assert.deepEqual(doctorJson.validProjectIds, [...VALID_PROJECT_IDS]);
 });

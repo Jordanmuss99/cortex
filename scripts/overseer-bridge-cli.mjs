@@ -20,6 +20,16 @@ const __dirname = path.dirname(__filename);
 
 export const DEFAULT_EXPORT_FILENAME = "overseer-export.jsonl";
 export const DEFAULT_IMPORT_FILENAME = "cortex-export.jsonl";
+export const DEFAULT_INBOUND_STAGED_FILENAME = "overseer-inbound-staged.jsonl";
+
+export const VALID_PROJECT_IDS = Object.freeze([
+  "deadlock-ai",
+  "simsonline",
+  "spaces-project-tracker",
+  "tooling",
+]);
+export const VALID_PROJECT_SET = new Set(VALID_PROJECT_IDS);
+export const VALID_BRIDGE_MODES = Object.freeze(["both", "inbound", "outbound"]);
 
 export const BRIDGE_SECRET_PATTERNS = new RegExp(
   [
@@ -125,9 +135,13 @@ function hasAlwaysFollow(tags = []) {
   return Array.isArray(tags) && tags.some((t) => String(t).trim().toLowerCase() === "always_follow");
 }
 
-function isCortexProvenance(provenance, tags = []) {
+function isCortexProvenance(provenance, tags = [], source = "", externalId = "") {
   const lower = String(provenance || "").trim().toLowerCase();
   if (lower === "cortex" || lower.startsWith("cortex:")) return true;
+  const srcLower = String(source || "").trim().toLowerCase();
+  if (srcLower.startsWith("cortex:")) return true;
+  const extLower = String(externalId || "").trim().toLowerCase();
+  if (extLower.startsWith("cortex:")) return true;
   return (
     Array.isArray(tags) &&
     tags.some((t) => {
@@ -176,6 +190,37 @@ export function serializeJsonl(records) {
   return records.map((r) => JSON.stringify(r)).join("\n") + "\n";
 }
 
+const CORTEX_REPO_ROOT = path.resolve(__dirname, "..");
+
+function defaultCortexStagingDir() {
+  if (process.env.CORTEX_BRIDGE_STAGING_DIR) {
+    return path.resolve(process.env.CORTEX_BRIDGE_STAGING_DIR);
+  }
+  return path.join(CORTEX_REPO_ROOT, ".omo", "evidence", "overseer-bridge");
+}
+
+function defaultOverseerRepoDir() {
+  if (process.env.CORTEX_OVERSEER_REPO_DIR) {
+    return path.resolve(process.env.CORTEX_OVERSEER_REPO_DIR);
+  }
+  const sibling = path.resolve(CORTEX_REPO_ROOT, "..", "overseer");
+  if (fs.existsSync(path.join(sibling, "config", "memory.toml"))) {
+    return sibling;
+  }
+  const workspaceFallback = path.join(os.homedir(), "Workspace", "Tools", "overseer");
+  if (fs.existsSync(path.join(workspaceFallback, "config", "memory.toml"))) {
+    return workspaceFallback;
+  }
+  return sibling;
+}
+
+function defaultServiceDataDir() {
+  if (process.env.CORTEX_OVERSEER_SERVICE_DATA_DIR) {
+    return path.resolve(process.env.CORTEX_OVERSEER_SERVICE_DATA_DIR);
+  }
+  return path.join(process.env.ProgramData || "C:\\ProgramData", "Overseer");
+}
+
 function defaultExchangeDir() {
   if (process.env.CORTEX_OVERSEER_EXCHANGE_DIR) {
     return path.resolve(process.env.CORTEX_OVERSEER_EXCHANGE_DIR);
@@ -188,6 +233,61 @@ function defaultAgentsRoot() {
     return path.resolve(process.env.CORTEX_OMO_AGENTS_ROOT);
   }
   return path.join(os.homedir(), ".omo", "memory", "agents");
+}
+
+function normalizeForCompare(p) {
+  const resolved = path.resolve(String(p || ""));
+  const slashed = resolved.replace(/\\/g, "/").replace(/\/+$/, "");
+  return process.platform === "win32" ? slashed.toLowerCase() : slashed;
+}
+
+function isSubpath(parentDir, targetPath) {
+  const parentNorm = normalizeForCompare(parentDir);
+  const targetNorm = normalizeForCompare(targetPath);
+  return targetNorm === parentNorm || targetNorm.startsWith(`${parentNorm}/`);
+}
+
+function isProgramDataOverseerPath(targetPath) {
+  const raw = String(targetPath || "").replace(/\\/g, "/");
+  if (/(?:^|\/|:)programdata\/overseer(?:\/|$)/i.test(raw)) return true;
+  const svcDir = defaultServiceDataDir();
+  if (isSubpath(svcDir, targetPath)) return true;
+  const canonicalSvc = "C:\\ProgramData\\Overseer";
+  return isSubpath(canonicalSvc, targetPath);
+}
+
+export function isCortexOwnedWritePath(targetPath) {
+  if (!targetPath || typeof targetPath !== "string") return false;
+  const resolved = path.resolve(targetPath);
+  if (isProgramDataOverseerPath(resolved)) return false;
+
+  const overseerSibling = path.resolve(CORTEX_REPO_ROOT, "..", "overseer");
+  const overseerWorkspace = path.join(os.homedir(), "Workspace", "Tools", "overseer");
+  if (isSubpath(overseerSibling, resolved) || isSubpath(overseerWorkspace, resolved)) {
+    return false;
+  }
+
+  const gitDir = path.join(CORTEX_REPO_ROOT, ".git");
+  if (isSubpath(gitDir, resolved)) return false;
+
+  if (isSubpath(CORTEX_REPO_ROOT, resolved)) return true;
+  if (isSubpath(os.tmpdir(), resolved)) return true;
+  return false;
+}
+
+export function assertCortexOwnedWritePath(targetPath) {
+  const resolved = path.resolve(String(targetPath || ""));
+  if (isProgramDataOverseerPath(resolved)) {
+    throw new Error(
+      `Refusing --apply write to forbidden Overseer service path "${resolved}" (C:\\ProgramData\\Overseer is strictly read-only for Cortex CLI). Use --dry-run or omit --exchange-dir to stage under Cortex-owned "${defaultCortexStagingDir()}".`,
+    );
+  }
+  if (!isCortexOwnedWritePath(resolved)) {
+    throw new Error(
+      `Refusing --apply write outside Cortex-owned paths: "${resolved}". Allowed roots: "${CORTEX_REPO_ROOT}" (e.g. .omo/evidence/overseer-bridge) or temp test directories.`,
+    );
+  }
+  return resolved;
 }
 
 function writeFileAtomic(targetPath, content) {
@@ -203,6 +303,21 @@ function writeFileAtomic(targetPath, content) {
   } finally {
     fs.rmSync(tmpPath, { force: true });
   }
+}
+
+export function validateProjectId(rawProject) {
+  const trimmed = typeof rawProject === "string" ? rawProject.trim() : "";
+  if (!trimmed) {
+    return { valid: false, project: "", reason: "missing project ID" };
+  }
+  if (!VALID_PROJECT_SET.has(trimmed)) {
+    return {
+      valid: false,
+      project: trimmed,
+      reason: `invalid project ID "${trimmed}" (valid: ${VALID_PROJECT_IDS.join(", ")})`,
+    };
+  }
+  return { valid: true, project: trimmed };
 }
 
 const OMO_AGENT_PROJECT_MAP = {
@@ -224,6 +339,11 @@ export function inferProjectFromAgentSlug(slug) {
   if (Object.hasOwn(OMO_AGENT_PROJECT_MAP, base)) {
     return OMO_AGENT_PROJECT_MAP[base];
   }
+  for (const [prefix, canonical] of Object.entries(OMO_AGENT_PROJECT_MAP)) {
+    if (base.startsWith(`${prefix}-`)) {
+      return canonical;
+    }
+  }
   return base;
 }
 
@@ -240,7 +360,7 @@ export function buildOutboundRecord(slug, node, { project, nowIso } = {}) {
     (projectTag ? projectTag.slice("project:".length).trim() : "") ||
     (typeof node.project === "string" && node.project.trim() ? node.project.trim() : "") ||
     inferProjectFromAgentSlug(slug) ||
-    "overseer";
+    "";
   const publicTags = rawTags.filter(
     (t) =>
       !t.startsWith("provenance:") &&
@@ -286,22 +406,57 @@ export function buildOutboundRecord(slug, node, { project, nowIso } = {}) {
   return record;
 }
 
-function inspectInboundExchange(exportFilePath, projectFilter) {
+function clipExcerpt(text, maxLen = 120) {
+  const collapsed = String(text || "").trim().replace(/\s+/g, " ");
+  if (collapsed.length <= maxLen) return collapsed;
+  return `${collapsed.slice(0, maxLen - 3)}...`;
+}
+
+function normalizeOverseerProvenance(raw) {
+  const trimmed = String(raw || "").trim();
+  if (!trimmed) return "overseer";
+  const lower = trimmed.toLowerCase();
+  if (lower === "overseer") return "overseer";
+  if (lower.startsWith("overseer:")) {
+    const suffix = trimmed.slice("overseer:".length).trim();
+    return suffix ? `overseer:${suffix}` : "overseer";
+  }
+  return `overseer:${trimmed}`;
+}
+
+export function inspectInboundExchange(exportFilePath, projectFilter, options = {}) {
   const exists = fs.existsSync(exportFilePath);
+  const limit = Number.isInteger(options.limit) && options.limit > 0 ? options.limit : 0;
+  const previewLimit = Number.isInteger(options.previewLimit) && options.previewLimit >= 0 ? options.previewLimit : 10;
+  const validateProjects = options.validateProjects !== false;
+  const includeRecords = Boolean(options.includeRecords);
+
   const result = {
     path: exportFilePath,
     exists,
     read: 0,
     eligible: 0,
     swarmEpisodes: 0,
+    duplicates: 0,
+    skippedEmpty: 0,
+    skippedSuperseded: 0,
     skippedEcho: 0,
     rejectedPriority: 0,
     rejectedSecret: 0,
+    rejectedProject: 0,
     skippedProjectFilter: 0,
     invalidJson: 0,
+    truncatedByLimit: false,
     projects: [],
+    invalidProjects: [],
+    byProject: {},
     agents: [],
+    preview: [],
+    skippedItems: [],
   };
+  if (includeRecords) {
+    result.records = [];
+  }
   if (!exists) return result;
 
   const text = fs.readFileSync(exportFilePath, "utf8");
@@ -310,42 +465,172 @@ function inspectInboundExchange(exportFilePath, projectFilter) {
   result.read = records.length;
 
   const projects = new Set();
+  const invalidProjects = new Set();
   const agents = new Set();
-  for (const rec of records) {
+  const seenBatchKeys = new Set();
+  const nowIso = new Date().toISOString();
+
+  const recordSkip = (idx, reason, rec, safeExcerpt) => {
+    if (result.skippedItems.length >= 25) return;
+    result.skippedItems.push({
+      recordIndex: idx + 1,
+      reason,
+      project: typeof rec?.project === "string" && rec.project.trim() ? rec.project.trim() : "(missing)",
+      agent: String(rec?.agent || rec?.agent_id || "").trim() || "(unknown)",
+      excerpt: safeExcerpt,
+    });
+  };
+
+  for (let i = 0; i < records.length; i++) {
+    const rec = records[i];
     const tags = [
-      ...(Array.isArray(rec.tags) ? rec.tags : []),
-      ...(Array.isArray(rec.semantic_tags) ? rec.semantic_tags : []),
+      ...(Array.isArray(rec.tags) ? rec.tags.map(String) : []),
+      ...(Array.isArray(rec.semantic_tags) ? rec.semantic_tags.map(String) : []),
     ];
-    if (isCortexProvenance(rec.provenance, tags)) {
+    if (isCortexProvenance(rec.provenance, tags, rec.source, rec.external_id)) {
       result.skippedEcho++;
+      recordSkip(i, "originated from Cortex (echo prevented)", rec, clipExcerpt(rec.content));
       continue;
     }
-    const priority = Number(rec.priority ?? 2);
-    if (!Number.isFinite(priority) || priority <= 0 || priority >= 4 || hasAlwaysFollow(tags)) {
+
+    const status = String(rec.status || "active").trim().toLowerCase();
+    const validUntil = rec.valid_until != null ? String(rec.valid_until).trim() : "";
+    if (status === "superseded" || status === "deleted" || validUntil) {
+      result.skippedSuperseded++;
+      recordSkip(i, `non-active status (${status || "valid_until"})`, rec, clipExcerpt(rec.content));
+      continue;
+    }
+
+    const priority = rec.priority == null ? 2 : Number(rec.priority);
+    if (!Number.isInteger(priority) || priority <= 0 || priority >= 4 || hasAlwaysFollow(tags)) {
       result.rejectedPriority++;
+      recordSkip(i, hasAlwaysFollow(tags) ? "always_follow stays local" : `priority P${priority} rejected`, rec, clipExcerpt(rec.content));
       continue;
     }
-    if (typeof rec.content !== "string" || !rec.content.trim() || containsSecretPayload(rec)) {
+
+    const content = typeof rec.content === "string" ? rec.content.trim() : "";
+    if (!content) {
+      result.skippedEmpty++;
+      recordSkip(i, "empty content", rec, "");
+      continue;
+    }
+
+    if (containsSecretPayload(rec)) {
       result.rejectedSecret++;
+      recordSkip(i, "secret or credential filename blocked", rec, "[redacted secret payload]");
       continue;
     }
-    const recProject = String(rec.project || "").trim() || "overseer";
+
+    const rawProject = typeof rec.project === "string" ? rec.project.trim() : "";
+    let recProject = rawProject;
+    if (validateProjects) {
+      const projCheck = validateProjectId(rawProject);
+      if (!projCheck.valid) {
+        result.rejectedProject++;
+        invalidProjects.add(projCheck.project || "(missing)");
+        recordSkip(i, projCheck.reason, rec, clipExcerpt(content));
+        continue;
+      }
+      recProject = projCheck.project;
+    } else if (!recProject) {
+      result.rejectedProject++;
+      invalidProjects.add("(missing)");
+      recordSkip(i, "missing project ID", rec, clipExcerpt(content));
+      continue;
+    }
+
     if (projectFilter && recProject !== projectFilter) {
       result.skippedProjectFilter++;
       continue;
     }
+
+    const agent = String(rec.agent || rec.agent_id || "").trim() || "overseer";
+    const contentSha = computeContentSha(content);
+    const externalId = typeof rec.external_id === "string" && rec.external_id.trim() ? rec.external_id.trim() : undefined;
+    const shaKey = `${recProject}::${agent}::sha::${contentSha}`;
+    const extKey = externalId ? `${recProject}::${agent}::ext::${externalId}` : null;
+    if (seenBatchKeys.has(shaKey) || (extKey && seenBatchKeys.has(extKey))) {
+      result.duplicates++;
+      recordSkip(i, "duplicate record in batch", rec, clipExcerpt(content));
+      continue;
+    }
+    seenBatchKeys.add(shaKey);
+    if (extKey) seenBatchKeys.add(extKey);
+
+    if (limit > 0 && result.eligible >= limit) {
+      result.truncatedByLimit = true;
+      break;
+    }
+
+    const isSwarmEpisode =
+      rec.source_type === "swarm_episode" ||
+      tags.some((t) => t.trim().toLowerCase() === "swarm_episode") ||
+      (/\[done\]/i.test(content) && /\bswarm\b/i.test(content));
+
     result.eligible++;
-    if (rec.source_type === "swarm_episode") result.swarmEpisodes++;
+    if (isSwarmEpisode) result.swarmEpisodes++;
     projects.add(recProject);
-    const agent = String(rec.agent || rec.agent_id || "").trim();
-    if (agent) agents.add(agent);
+    result.byProject[recProject] = (result.byProject[recProject] || 0) + 1;
+    agents.add(agent);
+
+    const rawConf = Number(rec.confidence ?? rec.resonance ?? 0.65);
+    const normalizedConfidence = Number(
+      Math.min(1.0, Math.max(0.05, Number.isFinite(rawConf) ? (rawConf > 1.0 ? rawConf / 10.0 : rawConf) : 0.65)).toFixed(4),
+    );
+    const sourceType = isSwarmEpisode
+      ? "swarm_episode"
+      : String(rec.source_type || "overseer_note").trim() || "overseer_note";
+
+    if (result.preview.length < previewLimit) {
+      result.preview.push({
+        project: recProject,
+        agent,
+        provenance: normalizeOverseerProvenance(rec.provenance),
+        source_type: sourceType,
+        priority,
+        confidence: normalizedConfidence,
+        external_id: externalId ?? null,
+        content_sha: contentSha,
+        excerpt: clipExcerpt(content),
+      });
+    }
+
+    if (includeRecords) {
+      const normalized = {
+        project: recProject,
+        agent,
+        provenance: normalizeOverseerProvenance(rec.provenance),
+        external_id: externalId,
+        content,
+        content_sha: contentSha,
+        summary: typeof rec.summary === "string" && rec.summary.trim() ? rec.summary.trim() : undefined,
+        source: typeof rec.source === "string" && rec.source.trim() ? rec.source.trim() : `overseer:${recProject}/${externalId ?? contentSha.slice(0, 16)}`,
+        source_type: sourceType,
+        chunk_index: Number.isInteger(rec.chunk_index) ? rec.chunk_index : 0,
+        priority,
+        resonance: normalizedConfidence,
+        confidence: normalizedConfidence,
+        entities: Array.isArray(rec.entities) ? rec.entities.map(String) : [],
+        tags: tags.filter((t) => !t.toLowerCase().startsWith("provenance:")),
+        status: "active",
+        created_at: toIso(rec.created_at) || nowIso,
+      };
+      const validFrom = toIso(rec.valid_from);
+      if (validFrom) normalized.valid_from = validFrom;
+      if (rec.worktree && typeof rec.worktree === "object") normalized.worktree = rec.worktree;
+      if (typeof rec.session === "string" && rec.session.trim()) normalized.session = rec.session.trim();
+      if (typeof rec.prompt_uuid === "string" && rec.prompt_uuid.trim()) normalized.prompt_uuid = rec.prompt_uuid.trim();
+      result.records.push(normalized);
+    }
   }
+
   result.projects = Array.from(projects).sort();
+  result.invalidProjects = Array.from(invalidProjects).sort();
   result.agents = Array.from(agents).sort();
   return result;
 }
 
-function collectOutboundOmONodes({ agentsRoot, agentFilter, project, limit }) {
+function collectOutboundOmONodes({ agentsRoot, agentFilter, project, projectFilter, limit, validateProjects = true }) {
   const rootExists = fs.existsSync(agentsRoot);
   const summary = {
     agentsRoot,
@@ -358,8 +643,11 @@ function collectOutboundOmONodes({ agentsRoot, agentFilter, project, limit }) {
     skippedEcho: 0,
     rejectedPriority: 0,
     rejectedSecret: 0,
+    rejectedProject: 0,
+    skippedProjectFilter: 0,
     truncatedByLimit: false,
     unreadableFiles: [],
+    invalidProjects: [],
     agentsWithEligible: [],
     byProject: {},
     records: [],
@@ -373,6 +661,7 @@ function collectOutboundOmONodes({ agentsRoot, agentFilter, project, limit }) {
     .sort();
 
   const seenContentSha = new Set();
+  const invalidProjects = new Set();
   const nowIso = new Date().toISOString();
 
   for (const slug of dirs) {
@@ -435,7 +724,7 @@ function collectOutboundOmONodes({ agentsRoot, agentFilter, project, limit }) {
       }
 
       const priority = Number(node.priority ?? 2);
-      if (!Number.isFinite(priority) || priority <= 0 || priority >= 4 || hasAlwaysFollow(tags)) {
+      if (!Number.isInteger(priority) || priority <= 0 || priority >= 4 || hasAlwaysFollow(tags)) {
         summary.rejectedPriority++;
         continue;
       }
@@ -446,6 +735,19 @@ function collectOutboundOmONodes({ agentsRoot, agentFilter, project, limit }) {
       }
 
       const rec = buildOutboundRecord(slug, node, { project, nowIso });
+      if (validateProjects) {
+        const projCheck = validateProjectId(rec.project);
+        if (!projCheck.valid) {
+          summary.rejectedProject++;
+          invalidProjects.add(projCheck.project || "(missing)");
+          continue;
+        }
+      }
+      if (projectFilter && rec.project !== projectFilter) {
+        summary.skippedProjectFilter++;
+        continue;
+      }
+
       const dedupKey = `${slug}:${rec.content_sha}`;
       if (seenContentSha.has(dedupKey)) continue;
       seenContentSha.add(dedupKey);
@@ -466,59 +768,337 @@ function collectOutboundOmONodes({ agentsRoot, agentFilter, project, limit }) {
     if (summary.truncatedByLimit) break;
   }
 
+  summary.invalidProjects = Array.from(invalidProjects).sort();
   return summary;
 }
 
+export function parseMemoryTomlCortexSync(tomlText) {
+  const result = {
+    enabled: null,
+    auto_pull_on_session_start: null,
+    auto_push_approved: null,
+    exchange_dir: null,
+    export_file: null,
+    import_file: null,
+    sync_interval_minutes: null,
+    bridge_omo_memory: null,
+  };
+  let inSection = false;
+  for (const rawLine of String(tomlText || "").split(/\r?\n/)) {
+    const noComment = rawLine.replace(/#.*$/, "").trim();
+    if (!noComment) continue;
+    const secMatch = noComment.match(/^\[([^\]]+)\]$/);
+    if (secMatch) {
+      inSection = secMatch[1].trim() === "cortex_sync";
+      continue;
+    }
+    if (!inSection) continue;
+    const kv = noComment.match(/^([A-Za-z0-9_]+)\s*=\s*(.+)$/);
+    if (!kv) continue;
+    const key = kv[1].trim();
+    const rawVal = kv[2].trim();
+    if (!Object.hasOwn(result, key)) continue;
+    if (rawVal === "true") result[key] = true;
+    else if (rawVal === "false") result[key] = false;
+    else if (/^\d+$/.test(rawVal)) result[key] = parseInt(rawVal, 10);
+    else {
+      const strMatch = rawVal.match(/^"(.*)"$/) || rawVal.match(/^'(.*)'$/);
+      if (strMatch) result[key] = strMatch[1];
+    }
+  }
+  return result;
+}
+
+export function runBridgeDoctor(options = {}) {
+  const overseerRepoDir = path.resolve(options.overseerRepoDir || defaultOverseerRepoDir());
+  const memoryTomlPath = path.resolve(
+    options.memoryTomlPath || path.join(overseerRepoDir, "config", "memory.toml"),
+  );
+  const serviceDataDir = path.resolve(options.serviceDataDir || defaultServiceDataDir());
+  const cortexCliDefaultDir = path.resolve(options.exchangeDir || defaultExchangeDir());
+  const cortexApplyStagingDir = path.resolve(options.applyDir || defaultCortexStagingDir());
+
+  const memoryTomlExists = fs.existsSync(memoryTomlPath);
+  let parsed = parseMemoryTomlCortexSync("");
+  if (memoryTomlExists) {
+    parsed = parseMemoryTomlCortexSync(fs.readFileSync(memoryTomlPath, "utf8"));
+  }
+
+  const exchangeDirRaw = parsed.exchange_dir;
+  const exportFile = parsed.export_file || DEFAULT_EXPORT_FILENAME;
+  const importFile = parsed.import_file || DEFAULT_IMPORT_FILENAME;
+  const isRelative = exchangeDirRaw ? !path.isAbsolute(exchangeDirRaw) : null;
+
+  const serviceDefaultExchangeDir = path.join(serviceDataDir, "cortex-exchange");
+  const serviceResolvedExchangeDir = exchangeDirRaw
+    ? (path.isAbsolute(exchangeDirRaw) ? path.resolve(exchangeDirRaw) : path.join(serviceDataDir, exchangeDirRaw))
+    : serviceDefaultExchangeDir;
+  const repoLocalStagingDir = path.join(overseerRepoDir, "cortex-exchange");
+  const repoLocalResolvedFromToml = exchangeDirRaw
+    ? (path.isAbsolute(exchangeDirRaw) ? path.resolve(exchangeDirRaw) : path.join(overseerRepoDir, exchangeDirRaw))
+    : repoLocalStagingDir;
+
+  const svcNorm = normalizeForCompare(serviceResolvedExchangeDir);
+  const repoNorm = normalizeForCompare(repoLocalStagingDir);
+  const repoTomlNorm = normalizeForCompare(repoLocalResolvedFromToml);
+  const cliNorm = normalizeForCompare(cortexCliDefaultDir);
+  const svcVsRepoDiverge = svcNorm !== repoTomlNorm;
+  const svcVsCliDiverge = svcNorm !== cliNorm;
+  const repoVsCliDiverge = repoNorm !== cliNorm;
+  const isWorktreeRelativeMismatch = !process.env.CORTEX_OVERSEER_EXCHANGE_DIR && !options.exchangeDir && repoVsCliDiverge;
+
+  const divergences = [];
+  if (!memoryTomlExists) {
+    divergences.push(`memory.toml not found at ${memoryTomlPath}`);
+  } else if (!exchangeDirRaw) {
+    divergences.push(`memory.toml [cortex_sync].exchange_dir is unset; live Overseer sync requires an explicit exchange_dir`);
+  } else if (isRelative) {
+    divergences.push(
+      `memory.toml sets relative exchange_dir="${exchangeDirRaw}": Windows service mode (ov-daemon-memory) joins data_dir (${serviceDataDir}) -> "${serviceResolvedExchangeDir}", whereas repo-local staging uses "${repoLocalStagingDir}".`,
+    );
+  }
+  if (svcVsCliDiverge) {
+    divergences.push(
+      `Cortex CLI/dashboard default (${cortexCliDefaultDir}) differs from Windows service path (${serviceResolvedExchangeDir}).`,
+    );
+  }
+  if (isWorktreeRelativeMismatch) {
+    divergences.push(
+      `Running inside an isolated Cortex worktree shifts relative "../../overseer/cortex-exchange" to "${cortexCliDefaultDir}" instead of "${repoLocalStagingDir}".`,
+    );
+  }
+
+  const aligned = memoryTomlExists && Boolean(exchangeDirRaw) && !svcVsRepoDiverge && !svcVsCliDiverge;
+
+  const fixes = [];
+  if (svcVsRepoDiverge || svcVsCliDiverge) {
+    fixes.push({
+      id: "set_cortex_env_read_only",
+      title: "Point Cortex read-only inspection & dashboard to Windows service exchange dir",
+      detail: `Set CORTEX_OVERSEER_EXCHANGE_DIR="${serviceResolvedExchangeDir}" (or pass --exchange-dir "${serviceResolvedExchangeDir}" with --dry-run / --mode inbound) so Cortex reads the live service's ${exportFile}. Never pass --apply against C:\\ProgramData\\Overseer.`,
+    });
+    fixes.push({
+      id: "align_memory_toml_shared_dir",
+      title: "Configure a single shared absolute exchange_dir in Overseer memory.toml",
+      detail: `Set an explicit absolute [cortex_sync].exchange_dir in C:\\ProgramData\\Overseer\\memory.toml (and Tools/overseer/config/memory.toml for repo parity) pointing to a shared folder outside ProgramData (for example a dedicated shared exchange path or Cortex staging), and set CORTEX_OVERSEER_EXCHANGE_DIR to that exact same path.`,
+    });
+  }
+  if (isWorktreeRelativeMismatch) {
+    fixes.push({
+      id: "pass_exchange_dir_in_worktree",
+      title: "Pass --exchange-dir explicitly from git worktrees",
+      detail: `In worktrees, always pass --exchange-dir "${repoLocalStagingDir}" (or "${serviceResolvedExchangeDir}") for --dry-run, and use --apply only with Cortex-owned paths such as "${cortexApplyStagingDir}".`,
+    });
+  }
+  if (fixes.length === 0) {
+    fixes.push({
+      id: "aligned",
+      title: "Paths are aligned",
+      detail: `Overseer service, memory.toml, and Cortex exchange_dir all resolve to "${serviceResolvedExchangeDir}".`,
+    });
+  }
+
+  const inspectDirFiles = (dir) => ({
+    exists: fs.existsSync(dir),
+    exportFileExists: fs.existsSync(path.join(dir, exportFile)),
+    importFileExists: fs.existsSync(path.join(dir, importFile)),
+  });
+
+  return {
+    mode: "doctor",
+    readOnly: true,
+    checkedAt: new Date().toISOString(),
+    aligned,
+    status: aligned ? "aligned" : "diverged",
+    reason: isRelative
+      ? `Windows service mode resolves relative exchange_dir="${exchangeDirRaw}" against service data_dir (${serviceDataDir} -> ${serviceResolvedExchangeDir}), while repo-local staging resolves relative to the Overseer repo (${repoLocalStagingDir}).`
+      : `Service resolved path (${serviceResolvedExchangeDir}), repo-local staging (${repoLocalStagingDir}), and Cortex CLI default (${cortexCliDefaultDir}) comparison.`,
+    divergences,
+    memoryToml: {
+      path: memoryTomlPath,
+      exists: memoryTomlExists,
+      enabled: parsed.enabled,
+      exchangeDirRaw,
+      isRelative,
+      exportFile,
+      importFile,
+      autoPullOnSessionStart: parsed.auto_pull_on_session_start,
+      autoPushApproved: parsed.auto_push_approved,
+      bridgeOmoMemory: parsed.bridge_omo_memory,
+      syncIntervalMinutes: parsed.sync_interval_minutes,
+    },
+    paths: {
+      windowsService: {
+        dataDir: serviceDataDir,
+        exchangeDir: serviceResolvedExchangeDir,
+        defaultRelativeTarget: serviceDefaultExchangeDir,
+        ...inspectDirFiles(serviceResolvedExchangeDir),
+      },
+      repoLocalStaging: {
+        overseerRepoDir,
+        exchangeDir: repoLocalStagingDir,
+        resolvedFromToml: repoLocalResolvedFromToml,
+        ...inspectDirFiles(repoLocalStagingDir),
+      },
+      cortexCliDefault: {
+        exchangeDir: cortexCliDefaultDir,
+        envOverride: process.env.CORTEX_OVERSEER_EXCHANGE_DIR || null,
+        isWorktreeRelativeMismatch,
+        ...inspectDirFiles(cortexCliDefaultDir),
+      },
+      cortexOwnedApplyStaging: {
+        exchangeDir: cortexApplyStagingDir,
+        exists: fs.existsSync(cortexApplyStagingDir),
+      },
+    },
+    fixes,
+    validProjectIds: [...VALID_PROJECT_IDS],
+  };
+}
+
+function resolveBridgeMode(options = {}) {
+  const rawMode = typeof options.mode === "string" ? options.mode.trim().toLowerCase() : "";
+  if (rawMode) {
+    if (!VALID_BRIDGE_MODES.includes(rawMode)) {
+      throw new Error(`Invalid --mode "${options.mode}". Expected one of: ${VALID_BRIDGE_MODES.join(", ")}`);
+    }
+    return rawMode;
+  }
+  if (options.inbound && options.outbound) return "both";
+  if (options.inbound) return "inbound";
+  if (options.outbound) return "outbound";
+  return "both";
+}
+
 export function runBridgeExchange(options = {}) {
+  if (options.doctor) {
+    return runBridgeDoctor(options);
+  }
+
+  const direction = resolveBridgeMode(options);
   const apply = Boolean(options.apply);
-  const exchangeDir = path.resolve(options.exchangeDir || defaultExchangeDir());
+  const hasExplicitExchangeDir = typeof options.exchangeDir === "string" && options.exchangeDir.trim().length > 0;
+  const exchangeDir = path.resolve(hasExplicitExchangeDir ? options.exchangeDir : defaultExchangeDir());
+  const applyDir = path.resolve(
+    options.applyDir || (hasExplicitExchangeDir ? exchangeDir : defaultCortexStagingDir()),
+  );
   const agentsRoot = path.resolve(options.agentsRoot || defaultAgentsRoot());
   const exportFile = options.exportFile || DEFAULT_EXPORT_FILENAME;
   const importFile = options.importFile || DEFAULT_IMPORT_FILENAME;
-  const projectFilter = typeof options.projectFilter === "string" ? options.projectFilter.trim() : "";
-  const outboundProject =
-    typeof options.project === "string" && options.project.trim() ? options.project.trim() : undefined;
-  const agentFilter = typeof options.agent === "string" && options.agent.trim() ? options.agent.trim() : "all";
-  const limit = Number.isInteger(options.limit) && options.limit > 0 ? options.limit : 5000;
+  const inboundStagedFile = options.inboundStagedFile || DEFAULT_INBOUND_STAGED_FILENAME;
+  const validateProjects = options.validateProjects !== false;
 
-  const inboundPath = path.join(exchangeDir, exportFile);
-  const outboundPath = path.join(exchangeDir, importFile);
-
-  const inbound = inspectInboundExchange(inboundPath, projectFilter || null);
-  const outboundDetail = collectOutboundOmONodes({
-    agentsRoot,
-    agentFilter,
-    project: outboundProject,
-    limit,
-  });
-
-  let wroteFile = false;
-  let wroteBytes = 0;
-  if (apply) {
-    const jsonl = serializeJsonl(outboundDetail.records);
-    writeFileAtomic(outboundPath, jsonl);
-    wroteFile = true;
-    wroteBytes = Buffer.byteLength(jsonl, "utf8");
+  const rawProject = typeof options.project === "string" ? options.project.trim() : "";
+  if (rawProject && validateProjects) {
+    const check = validateProjectId(rawProject);
+    if (!check.valid) {
+      throw new Error(check.reason);
+    }
+  }
+  const outboundProject = rawProject || undefined;
+  const projectFilter =
+    typeof options.projectFilter === "string" && options.projectFilter.trim()
+      ? options.projectFilter.trim()
+      : rawProject;
+  if (projectFilter && validateProjects) {
+    const check = validateProjectId(projectFilter);
+    if (!check.valid) {
+      throw new Error(check.reason);
+    }
   }
 
-  const { records, ...outboundSummary } = outboundDetail;
+  const agentFilter = typeof options.agent === "string" && options.agent.trim() ? options.agent.trim() : "all";
+  const limit = Number.isInteger(options.limit) && options.limit > 0 ? options.limit : 5000;
+  const previewLimit = Number.isInteger(options.previewLimit) && options.previewLimit >= 0 ? options.previewLimit : 10;
+
+  if (apply) {
+    assertCortexOwnedWritePath(applyDir);
+  }
+
+  const runInbound = direction === "both" || direction === "inbound";
+  const runOutbound = direction === "both" || direction === "outbound";
+
+  const inboundSourcePath = path.join(exchangeDir, exportFile);
+  const inboundTargetPath = path.join(applyDir, inboundStagedFile);
+  const outboundTargetPath = path.join(applyDir, importFile);
+
+  let inbound = null;
+  let inboundRecords = [];
+  if (runInbound) {
+    const inboundDetail = inspectInboundExchange(inboundSourcePath, projectFilter || null, {
+      limit,
+      previewLimit,
+      validateProjects,
+      includeRecords: Boolean(options.includeRecords || apply),
+    });
+    const { records: inRecs, ...inboundSummary } = inboundDetail;
+    inboundRecords = inRecs || [];
+    let inboundWroteFile = false;
+    let inboundWroteBytes = 0;
+    if (apply && inboundSummary.exists) {
+      assertCortexOwnedWritePath(inboundTargetPath);
+      const inboundJsonl = serializeJsonl(inboundRecords);
+      writeFileAtomic(inboundTargetPath, inboundJsonl);
+      inboundWroteFile = true;
+      inboundWroteBytes = Buffer.byteLength(inboundJsonl, "utf8");
+    }
+    inbound = {
+      ...inboundSummary,
+      targetPath: inboundTargetPath,
+      targetExists: fs.existsSync(inboundTargetPath),
+      wroteFile: inboundWroteFile,
+      wroteBytes: inboundWroteBytes,
+      readyForApply: !apply && inboundSummary.eligible > 0,
+    };
+  }
+
+  let outbound = null;
+  let outboundRecords = [];
+  if (runOutbound) {
+    const outboundDetail = collectOutboundOmONodes({
+      agentsRoot,
+      agentFilter,
+      project: outboundProject,
+      projectFilter: projectFilter || null,
+      limit,
+      validateProjects,
+    });
+    const { records: outRecs, ...outboundSummary } = outboundDetail;
+    outboundRecords = outRecs;
+    let outboundWroteFile = false;
+    let outboundWroteBytes = 0;
+    if (apply) {
+      assertCortexOwnedWritePath(outboundTargetPath);
+      const outboundJsonl = serializeJsonl(outboundRecords);
+      writeFileAtomic(outboundTargetPath, outboundJsonl);
+      outboundWroteFile = true;
+      outboundWroteBytes = Buffer.byteLength(outboundJsonl, "utf8");
+    }
+    outbound = {
+      ...outboundSummary,
+      targetPath: outboundTargetPath,
+      targetExists: fs.existsSync(outboundTargetPath),
+      wroteFile: outboundWroteFile,
+      wroteBytes: outboundWroteBytes,
+      readyForApply: !apply && outboundSummary.eligible > 0,
+    };
+  }
+
   const result = {
     mode: apply ? "apply" : "dry_run",
+    direction,
+    dryRun: !apply,
     checkedAt: new Date().toISOString(),
     exchangeDir,
     exchangeDirExists: fs.existsSync(exchangeDir),
+    applyDir,
+    validProjectIds: [...VALID_PROJECT_IDS],
     inbound,
-    outbound: {
-      ...outboundSummary,
-      targetPath: outboundPath,
-      targetExists: fs.existsSync(outboundPath),
-      wroteFile,
-      wroteBytes,
-      readyForApply: !apply && outboundSummary.eligible > 0,
-    },
+    outbound,
   };
   if (options.includeRecords) {
-    result.records = records;
+    if (runOutbound) result.records = outboundRecords;
+    if (runInbound) result.inboundRecords = inboundRecords;
   }
   return result;
 }
@@ -529,29 +1109,125 @@ export function inspectBridgeExchange(options = {}) {
 
 function parseCliArgs(argv) {
   const opts = { apply: false, json: false };
+  const requireNext = (flag, i) => {
+    if (i + 1 >= argv.length) {
+      throw new Error(`Missing value for ${flag}`);
+    }
+    return argv[i + 1];
+  };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     if (arg === "--apply") opts.apply = true;
     else if (arg === "--dry-run") opts.apply = false;
+    else if (arg === "--doctor") opts.doctor = true;
+    else if (arg === "--inbound") opts.inbound = true;
+    else if (arg === "--outbound") opts.outbound = true;
+    else if (arg === "--mode") {
+      opts.mode = requireNext(arg, i);
+      i++;
+    } else if (arg.startsWith("--mode=")) opts.mode = arg.slice("--mode=".length);
     else if (arg === "--json") opts.json = true;
-    else if (arg === "--exchange-dir" && argv[i + 1]) opts.exchangeDir = argv[++i];
-    else if (arg === "--agents-root" && argv[i + 1]) opts.agentsRoot = argv[++i];
-    else if (arg === "--project" && argv[i + 1]) opts.project = argv[++i];
-    else if (arg === "--agent" && argv[i + 1]) opts.agent = argv[++i];
-    else if (arg === "--limit" && argv[i + 1]) opts.limit = parseInt(argv[++i], 10);
-    else if (arg === "--help" || arg === "-h") opts.help = true;
+    else if (arg === "--exchange-dir") {
+      opts.exchangeDir = requireNext(arg, i);
+      i++;
+    } else if (arg === "--apply-dir") {
+      opts.applyDir = requireNext(arg, i);
+      i++;
+    } else if (arg === "--agents-root") {
+      opts.agentsRoot = requireNext(arg, i);
+      i++;
+    } else if (arg === "--project") {
+      opts.project = requireNext(arg, i);
+      i++;
+    } else if (arg === "--agent") {
+      opts.agent = requireNext(arg, i);
+      i++;
+    } else if (arg === "--limit") {
+      opts.limit = parseInt(requireNext(arg, i), 10);
+      i++;
+    } else if (arg === "--preview-limit") {
+      opts.previewLimit = parseInt(requireNext(arg, i), 10);
+      i++;
+    } else if (arg === "--help" || arg === "-h") opts.help = true;
+    else throw new Error(`Unknown argument: ${arg}`);
   }
   return opts;
 }
 
-function printHumanSummary(report) {
+function printDoctorSummary(report) {
+  const mt = report.memoryToml;
+  const svc = report.paths.windowsService;
+  const repo = report.paths.repoLocalStaging;
+  const cli = report.paths.cortexCliDefault;
   const lines = [
-    `Cortex <-> Overseer JSONL Bridge (${report.mode})`,
-    `Exchange dir : ${report.exchangeDir} (${report.exchangeDirExists ? "present" : "not created yet"})`,
-    `Outbound OmO : scanned=${report.outbound.nodesScanned} across ${report.outbound.agentsScanned} agents -> eligible=${report.outbound.eligible} (superseded=${report.outbound.skippedSuperseded}, echo=${report.outbound.skippedEcho}, p0/p4=${report.outbound.rejectedPriority}, secret=${report.outbound.rejectedSecret})`,
-    `Outbound file: ${report.outbound.targetPath} (${report.outbound.wroteFile ? `wrote ${report.outbound.wroteBytes} B` : report.outbound.targetExists ? "exists on disk (dry-run untouched)" : "not written (dry-run)"})`,
-    `Inbound file : ${report.inbound.path} (${report.inbound.exists ? `read=${report.inbound.read}, eligible=${report.inbound.eligible}, swarm_episodes=${report.inbound.swarmEpisodes}, echo=${report.inbound.skippedEcho}, p0/p4=${report.inbound.rejectedPriority}, secret=${report.inbound.rejectedSecret}` : "not present yet"})`,
+    `Cortex <-> Overseer Bridge Doctor (read-only, status=${report.status})`,
+    `Alignment    : ${report.aligned ? "ALIGNED" : "DIVERGED"}`,
+    `Why          : ${report.reason}`,
+    `memory.toml  : ${mt.path} (${mt.exists ? `enabled=${mt.enabled}, exchange_dir=${JSON.stringify(mt.exchangeDirRaw)}, relative=${mt.isRelative}, export=${mt.exportFile}, import=${mt.importFile}` : "NOT FOUND"})`,
+    `Windows svc  : ${svc.exchangeDir} (${svc.exists ? "present" : "missing"}; ${mt.exportFile}=${svc.exportFileExists}, ${mt.importFile}=${svc.importFileExists})`,
+    `Repo staging : ${repo.exchangeDir} (${repo.exists ? "present" : "missing"}; ${mt.exportFile}=${repo.exportFileExists}, ${mt.importFile}=${repo.importFileExists})`,
+    `Cortex CLI   : ${cli.exchangeDir} (${cli.exists ? "present" : "missing"}${cli.isWorktreeRelativeMismatch ? "; worktree relative mismatch" : ""}${cli.envOverride ? `; CORTEX_OVERSEER_EXCHANGE_DIR=${cli.envOverride}` : ""})`,
+    `Cortex apply : ${report.paths.cortexOwnedApplyStaging.exchangeDir} (Cortex-owned staging root)`,
   ];
+  if (report.divergences.length > 0) {
+    lines.push("Divergences  :");
+    for (const d of report.divergences) {
+      lines.push(`  - ${d}`);
+    }
+  }
+  lines.push("Actionable fixes:");
+  for (const f of report.fixes) {
+    lines.push(`  - [${f.id}] ${f.title}: ${f.detail}`);
+  }
+  console.log(lines.join("\n"));
+}
+
+function printHumanSummary(report) {
+  if (report.mode === "doctor") {
+    printDoctorSummary(report);
+    return;
+  }
+  const lines = [
+    `Cortex <-> Overseer JSONL Bridge (${report.mode}, direction=${report.direction})`,
+    `Exchange dir : ${report.exchangeDir} (${report.exchangeDirExists ? "present" : "not created yet"})`,
+  ];
+  if (report.applyDir && report.mode === "apply") {
+    lines.push(`Apply dir    : ${report.applyDir} (Cortex-owned)`);
+  }
+  if (report.outbound) {
+    const out = report.outbound;
+    lines.push(
+      `Outbound OmO : scanned=${out.nodesScanned} across ${out.agentsScanned} agents -> eligible=${out.eligible} (superseded=${out.skippedSuperseded}, echo=${out.skippedEcho}, p0/p4=${out.rejectedPriority}, secret=${out.rejectedSecret}, bad_project=${out.rejectedProject})`,
+    );
+    if (out.invalidProjects?.length) {
+      lines.push(`Outbound bad projects: ${out.invalidProjects.join(", ")}`);
+    }
+    lines.push(
+      `Outbound file: ${out.targetPath} (${out.wroteFile ? `wrote ${out.wroteBytes} B` : out.targetExists ? "exists on disk (dry-run untouched)" : "not written (dry-run)"})`,
+    );
+  }
+  if (report.inbound) {
+    const inb = report.inbound;
+    lines.push(
+      `Inbound file : ${inb.path} (${inb.exists ? `read=${inb.read}, eligible=${inb.eligible}, swarm_episodes=${inb.swarmEpisodes}, dup=${inb.duplicates}, echo=${inb.skippedEcho}, p0/p4=${inb.rejectedPriority}, secret=${inb.rejectedSecret}, bad_project=${inb.rejectedProject}, invalid_json=${inb.invalidJson}` : "not present yet"})`,
+    );
+    if (inb.invalidProjects?.length) {
+      lines.push(`Inbound bad projects : ${inb.invalidProjects.join(", ")}`);
+    }
+    if (inb.exists) {
+      lines.push(
+        `Inbound stage: ${inb.targetPath} (${inb.wroteFile ? `wrote ${inb.wroteBytes} B` : inb.targetExists ? "exists on disk (dry-run untouched)" : "not written (dry-run)"})`,
+      );
+    }
+    if (inb.preview?.length) {
+      lines.push(`Inbound preview (${inb.preview.length}/${inb.eligible}):`);
+      for (const item of inb.preview) {
+        lines.push(
+          `  - [${item.project}/${item.agent}] (${item.source_type}, P${item.priority}) ${item.excerpt}`,
+        );
+      }
+    }
+  }
   console.log(lines.join("\n"));
 }
 
@@ -560,17 +1236,22 @@ const isDirectRun =
   pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url;
 
 if (isDirectRun) {
-  const opts = parseCliArgs(process.argv.slice(2));
-  if (opts.help) {
-    console.log(
-      "Usage: node scripts/overseer-bridge-cli.mjs [--dry-run|--apply] [--exchange-dir <path>] [--agents-root <path>] [--project <slug>] [--agent <slug>] [--limit <n>] [--json]",
-    );
-    process.exit(0);
-  }
-  const report = runBridgeExchange(opts);
-  if (opts.json) {
-    console.log(JSON.stringify(report, null, 2));
-  } else {
-    printHumanSummary(report);
+  try {
+    const opts = parseCliArgs(process.argv.slice(2));
+    if (opts.help) {
+      console.log(
+        "Usage: node scripts/overseer-bridge-cli.mjs [--dry-run|--apply] [--mode <outbound|inbound|both>|--inbound|--outbound] [--doctor] [--exchange-dir <path>] [--apply-dir <path>] [--agents-root <path>] [--project <slug>] [--agent <slug>] [--limit <n>] [--preview-limit <n>] [--json]",
+      );
+      process.exit(0);
+    }
+    const report = runBridgeExchange(opts);
+    if (opts.json) {
+      console.log(JSON.stringify(report, null, 2));
+    } else {
+      printHumanSummary(report);
+    }
+  } catch (err) {
+    console.error(`overseer-bridge-cli error: ${err?.message || err}`);
+    process.exit(1);
   }
 }
