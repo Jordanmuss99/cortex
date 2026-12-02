@@ -115,36 +115,79 @@ const MAX_NOTES_BYTES = 200 * 1024;
 const API_BASE_URL = flagValue("--api") || process.env.CORTEX_DASHBOARD_API_URL || "";
 const API_PROBE_TTL_MS = 10000;
 const OVERSEER_CC_URL = process.env.CORTEX_OVERSEER_CC_URL || "http://127.0.0.1:7370";
+const OVERSEER_SERVICE_URL = process.env.CORTEX_OVERSEER_URL || "http://127.0.0.1:7350";
 const OVERSEER_EXCHANGE_DIR =
   process.env.CORTEX_OVERSEER_EXCHANGE_DIR || path.resolve(__dirname, "..", "..", "overseer", "cortex-exchange");
 
-async function probeOverseerCommandCenter(ccUrl = OVERSEER_CC_URL) {
-  const endpoint = `${ccUrl.replace(/\/+$/, "")}/api/overseer/memory`;
+async function probeJsonGet(url, timeoutMs = 1500) {
   try {
-    const res = await fetch(endpoint, { signal: AbortSignal.timeout(1500) });
-    if (!res.ok) {
-      return { reachable: false, url: ccUrl, statusCode: res.status };
-    }
-    const data = await res.json();
-    const cb = data?.cortex_bridge || {};
-    return {
-      reachable: Boolean(data?.reachable ?? true),
-      url: ccUrl,
-      bridge_status: cb.bridge_status || null,
-      module_count: cb.module_count ?? 0,
-      modules: Array.isArray(cb.modules) ? cb.modules : [],
-      strict_all: cb.strict_all ?? null,
-      last_sync: cb.last_sync ?? data?.last_cortex_sync ?? null,
-      index_points: data?.index?.points ?? null,
-      embedder: data?.embedder || null,
-    };
+    const res = await fetch(url, { signal: AbortSignal.timeout(timeoutMs) });
+    if (!res.ok) return { ok: false, statusCode: res.status };
+    return { ok: true, data: await res.json() };
   } catch (err) {
-    return {
-      reachable: false,
-      url: ccUrl,
-      error: err?.message || "unreachable",
-    };
+    return { ok: false, error: err?.message || "unreachable" };
   }
+}
+
+function deriveOverseerDataDir(indexDir) {
+  if (!indexDir || typeof indexDir !== "string") return null;
+  const normalized = path.resolve(indexDir);
+  const parent = path.dirname(normalized);
+  if (path.basename(parent).toLowerCase() === "memory") {
+    return path.dirname(parent);
+  }
+  return null;
+}
+
+async function probeOverseerTelemetry(ccUrl = OVERSEER_CC_URL, serviceUrl = OVERSEER_SERVICE_URL, exchangeDir = OVERSEER_EXCHANGE_DIR) {
+  const ccBase = ccUrl.replace(/\/+$/, "");
+  const svcBase = serviceUrl.replace(/\/+$/, "");
+  const [ccRes, statusRes, previewRes] = await Promise.all([
+    probeJsonGet(`${ccBase}/api/overseer/memory`),
+    probeJsonGet(`${svcBase}/api/status`),
+    probeJsonGet(`${svcBase}/api/memory/cortex-preview`),
+  ]);
+
+  const cc = ccRes.ok ? ccRes.data : null;
+  const cb = cc?.cortex_bridge || {};
+  const st = statusRes.ok ? statusRes.data : null;
+  const svcMem = st?.memory || null;
+  const svcLastSync = svcMem?.last_cortex_sync || null;
+  const dataDir = deriveOverseerDataDir(svcMem?.index?.dir);
+  const serviceExchangeDir = dataDir ? path.join(dataDir, "cortex-exchange") : null;
+  const resolvedCortexDir = path.resolve(exchangeDir);
+  const aligned = serviceExchangeDir
+    ? path.resolve(serviceExchangeDir).toLowerCase() === resolvedCortexDir.toLowerCase()
+    : null;
+
+  return {
+    reachable: Boolean(cc?.reachable ?? st?.ok ?? false),
+    url: ccUrl,
+    serviceUrl,
+    serviceReachable: Boolean(st?.ok ?? false),
+    serviceVersionId: st?.version_id || null,
+    bridge_status: cb.bridge_status || null,
+    module_count: cb.module_count ?? 0,
+    modules: Array.isArray(cb.modules) ? cb.modules : [],
+    strict_all: cb.strict_all ?? null,
+    last_sync: cb.last_sync ?? cc?.last_cortex_sync ?? svcLastSync ?? null,
+    last_cortex_sync: svcLastSync,
+    preview_available: Boolean(previewRes.ok && previewRes.data?.preview),
+    cortex_preview: previewRes.ok ? (previewRes.data?.preview ?? null) : null,
+    index_points: cc?.index?.points ?? svcMem?.index?.points ?? null,
+    embedder: cc?.embedder ?? svcMem?.embedder ?? null,
+    exchangeAlignment: {
+      aligned,
+      cortexExchangeDir: resolvedCortexDir,
+      overseerServiceExchangeDir: serviceExchangeDir,
+      note:
+        aligned === false
+          ? `Relative exchange_dir resolves inside Overseer data_dir (${serviceExchangeDir}), whereas Cortex staged at ${resolvedCortexDir}.`
+          : null,
+    },
+    ...(ccRes.ok ? {} : { ccError: ccRes.error || `HTTP ${ccRes.statusCode}` }),
+    ...(statusRes.ok ? {} : { serviceError: statusRes.error || `HTTP ${statusRes.statusCode}` }),
+  };
 }
 
 const LABILE_WINDOW_MS = 60 * 60 * 1000; // 1-hour labile reconsolidation window (matches cortex-memory.js)
@@ -2057,7 +2100,7 @@ const server = http.createServer(async (req, res) => {
             project: projectParam,
           })
         ),
-        probeOverseerCommandCenter(OVERSEER_CC_URL),
+        probeOverseerTelemetry(OVERSEER_CC_URL, OVERSEER_SERVICE_URL, exchangeDirParam),
       ]);
       sendJson(res, 200, {
         status: overseer.reachable ? overseer.bridge_status || "connected" : "overseer_unreachable",

@@ -186,3 +186,36 @@ test("outbound dry-run vs apply exports valid active CortexEngram JSONL and filt
   assert.equal(records[0].status, "active");
   assert.match(records[0].content_sha, /^[0-9a-f]{64}$/);
 });
+
+test("auto project inference maps OmO agent slugs to Overseer project IDs when --project is omitted", (t) => {
+  const { exchangeDir, agentsRoot } = makeTempFixture(t);
+  const samples = [
+    ["lucid-salk-7cfd8649", "Deadlock coordinate invariance note."],
+    ["spaces-project-tracker-ce94d6b8", "Spaces API route note."],
+    ["tools-41d5763e", "Tooling workflow memory."],
+  ];
+  for (const [slug, content] of samples) {
+    const dir = path.join(agentsRoot, slug, "runtime");
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(
+      path.join(dir, "cortex-nodes.json"),
+      JSON.stringify([{ id: 1, source: "note.md", content, priority: 2, resonance: 6.0, status: "active" }]),
+      "utf8",
+    );
+  }
+  const report = runBridgeExchange({ exchangeDir, agentsRoot, apply: false, includeRecords: true });
+  assert.equal(report.outbound.eligible, 3);
+  assert.deepEqual(report.outbound.byProject, {
+    "deadlock-ai": 1,
+    "spaces-project-tracker": 1,
+    tooling: 1,
+  });
+  assert.deepEqual(
+    report.records.map((r) => [r.agent, r.project]),
+    [
+      ["lucid-salk-7cfd8649", "deadlock-ai"],
+      ["spaces-project-tracker-ce94d6b8", "spaces-project-tracker"],
+      ["tools-41d5763e", "tooling"],
+    ],
+  );
+});

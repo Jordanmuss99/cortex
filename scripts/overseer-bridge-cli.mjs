@@ -205,7 +205,29 @@ function writeFileAtomic(targetPath, content) {
   }
 }
 
-export function buildOutboundRecord(slug, node, { project = "overseer", nowIso } = {}) {
+const OMO_AGENT_PROJECT_MAP = {
+  "lucid-salk": "deadlock-ai",
+  "deadlock-ai": "deadlock-ai",
+  simsonline: "simsonline",
+  "spaces-project-tracker": "spaces-project-tracker",
+  tools: "tooling",
+  overseer: "tooling",
+  cortex: "tooling",
+};
+
+export function inferProjectFromAgentSlug(slug) {
+  const base = String(slug || "")
+    .trim()
+    .replace(/-[0-9a-f]{8}$/i, "")
+    .toLowerCase();
+  if (!base) return null;
+  if (Object.hasOwn(OMO_AGENT_PROJECT_MAP, base)) {
+    return OMO_AGENT_PROJECT_MAP[base];
+  }
+  return base;
+}
+
+export function buildOutboundRecord(slug, node, { project, nowIso } = {}) {
   const content = String(node.content || "").trim();
   const rawTags = Array.isArray(node.tags)
     ? node.tags.map(String)
@@ -217,6 +239,7 @@ export function buildOutboundRecord(slug, node, { project = "overseer", nowIso }
     String(project || "").trim() ||
     (projectTag ? projectTag.slice("project:".length).trim() : "") ||
     (typeof node.project === "string" && node.project.trim() ? node.project.trim() : "") ||
+    inferProjectFromAgentSlug(slug) ||
     "overseer";
   const publicTags = rawTags.filter(
     (t) =>
@@ -338,6 +361,7 @@ function collectOutboundOmONodes({ agentsRoot, agentFilter, project, limit }) {
     truncatedByLimit: false,
     unreadableFiles: [],
     agentsWithEligible: [],
+    byProject: {},
     records: [],
   };
   if (!rootExists) return summary;
@@ -431,6 +455,7 @@ function collectOutboundOmONodes({ agentsRoot, agentFilter, project, limit }) {
         break;
       }
       summary.records.push(rec);
+      summary.byProject[rec.project] = (summary.byProject[rec.project] || 0) + 1;
       agentEligible++;
     }
 
@@ -452,7 +477,7 @@ export function runBridgeExchange(options = {}) {
   const importFile = options.importFile || DEFAULT_IMPORT_FILENAME;
   const projectFilter = typeof options.projectFilter === "string" ? options.projectFilter.trim() : "";
   const outboundProject =
-    typeof options.project === "string" && options.project.trim() ? options.project.trim() : "overseer";
+    typeof options.project === "string" && options.project.trim() ? options.project.trim() : undefined;
   const agentFilter = typeof options.agent === "string" && options.agent.trim() ? options.agent.trim() : "all";
   const limit = Number.isInteger(options.limit) && options.limit > 0 ? options.limit : 5000;
 

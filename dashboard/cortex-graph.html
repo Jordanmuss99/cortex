@@ -2934,21 +2934,35 @@
           badge.textContent = statusLabel;
 
           const rows = [];
-          if (ov.reachable) {
+          if (ov.reachable || ov.serviceReachable) {
             const mods = Array.isArray(ov.modules) && ov.modules.length
               ? ` (${ov.modules.join(", ")})`
               : "";
+            const rep = ov.last_cortex_sync?.report || null;
+            const syncAt = ov.last_cortex_sync?.at || (typeof ov.last_sync === "string" ? ov.last_sync : null);
+            const syncSummary = rep
+              ? `last_sync=${syncAt || "ok"} (exp=${rep.exported ?? 0}, rd=${rep.read ?? 0}, imp=${rep.imported ?? 0}, echo=${rep.skipped_echo ?? 0})`
+              : `last_sync=${syncAt ?? "null"}`;
             rows.push(
-              `<div class="check-row"><span class="check-icon">&check;</span><div><strong>Overseer Command Center</strong><div style="color:#94a3b8;font-size:11px;">${escapeHtml(ov.module_count ?? 0)} Luau bridge modules${escapeHtml(mods)} &middot; ${escapeHtml(ov.index_points ?? 0)} index pts &middot; last_sync=${escapeHtml(ov.last_sync ?? "null")}</div></div></div>`
+              `<div class="check-row"><span class="check-icon">&check;</span><div><strong>Overseer Service &amp; Command Center</strong><div style="color:#94a3b8;font-size:11px;">${escapeHtml(ov.module_count ?? 0)} Luau modules${escapeHtml(mods)} &middot; ${escapeHtml(ov.index_points ?? 0)} index pts &middot; ${escapeHtml(syncSummary)}</div></div></div>`
             );
           } else {
             rows.push(
-              `<div class="check-row warn"><span class="check-icon">!</span><div><strong>Overseer Command Center offline</strong><div style="color:#94a3b8;font-size:11px;">${escapeHtml(ov.url || "http://127.0.0.1:7370")} (${escapeHtml(ov.error || "unreachable")})</div></div></div>`
+              `<div class="check-row warn"><span class="check-icon">!</span><div><strong>Overseer Command Center offline</strong><div style="color:#94a3b8;font-size:11px;">${escapeHtml(ov.url || "http://127.0.0.1:7370")} (${escapeHtml(ov.ccError || ov.error || "unreachable")})</div></div></div>`
             );
           }
 
+          const align = ov.exchangeAlignment || {};
+          if (align.aligned === false) {
+            rows.push(
+              `<div class="check-row warn"><span class="check-icon">!</span><div><strong>Exchange directory mismatch</strong><div style="color:#94a3b8;font-size:11px;">Overseer expects ${escapeHtml(align.overseerServiceExchangeDir)} while Cortex staged ${escapeHtml(align.cortexExchangeDir)}</div></div></div>`
+            );
+          }
+
+          const byProj = out.byProject ? Object.entries(out.byProject).map(([k, v]) => `${k}:${v}`).join(", ") : "";
+          const projNote = byProj ? ` [${byProj}]` : "";
           rows.push(
-            `<div class="check-row info"><span class="check-icon">i</span><div><strong>Outbound dry-run (OmO &rarr; Overseer)</strong><div style="color:#94a3b8;font-size:11px;">${escapeHtml(out.eligible ?? 0)} eligible of ${escapeHtml(out.nodesScanned ?? 0)} nodes across ${escapeHtml(out.agentsScanned ?? 0)} agents &middot; filtered: ${escapeHtml(out.skippedSuperseded ?? 0)} superseded, ${escapeHtml(out.skippedEcho ?? 0)} echo, ${escapeHtml(out.rejectedPriority ?? 0)} P0/P4, ${escapeHtml(out.rejectedSecret ?? 0)} secret</div></div></div>`
+            `<div class="check-row info"><span class="check-icon">i</span><div><strong>Outbound dry-run (OmO &rarr; Overseer)</strong><div style="color:#94a3b8;font-size:11px;">${escapeHtml(out.eligible ?? 0)} eligible of ${escapeHtml(out.nodesScanned ?? 0)} nodes across ${escapeHtml(out.agentsScanned ?? 0)} agents${escapeHtml(projNote)} &middot; filtered: ${escapeHtml(out.skippedSuperseded ?? 0)} superseded, ${escapeHtml(out.skippedEcho ?? 0)} echo, ${escapeHtml(out.rejectedPriority ?? 0)} P0/P4, ${escapeHtml(out.rejectedSecret ?? 0)} secret</div></div></div>`
           );
 
           const inDetail = inb.exists
