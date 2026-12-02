@@ -1441,6 +1441,15 @@
 
           <div class="panel-card">
             <div class="panel-title">
+              <span>Overseer Bridge</span>
+              <span id="bridgeStatusBadge" class="panel-aside">checking...</span>
+              <button id="refreshBridgeBtn" type="button" class="pill-btn">Refresh</button>
+            </div>
+            <div id="bridgeSummary" class="feed-list"></div>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-title">
               <span>Labile now</span>
               <span id="labileFeedCount">0</span>
             </div>
@@ -2899,9 +2908,60 @@
           });
 
           renderVitalsAndCognition(vitalsData, cogData);
+          loadOverseerBridge();
           applyFiltersAndRenderGraph({ fitAfter });
         } finally {
           elLoading.classList.add("hidden");
+        }
+      }
+
+      async function loadOverseerBridge() {
+        const badge = document.getElementById("bridgeStatusBadge");
+        const container = document.getElementById("bridgeSummary");
+        if (!badge || !container) return;
+        try {
+          const res = await fetch("/api/v1/overseer-bridge");
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          const ov = data?.overseer || {};
+          const ex = data?.exchange || {};
+          const inb = ex.inbound || {};
+          const out = ex.outbound || {};
+
+          const statusLabel = ov.reachable
+            ? ov.bridge_status || "connected"
+            : "cc offline";
+          badge.textContent = statusLabel;
+
+          const rows = [];
+          if (ov.reachable) {
+            const mods = Array.isArray(ov.modules) && ov.modules.length
+              ? ` (${ov.modules.join(", ")})`
+              : "";
+            rows.push(
+              `<div class="check-row"><span class="check-icon">&check;</span><div><strong>Overseer Command Center</strong><div style="color:#94a3b8;font-size:11px;">${escapeHtml(ov.module_count ?? 0)} Luau bridge modules${escapeHtml(mods)} &middot; ${escapeHtml(ov.index_points ?? 0)} index pts &middot; last_sync=${escapeHtml(ov.last_sync ?? "null")}</div></div></div>`
+            );
+          } else {
+            rows.push(
+              `<div class="check-row warn"><span class="check-icon">!</span><div><strong>Overseer Command Center offline</strong><div style="color:#94a3b8;font-size:11px;">${escapeHtml(ov.url || "http://127.0.0.1:7370")} (${escapeHtml(ov.error || "unreachable")})</div></div></div>`
+            );
+          }
+
+          rows.push(
+            `<div class="check-row info"><span class="check-icon">i</span><div><strong>Outbound dry-run (OmO &rarr; Overseer)</strong><div style="color:#94a3b8;font-size:11px;">${escapeHtml(out.eligible ?? 0)} eligible of ${escapeHtml(out.nodesScanned ?? 0)} nodes across ${escapeHtml(out.agentsScanned ?? 0)} agents &middot; filtered: ${escapeHtml(out.skippedSuperseded ?? 0)} superseded, ${escapeHtml(out.skippedEcho ?? 0)} echo, ${escapeHtml(out.rejectedPriority ?? 0)} P0/P4, ${escapeHtml(out.rejectedSecret ?? 0)} secret</div></div></div>`
+          );
+
+          const inDetail = inb.exists
+            ? `${inb.eligible ?? 0} eligible (${inb.swarmEpisodes ?? 0} swarm episodes) &middot; ${inb.skippedEcho ?? 0} echo, ${inb.rejectedPriority ?? 0} P0/P4, ${inb.rejectedSecret ?? 0} secret`
+            : `not present at ${ex.exchangeDir || "cortex-exchange"}`;
+          rows.push(
+            `<div class="check-row info"><span class="check-icon">i</span><div><strong>Inbound exchange (Overseer &rarr; Cortex)</strong><div style="color:#94a3b8;font-size:11px;">${escapeHtml(inDetail)}</div></div></div>`
+          );
+
+          container.innerHTML = rows.join("");
+        } catch (err) {
+          badge.textContent = "error";
+          container.innerHTML = `<div class="check-row warn"><span class="check-icon">!</span><div><strong>Bridge probe failed</strong><div style="color:#94a3b8;font-size:11px;">${escapeHtml(err?.message || err)}</div></div></div>`;
         }
       }
 
@@ -3827,12 +3887,16 @@
         loadGraphAndTelemetry({ fitAfter: false });
       }, 400));
 
+      document.getElementById("refreshBridgeBtn")?.addEventListener("click", debounce(() => {
+        loadOverseerBridge();
+      }, 400));
+
       // ─── Boot 3D Cortex Dashboard ───
       (async () => {
         try {
           await applyServerVersion();
           await loadCapabilities();
-          await Promise.all([loadHarnessHistory(), loadNotes()]);
+          await Promise.all([loadHarnessHistory(), loadNotes(), loadOverseerBridge()]);
           if (!state.engineOk) {
             // The canvas area already shows the engine diagnostic. The sidebar stays usable
             // so the dream and procedural harness tests can still run against the API.

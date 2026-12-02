@@ -53,6 +53,7 @@ import os from "node:os";
 import path from "node:path";
 import { spawn } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { inspectBridgeExchange } from "../scripts/overseer-bridge-cli.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -113,6 +114,38 @@ const MAX_NOTES_BYTES = 200 * 1024;
 // — the harness reports that honestly instead of pretending a result.
 const API_BASE_URL = flagValue("--api") || process.env.CORTEX_DASHBOARD_API_URL || "";
 const API_PROBE_TTL_MS = 10000;
+const OVERSEER_CC_URL = process.env.CORTEX_OVERSEER_CC_URL || "http://127.0.0.1:7370";
+const OVERSEER_EXCHANGE_DIR =
+  process.env.CORTEX_OVERSEER_EXCHANGE_DIR || path.resolve(__dirname, "..", "..", "overseer", "cortex-exchange");
+
+async function probeOverseerCommandCenter(ccUrl = OVERSEER_CC_URL) {
+  const endpoint = `${ccUrl.replace(/\/+$/, "")}/api/overseer/memory`;
+  try {
+    const res = await fetch(endpoint, { signal: AbortSignal.timeout(1500) });
+    if (!res.ok) {
+      return { reachable: false, url: ccUrl, statusCode: res.status };
+    }
+    const data = await res.json();
+    const cb = data?.cortex_bridge || {};
+    return {
+      reachable: Boolean(data?.reachable ?? true),
+      url: ccUrl,
+      bridge_status: cb.bridge_status || null,
+      module_count: cb.module_count ?? 0,
+      modules: Array.isArray(cb.modules) ? cb.modules : [],
+      strict_all: cb.strict_all ?? null,
+      last_sync: cb.last_sync ?? data?.last_cortex_sync ?? null,
+      index_points: data?.index?.points ?? null,
+      embedder: data?.embedder || null,
+    };
+  } catch (err) {
+    return {
+      reachable: false,
+      url: ccUrl,
+      error: err?.message || "unreachable",
+    };
+  }
+}
 
 const LABILE_WINDOW_MS = 60 * 60 * 1000; // 1-hour labile reconsolidation window (matches cortex-memory.js)
 
@@ -1976,6 +2009,7 @@ const server = http.createServer(async (req, res) => {
       pathname.startsWith("/api/v1/") &&
       pathname !== "/api/v1/health" &&
       pathname !== "/api/v1/capabilities" &&
+      pathname !== "/api/v1/overseer-bridge" &&
       pathname !== "/api/v1/harness/run" &&
       !pathname.startsWith("/api/v1/notes")
     ) {
@@ -2009,6 +2043,28 @@ const server = http.createServer(async (req, res) => {
       const probe = await probeApiBackend(urlObj.searchParams.get("apiBaseUrl") || API_BASE_URL);
       payload.api = { ...payload.api, ...probe };
       sendJson(res, 200, payload);
+      return;
+    }
+
+    if (req.method === "GET" && pathname === "/api/v1/overseer-bridge") {
+      const projectParam = urlObj.searchParams.get("project") || undefined;
+      const exchangeDirParam = urlObj.searchParams.get("exchangeDir") || OVERSEER_EXCHANGE_DIR;
+      const [exchange, overseer] = await Promise.all([
+        Promise.resolve(
+          inspectBridgeExchange({
+            exchangeDir: exchangeDirParam,
+            agentsRoot: MEM_AGENTS_ROOT,
+            project: projectParam,
+          })
+        ),
+        probeOverseerCommandCenter(OVERSEER_CC_URL),
+      ]);
+      sendJson(res, 200, {
+        status: overseer.reachable ? overseer.bridge_status || "connected" : "overseer_unreachable",
+        checkedAt: new Date().toISOString(),
+        exchange,
+        overseer,
+      });
       return;
     }
 
