@@ -415,7 +415,7 @@ export async function reconsolidate(
     }
   );
 
-  console.log(
+  console.error(
     `[reconsolidation] Memory #${memoryId} superseded by #${successorId}. Reason: ${reason}. Resonance: ${Number(memory.resonance_score ?? 5).toFixed(1)} → ${newResonance.toFixed(1)}`
   );
 

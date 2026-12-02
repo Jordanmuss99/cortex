@@ -9,6 +9,9 @@ const isNeon = DATABASE_URL.includes("neon.tech");
 
 const client = postgres(DATABASE_URL, {
   ...(isNeon ? { ssl: "require" } : {}),
+  onnotice: (notice) => {
+    console.error("[db notice]", notice.message ?? notice);
+  },
 });
 
 const rawDb = drizzle(client, { schema });
@@ -30,9 +33,15 @@ const patchedDb = rawDb as unknown as CortexDb;
 (patchedDb as any).execute = async (query: SQL): Promise<NeonCompatResult> => {
   const result = await origExecute(query);
   const arr = Array.isArray(result) ? [...result] : [];
+  // postgres-js reports affected rows for INSERT/UPDATE/DELETE on result.count;
+  // the array itself is empty unless RETURNING is used. Deriving rowCount from
+  // arr.length made every write query report 0 (dream-cycle stats showed
+  // phase1_resonanceUpdated=0 etc. every night while the updates ran fine).
+  // For SELECT, count === arr.length, so preferring count is always correct.
+  const affected = (result as unknown as { count?: number }).count;
   return Object.assign(result, {
     rows: arr,
-    rowCount: arr.length,
+    rowCount: typeof affected === "number" ? affected : arr.length,
   }) as unknown as NeonCompatResult;
 };
 
@@ -124,8 +133,10 @@ export async function initDatabase() {
   await client`CREATE INDEX IF NOT EXISTS idx_mn_embedding_hnsw ON memory_nodes USING hnsw (embedding vector_cosine_ops) WITH (m = 16, ef_construction = 64)`;
   // Index for resonance-based queries (dream pruning, consolidation)
   await client`CREATE INDEX IF NOT EXISTS idx_mn_agent_resonance ON memory_nodes(agent_id, resonance_score) WHERE status = 'active'`;
+  // GIN index for entity-overlap queries (batched synapse formation uses &&)
+  await client`CREATE INDEX IF NOT EXISTS idx_mn_entities ON memory_nodes USING GIN(entities)`;
 
-  console.log("[db] pgvector extension enabled, schema migrations applied (v7: production indexes)");
+  console.error("[db] pgvector extension enabled, schema migrations applied (v7: production indexes)");
 }
 
 export { schema };
