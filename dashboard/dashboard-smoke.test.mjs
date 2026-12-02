@@ -348,7 +348,7 @@ test("/api/v1/overseer-bridge integrates mocked :7370 Command Center and :7350 O
   fs.writeFileSync(
     path.join(exchangeDir, "overseer-export.jsonl"),
     `${JSON.stringify({
-      project: "overseer",
+      project: "tooling",
       agent: "qa-agent",
       provenance: "overseer",
       source_type: "note",
