@@ -4,15 +4,15 @@ import OpenAI from "openai";
 
 // ─── Configuration ──────────────────────────────────────
 
-type LLMProvider = "anthropic" | "openai" | "openrouter";
+export type LLMProvider = "anthropic" | "openai" | "openrouter" | "ollama" | "ollama_cloud" | "zhipu";
 
-interface LLMConfig {
+export interface LLMConfig {
   provider: LLMProvider;
   model: string;
   apiKey: string;
 }
 
-function getConfig(): LLMConfig {
+export function getConfig(): LLMConfig {
   const provider = (process.env.CORTEX_LLM_PROVIDER || "anthropic") as LLMProvider;
   const model = process.env.CORTEX_LLM_MODEL || getDefaultModel(provider);
   const apiKey = resolveApiKey(provider);
@@ -24,6 +24,11 @@ function getDefaultModel(provider: LLMProvider): string {
     case "anthropic": return "claude-sonnet-4-6-20250514";
     case "openai": return "gpt-4o";
     case "openrouter": return "anthropic/claude-sonnet-4-6-20250514";
+    case "ollama": return "glm5.2";
+    case "ollama_cloud": return "glm5.2";
+    case "zhipu": return "glm-5.2";
+    default:
+      throw new Error(`Unsupported CORTEX_LLM_PROVIDER: ${String(provider)}`);
   }
 }
 
@@ -44,6 +49,23 @@ function resolveApiKey(provider: LLMProvider): string {
       if (!key) throw new Error("OPENROUTER_API_KEY (or CORTEX_LLM_API_KEY) not set for provider=openrouter");
       return key;
     }
+    case "ollama": {
+      // Local Ollama's OpenAI-compatible endpoint does not require auth,
+      // but the OpenAI SDK requires a non-empty string.
+      return process.env.CORTEX_LLM_API_KEY || process.env.OLLAMA_API_KEY || "ollama";
+    }
+    case "ollama_cloud": {
+      const key = process.env.CORTEX_LLM_API_KEY || process.env.OLLAMA_API_KEY;
+      if (!key) throw new Error("OLLAMA_API_KEY (or CORTEX_LLM_API_KEY) is required for provider=ollama_cloud");
+      return key;
+    }
+    case "zhipu": {
+      const key = process.env.CORTEX_LLM_API_KEY || process.env.ZHIPU_API_KEY;
+      if (!key) throw new Error("ZHIPU_API_KEY (or CORTEX_LLM_API_KEY) not set for provider=zhipu");
+      return key;
+    }
+    default:
+      throw new Error(`Unsupported CORTEX_LLM_PROVIDER: ${String(provider)}`);
   }
 }
 
@@ -60,10 +82,10 @@ export interface LLMResponse {
   usage?: { inputTokens: number; outputTokens: number };
 }
 
-// ─── Provider clients (lazy) ────────────────────────────
+// ─── Provider clients (lazy, keyed by baseURL) ──────────
 
 let _anthropicClient: Anthropic | null = null;
-let _openaiClient: OpenAI | null = null;
+const _openaiClients = new Map<string, OpenAI>();
 
 function getAnthropicClient(apiKey: string): Anthropic {
   if (!_anthropicClient) {
@@ -72,11 +94,30 @@ function getAnthropicClient(apiKey: string): Anthropic {
   return _anthropicClient;
 }
 
-function getOpenAIClient(apiKey: string, baseURL?: string): OpenAI {
-  if (!_openaiClient) {
-    _openaiClient = new OpenAI({ apiKey, ...(baseURL ? { baseURL } : {}) });
+function getOpenAIClient(apiKey: string, baseURL: string): OpenAI {
+  const key = `${baseURL}::${apiKey}`;
+  if (!_openaiClients.has(key)) {
+    _openaiClients.set(key, new OpenAI({ apiKey, baseURL }));
   }
-  return _openaiClient;
+  return _openaiClients.get(key)!;
+}
+
+/** Resolve the OpenAI-compatible base URL for the given provider. */
+export function resolveProviderBaseURL(provider: Exclude<LLMProvider, "anthropic">): string {
+  switch (provider) {
+    case "openai":
+      return process.env.OPENAI_BASE_URL || "https://api.openai.com/v1";
+    case "openrouter":
+      return "https://openrouter.ai/api/v1";
+    case "ollama": {
+      const rawUrl = (process.env.OLLAMA_URL || "http://localhost:11434").replace(/\/+$/, "");
+      return rawUrl.endsWith("/v1") ? rawUrl : `${rawUrl}/v1`;
+    }
+    case "ollama_cloud":
+      return process.env.OLLAMA_CLOUD_URL || "https://ollama.com/v1";
+    case "zhipu":
+      return "https://open.bigmodel.cn/api/paas/v4/";
+  }
 }
 
 // ─── Main completion function ───────────────────────────
@@ -93,14 +134,17 @@ export async function llmComplete(
   const maxTokens = options.maxTokens ?? 4096;
   const temperature = options.temperature ?? 0.7;
 
-  switch (config.provider) {
-    case "anthropic":
-      return callAnthropic(config, messages, maxTokens, temperature, options.system);
-    case "openai":
-      return callOpenAI(config, messages, maxTokens, temperature, options.system);
-    case "openrouter":
-      return callOpenRouter(config, messages, maxTokens, temperature, options.system);
+  if (config.provider === "anthropic") {
+    return callAnthropic(config, messages, maxTokens, temperature, options.system);
   }
+  return callOpenAICompatible(
+    config,
+    resolveProviderBaseURL(config.provider),
+    messages,
+    maxTokens,
+    temperature,
+    options.system
+  );
 }
 
 // ─── Anthropic ──────────────────────────────────────────
@@ -140,17 +184,12 @@ async function callAnthropic(
   };
 }
 
-// ─── OpenAI ─────────────────────────────────────────────
+// ─── OpenAI-compatible helper ─────────────────────────────
 
-async function callOpenAI(
-  config: LLMConfig,
+export function buildOpenAIMessages(
   messages: LLMMessage[],
-  maxTokens: number,
-  temperature: number,
   system?: string
-): Promise<LLMResponse> {
-  const client = getOpenAIClient(config.apiKey);
-
+): Array<{ role: "system" | "user" | "assistant"; content: string }> {
   const openaiMessages: Array<{ role: "system" | "user" | "assistant"; content: string }> = [];
 
   if (system) {
@@ -161,6 +200,20 @@ async function callOpenAI(
     openaiMessages.push({ role: msg.role, content: msg.content });
   }
 
+  return openaiMessages;
+}
+
+async function callOpenAICompatible(
+  config: LLMConfig,
+  baseURL: string,
+  messages: LLMMessage[],
+  maxTokens: number,
+  temperature: number,
+  system?: string
+): Promise<LLMResponse> {
+  const client = getOpenAIClient(config.apiKey, baseURL);
+  const openaiMessages = buildOpenAIMessages(messages, system);
+
   const response = await client.chat.completions.create({
     model: config.model,
     max_tokens: maxTokens,
@@ -168,8 +221,11 @@ async function callOpenAI(
     messages: openaiMessages,
   });
 
+  const message = response.choices[0]?.message as { content?: string | null; reasoning?: string | null } | undefined;
+  const content = message?.content || message?.reasoning || "";
+
   return {
-    content: response.choices[0]?.message?.content || "",
+    content,
     model: response.model,
     usage: response.usage
       ? {
@@ -180,42 +236,9 @@ async function callOpenAI(
   };
 }
 
-// ─── OpenRouter (OpenAI-compatible) ─────────────────────
+// ─── Reset helpers (testing) ────────────────────────────
 
-async function callOpenRouter(
-  config: LLMConfig,
-  messages: LLMMessage[],
-  maxTokens: number,
-  temperature: number,
-  system?: string
-): Promise<LLMResponse> {
-  const client = getOpenAIClient(config.apiKey, "https://openrouter.ai/api/v1");
-
-  const openaiMessages: Array<{ role: "system" | "user" | "assistant"; content: string }> = [];
-
-  if (system) {
-    openaiMessages.push({ role: "system", content: system });
-  }
-
-  for (const msg of messages) {
-    openaiMessages.push({ role: msg.role, content: msg.content });
-  }
-
-  const response = await client.chat.completions.create({
-    model: config.model,
-    max_tokens: maxTokens,
-    temperature,
-    messages: openaiMessages,
-  });
-
-  return {
-    content: response.choices[0]?.message?.content || "",
-    model: response.model,
-    usage: response.usage
-      ? {
-          inputTokens: response.usage.prompt_tokens,
-          outputTokens: response.usage.completion_tokens || 0,
-        }
-      : undefined,
-  };
+export function resetLLMClients(): void {
+  _anthropicClient = null;
+  _openaiClients.clear();
 }
