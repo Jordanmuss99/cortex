@@ -4,7 +4,14 @@ import OpenAI from "openai";
 
 // ─── Configuration ──────────────────────────────────────
 
-export type LLMProvider = "anthropic" | "openai" | "openrouter" | "ollama" | "ollama_cloud" | "zhipu";
+export type LLMProvider =
+  | "anthropic"
+  | "openai"
+  | "openrouter"
+  | "ollama"
+  | "ollama_cloud"
+  | "zhipu"
+  | "omniroute";
 
 export interface LLMConfig {
   provider: LLMProvider;
@@ -19,7 +26,8 @@ export function getConfig(): LLMConfig {
   return { provider, model, apiKey };
 }
 
-function getDefaultModel(provider: LLMProvider): string {
+/** Return the default model name for a configured LLM provider. */
+export function getDefaultModel(provider: LLMProvider): string {
   switch (provider) {
     case "anthropic": return "claude-sonnet-4-6-20250514";
     case "openai": return "gpt-4o";
@@ -27,12 +35,15 @@ function getDefaultModel(provider: LLMProvider): string {
     case "ollama": return "glm5.2";
     case "ollama_cloud": return "glm5.2";
     case "zhipu": return "glm-5.2";
+    case "omniroute":
+      return process.env.CORTEX_LLM_MODEL || process.env.OMNIROUTE_MODEL || "ag/gemini-3.8-flash-high";
     default:
       throw new Error(`Unsupported CORTEX_LLM_PROVIDER: ${String(provider)}`);
   }
 }
 
-function resolveApiKey(provider: LLMProvider): string {
+/** Resolve the API key for a configured LLM provider from environment variables. */
+export function resolveApiKey(provider: LLMProvider): string {
   switch (provider) {
     case "anthropic": {
       const key = process.env.CORTEX_LLM_API_KEY || process.env.ANTHROPIC_API_KEY;
@@ -50,6 +61,7 @@ function resolveApiKey(provider: LLMProvider): string {
       return key;
     }
     case "ollama": {
+      // Legacy local Ollama fallback; OmniRoute ("omniroute") is the recommended unified provider.
       // Local Ollama's OpenAI-compatible endpoint does not require auth,
       // but the OpenAI SDK requires a non-empty string.
       return process.env.CORTEX_LLM_API_KEY || process.env.OLLAMA_API_KEY || "ollama";
@@ -62,6 +74,11 @@ function resolveApiKey(provider: LLMProvider): string {
     case "zhipu": {
       const key = process.env.CORTEX_LLM_API_KEY || process.env.ZHIPU_API_KEY;
       if (!key) throw new Error("ZHIPU_API_KEY (or CORTEX_LLM_API_KEY) not set for provider=zhipu");
+      return key;
+    }
+    case "omniroute": {
+      const key = process.env.CORTEX_LLM_API_KEY || process.env.OMNIROUTE_API_KEY;
+      if (!key) throw new Error("OMNIROUTE_API_KEY (or CORTEX_LLM_API_KEY) not set for provider=omniroute");
       return key;
     }
     default:
@@ -117,6 +134,10 @@ export function resolveProviderBaseURL(provider: Exclude<LLMProvider, "anthropic
       return process.env.OLLAMA_CLOUD_URL || "https://ollama.com/v1";
     case "zhipu":
       return "https://open.bigmodel.cn/api/paas/v4/";
+    case "omniroute": {
+      const rawUrl = (process.env.OMNIROUTE_URL || "https://omniroute.obsidiannetwork.au/v1").replace(/\/+$/, "");
+      return rawUrl.endsWith("/v1") ? rawUrl : `${rawUrl}/v1`;
+    }
   }
 }
 

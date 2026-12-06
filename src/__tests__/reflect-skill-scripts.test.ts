@@ -14,10 +14,13 @@ import {
   ingestMemories,
   loadState,
   normalizeOllamaV1BaseUrl,
+  normalizeOmniRouteBaseUrl,
   parseCliOptions,
   parseLlmJsonArray,
   readHermesTranscripts,
   readOpenCodeTranscripts,
+  resolveOmniRouteApiKey,
+  resolveOmniRouteModel,
   saveState,
 } from "../../scripts/reflect-multi.js";
 import {
@@ -33,6 +36,13 @@ describe("reflect-multi & skill-harvest helpers", () => {
   beforeEach(() => {
     delete process.env.CORTEX_MCP_TOKEN;
     delete process.env.CORTEX_API_TOKEN;
+    delete process.env.OMNIROUTE_URL;
+    delete process.env.OLLAMA_URL;
+    delete process.env.OMNIROUTE_API_KEY;
+    delete process.env.OLLAMA_API_KEY;
+    delete process.env.CORTEX_LLM_API_KEY;
+    delete process.env.OMNIROUTE_MODEL;
+    delete process.env.REFLECT_MODEL;
   });
 
   afterEach(() => {
@@ -63,11 +73,34 @@ describe("reflect-multi & skill-harvest helpers", () => {
     expect(parseCliOptions(["--limit", "bad"], 20).limit).toBe(20);
   });
 
-  it("normalizes Ollama v1 base URLs without doubling /v1", () => {
-    expect(normalizeOllamaV1BaseUrl(undefined)).toBe("http://127.0.0.1:11434/v1");
-    expect(normalizeOllamaV1BaseUrl("http://localhost:11434")).toBe("http://localhost:11434/v1");
-    expect(normalizeOllamaV1BaseUrl("http://localhost:11434/")).toBe("http://localhost:11434/v1");
+  it("normalizes OmniRoute and legacy Ollama v1 base URLs without doubling /v1", () => {
+    expect(normalizeOmniRouteBaseUrl(undefined)).toBe("https://omniroute.obsidiannetwork.au/v1");
+    expect(normalizeOllamaV1BaseUrl(undefined)).toBe("https://omniroute.obsidiannetwork.au/v1");
+    expect(normalizeOmniRouteBaseUrl("https://omniroute.example.com")).toBe("https://omniroute.example.com/v1");
+    expect(normalizeOmniRouteBaseUrl("https://omniroute.example.com/")).toBe("https://omniroute.example.com/v1");
+    expect(normalizeOmniRouteBaseUrl("https://omniroute.example.com/v1/")).toBe("https://omniroute.example.com/v1");
     expect(normalizeOllamaV1BaseUrl("http://127.0.0.1:11434/v1/")).toBe("http://127.0.0.1:11434/v1");
+
+    process.env.OLLAMA_URL = "http://legacy.example:11434";
+    expect(normalizeOmniRouteBaseUrl()).toBe("http://legacy.example:11434/v1");
+    process.env.OMNIROUTE_URL = "https://omni.example/";
+    expect(normalizeOmniRouteBaseUrl()).toBe("https://omni.example/v1");
+  });
+
+  it("resolves OmniRoute model and bearer API key with expected precedence", () => {
+    expect(resolveOmniRouteModel()).toBe("ag/gemini-3.8-flash-high");
+    process.env.OMNIROUTE_MODEL = "omni-model";
+    expect(resolveOmniRouteModel()).toBe("omni-model");
+    process.env.REFLECT_MODEL = "reflect-model";
+    expect(resolveOmniRouteModel()).toBe("reflect-model");
+
+    expect(resolveOmniRouteApiKey()).toBe("");
+    process.env.OLLAMA_API_KEY = "legacy-key";
+    expect(resolveOmniRouteApiKey()).toBe("legacy-key");
+    process.env.OMNIROUTE_API_KEY = "omni-key";
+    expect(resolveOmniRouteApiKey()).toBe("omni-key");
+    process.env.CORTEX_LLM_API_KEY = "cortex-key";
+    expect(resolveOmniRouteApiKey()).toBe("cortex-key");
   });
 
   it("builds Cortex headers with optional bearer auth", () => {
@@ -215,6 +248,95 @@ describe("reflect-multi & skill-harvest helpers", () => {
     expect(items).toEqual([{ content: "Use node:sqlite in Node 24", type: "learning" }]);
   });
 
+  it("sends OmniRoute Bearer auth header and default model without logging secrets", async () => {
+    process.env.OMNIROUTE_API_KEY = "test-key";
+    const logs: string[] = [];
+    const fetchMock = jest.fn<typeof fetch>().mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          choices: [{ message: { content: '[{"content":"Captured via OmniRoute","type":"learning"}]' } }],
+        }),
+        { status: 200 }
+      )
+    );
+
+    const items = await extractMemories("transcript body", "claude:omni.jsonl", {
+      fetchFn: fetchMock,
+      logFn: (msg) => logs.push(msg),
+    });
+
+    expect(items).toEqual([{ content: "Captured via OmniRoute", type: "learning" }]);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe("https://omniroute.obsidiannetwork.au/v1/chat/completions");
+    expect((init?.headers as Record<string, string>)?.Authorization).toBe("Bearer test-key");
+    expect(JSON.parse(String(init?.body)).model).toBe("ag/gemini-3.8-flash-high");
+    expect(logs.join("\n")).not.toContain("test-key");
+  });
+
+  it("degrades cleanly in --dry-run on missing key, network failure, or HTTP error without leaking secrets or transcript", async () => {
+    const secretTranscript = "SENSITIVE_TRANSCRIPT_DO_NOT_LOG";
+
+    // 1. Missing API key in dry-run skips fetch cleanly.
+    const noKeyLogs: string[] = [];
+    const noKeyFetch = jest.fn<typeof fetch>();
+    await expect(
+      extractMemories(secretTranscript, "claude:dry-nokey", {
+        dryRun: true,
+        fetchFn: noKeyFetch,
+        logFn: (msg) => noKeyLogs.push(msg),
+      })
+    ).resolves.toEqual([]);
+    expect(noKeyFetch).not.toHaveBeenCalled();
+    expect(noKeyLogs).toEqual(["[dry-run] skipped LLM extraction: no API key configured"]);
+
+    // 2. Network error in dry-run logs concise skip message and returns [].
+    const netLogs: string[] = [];
+    const failingFetch = jest.fn<typeof fetch>().mockRejectedValueOnce(new TypeError("fetch failed"));
+    await expect(
+      extractMemories(secretTranscript, "claude:dry-net", {
+        apiKey: "test-key",
+        dryRun: true,
+        fetchFn: failingFetch,
+        logFn: (msg) => netLogs.push(msg),
+      })
+    ).resolves.toEqual([]);
+    expect(netLogs).toEqual(["[dry-run] skipped LLM extraction: fetch failed"]);
+    expect(netLogs.join("\n")).not.toContain("test-key");
+    expect(netLogs.join("\n")).not.toContain(secretTranscript);
+
+    // 3. Non-200 response in dry-run logs HTTP status and returns [].
+    const httpLogs: string[] = [];
+    const http502Fetch = jest.fn<typeof fetch>().mockResolvedValueOnce(new Response("bad gateway", { status: 502 }));
+    await expect(
+      extractSkills(secretTranscript, "claude:dry-http", {
+        apiKey: "test-key",
+        dryRun: true,
+        fetchFn: http502Fetch,
+        logFn: (msg) => httpLogs.push(msg),
+      })
+    ).resolves.toEqual([]);
+    expect(httpLogs).toEqual(["[dry-run] skipped LLM extraction: OmniRoute HTTP 502"]);
+  });
+
+  it("throws in live mode (dryRun=false) on network failure or non-200 HTTP status", async () => {
+    const netFailFetch = jest.fn<typeof fetch>().mockRejectedValueOnce(new TypeError("fetch failed"));
+    await expect(
+      extractMemories("transcript", "claude:live-net", {
+        apiKey: "test-key",
+        fetchFn: netFailFetch,
+      })
+    ).rejects.toThrow("fetch failed");
+
+    const httpFailFetch = jest.fn<typeof fetch>().mockResolvedValueOnce(new Response("unauthorized", { status: 401 }));
+    await expect(
+      extractSkills("transcript", "claude:live-http", {
+        apiKey: "test-key",
+        fetchFn: httpFailFetch,
+      })
+    ).rejects.toThrow("OmniRoute HTTP 401");
+  });
+
   it("ingestMemories reconsolidates matches, skips duplicates, and ingests on 409 or miss", async () => {
     const longContent = "Always pass --prefer-offline when running npm ci inside swarm worktrees";
 
@@ -318,10 +440,13 @@ describe("reflect-multi & skill-harvest helpers", () => {
       .mockResolvedValueOnce(new Response(JSON.stringify({ id: 101 }), { status: 200 }));
 
     const extracted = await extractSkills("transcript", "claude:test", {
-      ollamaUrl: "http://127.0.0.1:11434",
+      omnirouteUrl: "https://omniroute.obsidiannetwork.au/v1",
+      apiKey: "test-key",
       fetchFn: fetchMock,
     });
     expect(extracted).toHaveLength(1);
+    expect(fetchMock.mock.calls[0][0]).toBe("https://omniroute.obsidiannetwork.au/v1/chat/completions");
+    expect((fetchMock.mock.calls[0][1]?.headers as Record<string, string>)?.Authorization).toBe("Bearer test-key");
 
     const stored = await storeSkills(extracted, "claude:test", {
       cortexUrl: "http://127.0.0.1:3100",

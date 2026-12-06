@@ -14,8 +14,9 @@
  * Env:
  *   CORTEX_REST_URL     default http://127.0.0.1:3100
  *   CORTEX_AGENT_ID     default arlo
- *   OLLAMA_URL          default http://127.0.0.1:11434/v1
- *   REFLECT_MODEL       default glm-5.2:cloud
+ *   OMNIROUTE_URL       default https://omniroute.obsidiannetwork.au/v1 (falls back to OLLAMA_URL)
+ *   OMNIROUTE_API_KEY   bearer token (or CORTEX_LLM_API_KEY / OLLAMA_API_KEY)
+ *   REFLECT_MODEL       default ag/gemini-3.8-flash-high (falls back to OMNIROUTE_MODEL)
  */
 
 import { readdir, stat } from "node:fs/promises";
@@ -32,11 +33,13 @@ import {
   extractCodexText,
   extractCursorText,
   loadState,
-  normalizeOllamaV1BaseUrl,
+  normalizeOmniRouteBaseUrl,
   parseCliOptions,
-  parseLlmJsonArray,
   readHermesTranscripts,
   readTranscriptLines,
+  requestOmniRouteJsonArray,
+  resolveOmniRouteApiKey,
+  resolveOmniRouteModel,
   saveState,
 } from "./reflect-multi.js";
 
@@ -58,11 +61,15 @@ export interface NormalizedSkill {
 }
 
 export interface ExtractSkillsOptions {
+  omnirouteUrl?: string;
+  /** @deprecated Alias for omnirouteUrl */
   ollamaUrl?: string;
   model?: string;
   apiKey?: string;
+  dryRun?: boolean;
   fetchFn?: typeof fetch;
   logFn?: (msg: string) => void;
+  sleepFn?: (ms: number) => Promise<void>;
 }
 
 export interface StoreSkillsOptions {
@@ -77,8 +84,9 @@ export interface StoreSkillsOptions {
 interface HarvestRuntimeConfig {
   cortexUrl: string;
   agentId: string;
-  ollamaUrl: string;
+  omnirouteUrl: string;
   model: string;
+  llmApiKey: string;
   apiToken: string;
   dryRun: boolean;
   sinceMs: number;
@@ -142,55 +150,21 @@ export async function extractSkills(
   source: string,
   options: ExtractSkillsOptions = {}
 ): Promise<RawSkillItem[]> {
-  const ollamaUrl = normalizeOllamaV1BaseUrl(options.ollamaUrl ?? process.env.OLLAMA_URL);
-  const model = options.model ?? process.env.REFLECT_MODEL ?? "glm-5.2:cloud";
-  const apiKey = options.apiKey ?? process.env.OLLAMA_API_KEY ?? "";
-  const fetchFn = options.fetchFn ?? fetch;
-  const logFn = options.logFn ?? (() => {});
-
-  const headers: Record<string, string> = { "Content-Type": "application/json" };
-  if (apiKey) {
-    headers.Authorization = `Bearer ${apiKey}`;
-  }
-
-  const resp = await fetchFn(`${ollamaUrl}/chat/completions`, {
-    method: "POST",
-    headers,
-    body: JSON.stringify({
-      model,
-      messages: [
-        { role: "system", content: "You are a procedural memory extraction assistant. Return only a JSON array." },
-        {
-          role: "user",
-          content: SKILL_PROMPT + transcript.slice(0, MAX_CHARS) + "\n--- TRANSCRIPT END ---\n",
-        },
-      ],
-      max_tokens: 3000,
-      temperature: 0.3,
-      stream: false,
-    }),
+  return requestOmniRouteJsonArray<RawSkillItem>({
+    source,
+    systemPrompt: "You are a procedural memory extraction assistant. Return only a JSON array.",
+    userPrompt: SKILL_PROMPT + transcript.slice(0, MAX_CHARS) + "\n--- TRANSCRIPT END ---\n",
+    maxTokens: 3000,
+    emptyLabel: "skills",
+    omnirouteUrl: options.omnirouteUrl,
+    ollamaUrl: options.ollamaUrl,
+    model: options.model,
+    apiKey: options.apiKey,
+    dryRun: options.dryRun,
+    fetchFn: options.fetchFn,
+    logFn: options.logFn,
+    sleepFn: options.sleepFn,
   });
-
-  if (!resp.ok) {
-    logFn(`  ! ${source}: Ollama HTTP ${resp.status}`);
-    return [];
-  }
-
-  const data: unknown = await resp.json();
-  const parsed = parseLlmJsonArray<RawSkillItem>(data);
-  if (!parsed.ok) {
-    logFn(
-      parsed.reason === "no_array"
-        ? `  - ${source}: no JSON array returned`
-        : `  - ${source}: JSON parse failed`
-    );
-    return [];
-  }
-  if (parsed.items.length === 0) {
-    logFn(`  · ${source}: 0 skills`);
-    return [];
-  }
-  return parsed.items;
 }
 
 // ─── Store skills in Cortex via REST ─────────────────────────────────────────
@@ -257,8 +231,10 @@ async function harvestTranscript(
   cfg: HarvestRuntimeConfig
 ): Promise<number> {
   const items = await extractSkills(transcript, source, {
-    ollamaUrl: cfg.ollamaUrl,
+    omnirouteUrl: cfg.omnirouteUrl,
     model: cfg.model,
+    apiKey: cfg.llmApiKey,
+    dryRun: cfg.dryRun,
     logFn: cfg.logFn,
   });
   if (items.length === 0) return 0;
@@ -368,14 +344,16 @@ async function processHermes(limit: number, cfg: HarvestRuntimeConfig): Promise<
     cfg.logFn("  hermes: not found");
     return 0;
   }
-  let total = 0;
+  let sessions: Array<{ source: string; transcript: string }> = [];
   try {
-    const sessions = readHermesTranscripts(HERMES_DB, cfg.sinceMs, limit, MIN_CHARS);
-    for (const session of sessions) {
-      total += await harvestTranscript(session.transcript, session.source, cfg);
-    }
+    sessions = readHermesTranscripts(HERMES_DB, cfg.sinceMs, limit, MIN_CHARS);
   } catch (err) {
     cfg.logFn(`  hermes: failed: ${err}`);
+    return 0;
+  }
+  let total = 0;
+  for (const session of sessions) {
+    total += await harvestTranscript(session.transcript, session.source, cfg);
   }
   return total;
 }
@@ -390,8 +368,9 @@ export async function main(argv = process.argv.slice(2)): Promise<void> {
   const cfg: HarvestRuntimeConfig = {
     cortexUrl: process.env.CORTEX_REST_URL || "http://127.0.0.1:3100",
     agentId: process.env.CORTEX_AGENT_ID || "arlo",
-    ollamaUrl: normalizeOllamaV1BaseUrl(process.env.OLLAMA_URL),
-    model: process.env.REFLECT_MODEL || "glm-5.2:cloud",
+    omnirouteUrl: normalizeOmniRouteBaseUrl(),
+    model: resolveOmniRouteModel(),
+    llmApiKey: resolveOmniRouteApiKey(),
     apiToken: process.env.CORTEX_MCP_TOKEN || process.env.CORTEX_API_TOKEN || "",
     dryRun: cli.dryRun,
     sinceMs,
@@ -411,7 +390,9 @@ export async function main(argv = process.argv.slice(2)): Promise<void> {
   if (cli.source === "all" || cli.source === "cursor") total += await processCursor(perSourceLimit, cfg);
   if (cli.source === "all" || cli.source === "hermes") total += await processHermes(perSourceLimit, cfg);
 
-  saveState(STATE_FILE, { lastRunMs: startMs });
+  if (!cli.dryRun) {
+    saveState(STATE_FILE, { lastRunMs: startMs });
+  }
   logFn(`skill-harvest done -- ${total} skills stored`);
 }
 

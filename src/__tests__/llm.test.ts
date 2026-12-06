@@ -32,8 +32,10 @@ jest.unstable_mockModule("../db/index.js", () => ({
 const {
   buildOpenAIMessages,
   getConfig,
+  getDefaultModel,
   llmComplete,
   resetLLMClients,
+  resolveApiKey,
   resolveProviderBaseURL,
 } = await import("../lib/llm.js");
 const { healthRouter } = await import("../api/health.js");
@@ -111,6 +113,36 @@ describe("llm provider config & completion", () => {
     expect(config.apiKey).toBe("override-key");
   });
 
+  it("selects omniroute defaults and requires OMNIROUTE_API_KEY or CORTEX_LLM_API_KEY", () => {
+    process.env.CORTEX_LLM_PROVIDER = "omniroute";
+    delete process.env.CORTEX_LLM_MODEL;
+    delete process.env.OMNIROUTE_MODEL;
+    delete process.env.CORTEX_LLM_API_KEY;
+    delete process.env.OMNIROUTE_API_KEY;
+
+    expect(() => resolveApiKey("omniroute")).toThrow("OMNIROUTE_API_KEY");
+    expect(() => getConfig()).toThrow("OMNIROUTE_API_KEY");
+    expect(getDefaultModel("omniroute")).toBe("ag/gemini-3.8-flash-high");
+
+    process.env.OMNIROUTE_API_KEY = "test-omni-key";
+    const config = getConfig();
+    expect(config.provider).toBe("omniroute");
+    expect(config.model).toBe("ag/gemini-3.8-flash-high");
+    expect(config.apiKey).toBe("test-omni-key");
+
+    process.env.OMNIROUTE_MODEL = "custom/omni-model";
+    expect(getDefaultModel("omniroute")).toBe("custom/omni-model");
+    expect(getConfig().model).toBe("custom/omni-model");
+
+    process.env.CORTEX_LLM_MODEL = "override-model";
+    process.env.CORTEX_LLM_API_KEY = "override-key";
+    expect(getConfig()).toEqual({
+      provider: "omniroute",
+      model: "override-model",
+      apiKey: "override-key",
+    });
+  });
+
   it("rejects unsupported providers", () => {
     process.env.CORTEX_LLM_PROVIDER = "unknown_provider";
     expect(() => getConfig()).toThrow("Unsupported CORTEX_LLM_PROVIDER");
@@ -120,19 +152,53 @@ describe("llm provider config & completion", () => {
     delete process.env.OPENAI_BASE_URL;
     delete process.env.OLLAMA_URL;
     delete process.env.OLLAMA_CLOUD_URL;
+    delete process.env.OMNIROUTE_URL;
 
     expect(resolveProviderBaseURL("openai")).toBe("https://api.openai.com/v1");
     expect(resolveProviderBaseURL("openrouter")).toBe("https://openrouter.ai/api/v1");
     expect(resolveProviderBaseURL("ollama")).toBe("http://localhost:11434/v1");
     expect(resolveProviderBaseURL("ollama_cloud")).toBe("https://ollama.com/v1");
     expect(resolveProviderBaseURL("zhipu")).toBe("https://open.bigmodel.cn/api/paas/v4/");
+    expect(resolveProviderBaseURL("omniroute")).toBe("https://omniroute.obsidiannetwork.au/v1");
 
     process.env.OPENAI_BASE_URL = "http://127.0.0.1:9999/v1";
     process.env.OLLAMA_URL = "http://127.0.0.1:11434/v1";
     process.env.OLLAMA_CLOUD_URL = "https://custom.ollama.example/v1";
+    process.env.OMNIROUTE_URL = "https://custom.omniroute.example/";
     expect(resolveProviderBaseURL("openai")).toBe("http://127.0.0.1:9999/v1");
     expect(resolveProviderBaseURL("ollama")).toBe("http://127.0.0.1:11434/v1");
     expect(resolveProviderBaseURL("ollama_cloud")).toBe("https://custom.ollama.example/v1");
+    expect(resolveProviderBaseURL("omniroute")).toBe("https://custom.omniroute.example/v1");
+
+    process.env.OMNIROUTE_URL = "https://custom.omniroute.example/v1/";
+    expect(resolveProviderBaseURL("omniroute")).toBe("https://custom.omniroute.example/v1");
+  });
+
+  it("completes via omniroute using normalized OMNIROUTE_URL and synthetic key", async () => {
+    process.env.CORTEX_LLM_PROVIDER = "omniroute";
+    process.env.OMNIROUTE_API_KEY = "test-key";
+    delete process.env.OMNIROUTE_URL;
+    delete process.env.CORTEX_LLM_MODEL;
+    delete process.env.OMNIROUTE_MODEL;
+
+    mockCreateCompletion.mockResolvedValueOnce({
+      model: "ag/gemini-3.8-flash-high",
+      choices: [{ message: { content: "omniroute reply" } }],
+      usage: { prompt_tokens: 10, completion_tokens: 4 },
+    });
+
+    const res = await llmComplete([{ role: "user", content: "ping" }]);
+    expect(constructedOpenAIOptions).toEqual([
+      { apiKey: "test-key", baseURL: "https://omniroute.obsidiannetwork.au/v1" },
+    ]);
+    expect(mockCreateCompletion).toHaveBeenCalledWith(
+      expect.objectContaining({ model: "ag/gemini-3.8-flash-high" })
+    );
+    expect(res).toEqual({
+      content: "omniroute reply",
+      model: "ag/gemini-3.8-flash-high",
+      usage: { inputTokens: 10, outputTokens: 4 },
+    });
   });
 
   it("prepends system prompt in buildOpenAIMessages", () => {

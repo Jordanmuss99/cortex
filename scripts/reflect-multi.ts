@@ -1,7 +1,7 @@
 #!/usr/bin/env tsx
 /**
- * Cortex Nightly Reflect -- Multi-source (Ollama-powered)
- * --------------------------------------------------------
+ * Cortex Nightly Reflect -- Multi-source (OmniRoute-powered)
+ * -----------------------------------------------------------
  * Extracts durable memories from AI agent transcripts:
  *   - Claude Code:  ~/.claude/projects/<id>/*.jsonl
  *   - Codex CLI:    ~/.codex/sessions/YYYY/MM/DD/rollout-*.jsonl
@@ -10,7 +10,7 @@
  *   - OpenCode:     ~/.local/share/opencode/opencode.db (sqlite, if present)
  *   - OpenClaw:     ~/.openclaw/agents/main/sessions/*.jsonl (if present)
  *
- * Uses the OpenAI-compatible API (Ollama) instead of Claude CLI,
+ * Uses OmniRoute's OpenAI-compatible API instead of Claude CLI,
  * so it works even when Claude rate limits are hit.
  *
  * Usage:
@@ -19,8 +19,9 @@
  * Env:
  *   CORTEX_REST_URL     default http://127.0.0.1:3100
  *   CORTEX_AGENT_ID     default arlo
- *   OLLAMA_URL          default http://127.0.0.1:11434/v1
- *   REFLECT_MODEL       default glm-5.2:cloud
+ *   OMNIROUTE_URL       default https://omniroute.obsidiannetwork.au/v1 (falls back to OLLAMA_URL)
+ *   OMNIROUTE_API_KEY   bearer token (or CORTEX_LLM_API_KEY / OLLAMA_API_KEY)
+ *   REFLECT_MODEL       default ag/gemini-3.8-flash-high (falls back to OMNIROUTE_MODEL)
  */
 
 import type { DatabaseSync as NodeDatabaseSync } from "node:sqlite";
@@ -53,9 +54,12 @@ export type JsonArrayParseResult<T = unknown> =
   | { ok: false; reason: "no_array" | "parse_error" | "not_array" };
 
 export interface ExtractMemoriesOptions {
+  omnirouteUrl?: string;
+  /** @deprecated Alias for omnirouteUrl */
   ollamaUrl?: string;
   model?: string;
   apiKey?: string;
+  dryRun?: boolean;
   fetchFn?: typeof fetch;
   logFn?: (msg: string) => void;
   sleepFn?: (ms: number) => Promise<void>;
@@ -73,8 +77,11 @@ export interface IngestMemoriesOptions {
 export interface ReflectRuntimeConfig {
   cortexUrl: string;
   agentId: string;
-  ollamaUrl: string;
+  omnirouteUrl: string;
+  /** @deprecated Alias for omnirouteUrl */
+  ollamaUrl?: string;
   model: string;
+  llmApiKey: string;
   apiToken: string;
   dryRun: boolean;
   sinceMs: number;
@@ -97,6 +104,9 @@ const OPENCLAW_DIR = join(HOME, ".openclaw", "agents", "main", "sessions");
 const MAX_CHARS = 120_000;
 const MIN_CHARS = 400;
 
+export const DEFAULT_OMNIROUTE_URL = "https://omniroute.obsidiannetwork.au/v1";
+export const DEFAULT_OMNIROUTE_MODEL = "ag/gemini-3.8-flash-high";
+
 export const EXTRACT_PROMPT = `You are a memory extraction assistant. Given an AI agent's session transcript, extract durable, reusable memories as a JSON array. Each memory should be a self-contained fact, decision, learning, correction, or insight that would be useful in future sessions. Skip trivial or ephemeral content (greetings, status checks, tool output, file contents). Format: [{"content": "...", "type": "decision|learning|correction|insight", "tags": ["..."]}]. Return ONLY the JSON array, no other text.
 
 Transcript:
@@ -117,9 +127,30 @@ export function parseCliOptions(argv: string[], defaultLimit = 40): CliOptions {
   };
 }
 
-export function normalizeOllamaV1BaseUrl(rawUrl?: string): string {
-  const trimmed = (rawUrl || "http://127.0.0.1:11434/v1").replace(/\/+$/, "");
+/** Normalize an OmniRoute (or legacy Ollama) OpenAI-compatible base URL with a single trailing /v1. */
+export function normalizeOmniRouteBaseUrl(
+  rawUrl = process.env.OMNIROUTE_URL || process.env.OLLAMA_URL || DEFAULT_OMNIROUTE_URL
+): string {
+  const trimmed = (rawUrl || DEFAULT_OMNIROUTE_URL).replace(/\/+$/, "");
   return trimmed.endsWith("/v1") ? trimmed : `${trimmed}/v1`;
+}
+
+/** @deprecated Use normalizeOmniRouteBaseUrl instead. */
+export function normalizeOllamaV1BaseUrl(rawUrl?: string): string {
+  return normalizeOmniRouteBaseUrl(rawUrl);
+}
+
+/** Resolve the OmniRoute model name for reflection/harvesting scripts. */
+export function resolveOmniRouteModel(explicitModel?: string): string {
+  return explicitModel ?? (process.env.REFLECT_MODEL || process.env.OMNIROUTE_MODEL || DEFAULT_OMNIROUTE_MODEL);
+}
+
+/** Resolve the OmniRoute bearer API key without logging or hardcoding secrets. */
+export function resolveOmniRouteApiKey(explicitApiKey?: string): string {
+  return (
+    explicitApiKey ??
+    (process.env.CORTEX_LLM_API_KEY || process.env.OMNIROUTE_API_KEY || process.env.OLLAMA_API_KEY || "")
+  );
 }
 
 export function buildCortexHeaders(apiToken?: string): Record<string, string> {
@@ -387,73 +418,135 @@ export function readOpenCodeTranscripts(
 
 // ─── LLM extraction ─────────────────────────────────────────────────────────
 
-export async function extractMemories(
-  transcript: string,
-  source: string,
-  options: ExtractMemoriesOptions = {}
-): Promise<ExtractedMemory[]> {
-  const ollamaUrl = normalizeOllamaV1BaseUrl(options.ollamaUrl ?? process.env.OLLAMA_URL);
-  const model = options.model ?? process.env.REFLECT_MODEL ?? "glm-5.2:cloud";
-  const apiKey = options.apiKey ?? process.env.OLLAMA_API_KEY ?? "";
-  const fetchFn = options.fetchFn ?? fetch;
-  const logFn = options.logFn ?? (() => {});
-  const sleepFn = options.sleepFn ?? ((ms: number) => new Promise<void>((resolveSleep) => setTimeout(resolveSleep, ms)));
+export interface OmniRouteExtractionParams {
+  source: string;
+  systemPrompt: string;
+  userPrompt: string;
+  maxTokens: number;
+  emptyLabel: string;
+  omnirouteUrl?: string;
+  ollamaUrl?: string;
+  model?: string;
+  apiKey?: string;
+  dryRun?: boolean;
+  fetchFn?: typeof fetch;
+  logFn?: (msg: string) => void;
+  sleepFn?: (ms: number) => Promise<void>;
+}
+
+function formatConciseError(err: unknown, apiKey: string): string {
+  const raw = err instanceof Error ? err.message || err.name : String(err);
+  const redacted = apiKey ? raw.split(apiKey).join("[REDACTED]") : raw;
+  return redacted.split(/\r?\n/)[0].slice(0, 200) || "unknown error";
+}
+
+/** Call OmniRoute /chat/completions and parse a JSON array with clean --dry-run degradation. */
+export async function requestOmniRouteJsonArray<T>(params: OmniRouteExtractionParams): Promise<T[]> {
+  const omnirouteUrl = normalizeOmniRouteBaseUrl(params.omnirouteUrl ?? params.ollamaUrl);
+  const model = resolveOmniRouteModel(params.model);
+  const apiKey = resolveOmniRouteApiKey(params.apiKey);
+  const dryRun = params.dryRun ?? false;
+  const fetchFn = params.fetchFn ?? fetch;
+  const logFn = params.logFn ?? (() => {});
+  const sleepFn =
+    params.sleepFn ?? ((ms: number) => new Promise<void>((resolveSleep) => setTimeout(resolveSleep, ms)));
+
+  if (dryRun && !apiKey) {
+    logFn(`[dry-run] skipped LLM extraction: no API key configured`);
+    return [];
+  }
 
   const headers: Record<string, string> = { "Content-Type": "application/json" };
   if (apiKey) {
     headers.Authorization = `Bearer ${apiKey}`;
   }
 
+  let lastStatus: number | null = null;
   for (let attempt = 0; attempt < 3; attempt++) {
-    const resp = await fetchFn(`${ollamaUrl}/chat/completions`, {
-      method: "POST",
-      headers,
-      body: JSON.stringify({
-        model,
-        messages: [
-          { role: "system", content: "You are a memory extraction assistant. Return only a JSON array." },
-          {
-            role: "user",
-            content: EXTRACT_PROMPT + transcript.slice(0, MAX_CHARS) + "\n--- TRANSCRIPT END ---\n",
-          },
-        ],
-        max_tokens: 2000,
-        temperature: 0.3,
-        stream: false,
-      }),
-    });
+    let resp: Response;
+    let data: unknown;
+    try {
+      resp = await fetchFn(`${omnirouteUrl}/chat/completions`, {
+        method: "POST",
+        headers,
+        body: JSON.stringify({
+          model,
+          messages: [
+            { role: "system", content: params.systemPrompt },
+            { role: "user", content: params.userPrompt },
+          ],
+          max_tokens: params.maxTokens,
+          temperature: 0.3,
+          stream: false,
+        }),
+      });
+      if (resp.ok) {
+        data = await resp.json();
+      }
+    } catch (err) {
+      if (dryRun) {
+        logFn(`[dry-run] skipped LLM extraction: ${formatConciseError(err, apiKey)}`);
+        return [];
+      }
+      throw err;
+    }
 
     if (resp.ok) {
-      const data: unknown = await resp.json();
-      const parsed = parseLlmJsonArray<ExtractedMemory>(data);
+      const parsed = parseLlmJsonArray<T>(data);
       if (!parsed.ok) {
         logFn(
           parsed.reason === "no_array"
-            ? `  - ${source}: no JSON array returned`
-            : `  - ${source}: JSON parse failed`
+            ? `  - ${params.source}: no JSON array returned`
+            : `  - ${params.source}: JSON parse failed`
         );
         return [];
       }
       if (parsed.items.length === 0) {
-        logFn(`  · ${source}: 0 memories`);
+        logFn(`  · ${params.source}: 0 ${params.emptyLabel}`);
         return [];
       }
       return parsed.items;
     }
 
+    if (dryRun) {
+      logFn(`[dry-run] skipped LLM extraction: OmniRoute HTTP ${resp.status}`);
+      return [];
+    }
+
+    lastStatus = resp.status;
     if (resp.status === 429 || resp.status === 503) {
       const wait = (attempt + 1) * 5000;
-      logFn(`  ~ ${source}: Ollama ${resp.status}, retry in ${wait}ms (attempt ${attempt + 1}/3)`);
+      logFn(`  ~ ${params.source}: OmniRoute ${resp.status}, retry in ${wait}ms (attempt ${attempt + 1}/3)`);
       await sleepFn(wait);
       continue;
     }
 
-    logFn(`  ! ${source}: Ollama HTTP ${resp.status}`);
-    return [];
+    throw new Error(`OmniRoute HTTP ${resp.status} for ${params.source}`);
   }
 
-  logFn(`  ! ${source}: Ollama retries exhausted`);
-  return [];
+  throw new Error(`OmniRoute retries exhausted (HTTP ${lastStatus ?? "unknown"}) for ${params.source}`);
+}
+
+export async function extractMemories(
+  transcript: string,
+  source: string,
+  options: ExtractMemoriesOptions = {}
+): Promise<ExtractedMemory[]> {
+  return requestOmniRouteJsonArray<ExtractedMemory>({
+    source,
+    systemPrompt: "You are a memory extraction assistant. Return only a JSON array.",
+    userPrompt: EXTRACT_PROMPT + transcript.slice(0, MAX_CHARS) + "\n--- TRANSCRIPT END ---\n",
+    maxTokens: 2000,
+    emptyLabel: "memories",
+    omnirouteUrl: options.omnirouteUrl,
+    ollamaUrl: options.ollamaUrl,
+    model: options.model,
+    apiKey: options.apiKey,
+    dryRun: options.dryRun,
+    fetchFn: options.fetchFn,
+    logFn: options.logFn,
+    sleepFn: options.sleepFn,
+  });
 }
 
 export async function ingestMemories(
@@ -579,8 +672,10 @@ async function extractAndIngestTranscript(
   cfg: ReflectRuntimeConfig
 ): Promise<number> {
   const items = await extractMemories(transcript, source, {
-    ollamaUrl: cfg.ollamaUrl,
+    omnirouteUrl: cfg.omnirouteUrl || cfg.ollamaUrl,
     model: cfg.model,
+    apiKey: cfg.llmApiKey,
+    dryRun: cfg.dryRun,
     logFn: cfg.logFn,
   });
   if (items.length === 0) return 0;
@@ -704,14 +799,16 @@ async function processHermes(limit: number, cfg: ReflectRuntimeConfig): Promise<
     cfg.logFn("  hermes: state.db not found");
     return 0;
   }
-  let total = 0;
+  let sessions: Array<{ source: string; transcript: string }> = [];
   try {
-    const sessions = readHermesTranscripts(HERMES_DB, cfg.sinceMs, limit, MIN_CHARS);
-    for (const session of sessions) {
-      total += await extractAndIngestTranscript(session.transcript, session.source, cfg);
-    }
+    sessions = readHermesTranscripts(HERMES_DB, cfg.sinceMs, limit, MIN_CHARS);
   } catch (err) {
     cfg.logFn(`  hermes: failed: ${err}`);
+    return 0;
+  }
+  let total = 0;
+  for (const session of sessions) {
+    total += await extractAndIngestTranscript(session.transcript, session.source, cfg);
   }
   return total;
 }
@@ -721,14 +818,16 @@ async function processOpenCode(limit: number, cfg: ReflectRuntimeConfig): Promis
     cfg.logFn("  opencode: db not found");
     return 0;
   }
-  let total = 0;
+  let sessions: Array<{ source: string; transcript: string }> = [];
   try {
-    const sessions = readOpenCodeTranscripts(OPENCODE_DB, cfg.sinceMs, limit, MIN_CHARS);
-    for (const session of sessions) {
-      total += await extractAndIngestTranscript(session.transcript, session.source, cfg);
-    }
+    sessions = readOpenCodeTranscripts(OPENCODE_DB, cfg.sinceMs, limit, MIN_CHARS);
   } catch (err) {
     cfg.logFn(`  opencode: failed: ${err}`);
+    return 0;
+  }
+  let total = 0;
+  for (const session of sessions) {
+    total += await extractAndIngestTranscript(session.transcript, session.source, cfg);
   }
   return total;
 }
@@ -768,8 +867,9 @@ export async function main(argv = process.argv.slice(2)): Promise<void> {
   const cfg: ReflectRuntimeConfig = {
     cortexUrl: process.env.CORTEX_REST_URL || "http://127.0.0.1:3100",
     agentId: process.env.CORTEX_AGENT_ID || "arlo",
-    ollamaUrl: normalizeOllamaV1BaseUrl(process.env.OLLAMA_URL),
-    model: process.env.REFLECT_MODEL || "glm-5.2:cloud",
+    omnirouteUrl: normalizeOmniRouteBaseUrl(),
+    model: resolveOmniRouteModel(),
+    llmApiKey: resolveOmniRouteApiKey(),
     apiToken: process.env.CORTEX_MCP_TOKEN || process.env.CORTEX_API_TOKEN || "",
     dryRun: cli.dryRun,
     sinceMs,
@@ -792,7 +892,9 @@ export async function main(argv = process.argv.slice(2)): Promise<void> {
   if (cli.source === "all" || cli.source === "opencode") total += await processOpenCode(perSourceLimit, cfg);
   if (cli.source === "all" || cli.source === "openclaw") total += await processOpenClaw(perSourceLimit, cfg);
 
-  saveState(STATE_FILE, { lastRunMs: startMs });
+  if (!cli.dryRun) {
+    saveState(STATE_FILE, { lastRunMs: startMs });
+  }
   logFn(`reflect done -- ${total} memories ingested`);
 }
 
