@@ -576,6 +576,7 @@ export function inspectInboundExchange(exportFilePath, projectFilter, options = 
     truncatedByLimit: false,
     projects: [],
     invalidProjects: [],
+    invalidProjectCounts: {},
     byProject: {},
     agents: [],
     preview: [],
@@ -654,7 +655,9 @@ export function inspectInboundExchange(exportFilePath, projectFilter, options = 
       const projCheck = validateProjectId(rawProject);
       if (!projCheck.valid) {
         result.rejectedProject++;
-        invalidProjects.add(projCheck.project || "(missing)");
+        const badProj = projCheck.project || "(missing)";
+        invalidProjects.add(badProj);
+        result.invalidProjectCounts[badProj] = (result.invalidProjectCounts[badProj] || 0) + 1;
         recordSkip(i, projCheck.reason, rec, clipExcerpt(content));
         continue;
       }
@@ -662,6 +665,7 @@ export function inspectInboundExchange(exportFilePath, projectFilter, options = 
     } else if (!recProject) {
       result.rejectedProject++;
       invalidProjects.add("(missing)");
+      result.invalidProjectCounts["(missing)"] = (result.invalidProjectCounts["(missing)"] || 0) + 1;
       recordSkip(i, "missing project ID", rec, clipExcerpt(content));
       continue;
     }
@@ -775,6 +779,8 @@ function collectOutboundOmONodes({ agentsRoot, agentFilter, project, projectFilt
     truncatedByLimit: false,
     unreadableFiles: [],
     invalidProjects: [],
+    invalidProjectCounts: {},
+    invalidProjectByAgent: {},
     agentsWithEligible: [],
     byProject: {},
     records: [],
@@ -866,7 +872,11 @@ function collectOutboundOmONodes({ agentsRoot, agentFilter, project, projectFilt
         const projCheck = validateProjectId(rec.project);
         if (!projCheck.valid) {
           summary.rejectedProject++;
-          invalidProjects.add(projCheck.project || "(missing)");
+          const badProj = projCheck.project || "(missing)";
+          invalidProjects.add(badProj);
+          summary.invalidProjectCounts[badProj] = (summary.invalidProjectCounts[badProj] || 0) + 1;
+          summary.invalidProjectByAgent[slug] = summary.invalidProjectByAgent[slug] || {};
+          summary.invalidProjectByAgent[slug][badProj] = (summary.invalidProjectByAgent[slug][badProj] || 0) + 1;
           continue;
         }
       }
@@ -1485,7 +1495,10 @@ function printHumanSummary(report) {
       `Outbound OmO : scanned=${out.nodesScanned} across ${out.agentsScanned} agents -> eligible=${out.eligible} (superseded=${out.skippedSuperseded}, echo=${out.skippedEcho}, p0/p4=${out.rejectedPriority}, secret=${out.rejectedSecret}, bad_project=${out.rejectedProject})`,
     );
     if (out.invalidProjects?.length) {
-      lines.push(`Outbound bad projects: ${out.invalidProjects.join(", ")}`);
+      const formatted = out.invalidProjects
+        .map((p) => (out.invalidProjectCounts?.[p] != null ? `${p} (${out.invalidProjectCounts[p]})` : p))
+        .join(", ");
+      lines.push(`Outbound bad projects: ${formatted}`);
     }
     lines.push(
       `Outbound file: ${out.targetPath} (${out.wroteFile ? `wrote ${out.wroteBytes} B` : out.targetExists ? "exists on disk (dry-run untouched)" : "not written (dry-run)"})`,
@@ -1497,7 +1510,10 @@ function printHumanSummary(report) {
       `Inbound file : ${inb.path} (${inb.exists ? `read=${inb.read}, eligible=${inb.eligible}, swarm_episodes=${inb.swarmEpisodes}, dup=${inb.duplicates}, echo=${inb.skippedEcho}, p0/p4=${inb.rejectedPriority}, secret=${inb.rejectedSecret}, bad_project=${inb.rejectedProject}, invalid_json=${inb.invalidJson}` : "not present yet"})`,
     );
     if (inb.invalidProjects?.length) {
-      lines.push(`Inbound bad projects : ${inb.invalidProjects.join(", ")}`);
+      const formatted = inb.invalidProjects
+        .map((p) => (inb.invalidProjectCounts?.[p] != null ? `${p} (${inb.invalidProjectCounts[p]})` : p))
+        .join(", ");
+      lines.push(`Inbound bad projects : ${formatted}`);
     }
     if (inb.exists) {
       lines.push(

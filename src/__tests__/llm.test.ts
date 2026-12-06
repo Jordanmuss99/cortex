@@ -31,11 +31,14 @@ jest.unstable_mockModule("../db/index.js", () => ({
 
 const {
   buildOpenAIMessages,
+  DEFAULT_OMNIROUTE_LAN_URL,
+  DEFAULT_OMNIROUTE_URL,
   getConfig,
   getDefaultModel,
   llmComplete,
   resetLLMClients,
   resolveApiKey,
+  resolveOmniRouteCandidates,
   resolveProviderBaseURL,
 } = await import("../lib/llm.js");
 const { healthRouter } = await import("../api/health.js");
@@ -153,6 +156,7 @@ describe("llm provider config & completion", () => {
     delete process.env.OLLAMA_URL;
     delete process.env.OLLAMA_CLOUD_URL;
     delete process.env.OMNIROUTE_URL;
+    delete process.env.OMNIROUTE_LAN_URL;
 
     expect(resolveProviderBaseURL("openai")).toBe("https://api.openai.com/v1");
     expect(resolveProviderBaseURL("openrouter")).toBe("https://openrouter.ai/api/v1");
@@ -160,6 +164,14 @@ describe("llm provider config & completion", () => {
     expect(resolveProviderBaseURL("ollama_cloud")).toBe("https://ollama.com/v1");
     expect(resolveProviderBaseURL("zhipu")).toBe("https://open.bigmodel.cn/api/paas/v4/");
     expect(resolveProviderBaseURL("omniroute")).toBe("https://omniroute.obsidiannetwork.au/v1");
+
+    // Split-horizon LAN URL applies when OMNIROUTE_URL is unset; explicit OMNIROUTE_URL still wins.
+    process.env.OMNIROUTE_LAN_URL = "http://192.168.7.5:20128";
+    expect(resolveProviderBaseURL("omniroute")).toBe("http://192.168.7.5:20128/v1");
+    expect(resolveOmniRouteCandidates()).toEqual([
+      { horizon: "lan", baseUrl: "http://192.168.7.5:20128/v1" },
+      { horizon: "public", baseUrl: DEFAULT_OMNIROUTE_URL },
+    ]);
 
     process.env.OPENAI_BASE_URL = "http://127.0.0.1:9999/v1";
     process.env.OLLAMA_URL = "http://127.0.0.1:11434/v1";
@@ -169,6 +181,11 @@ describe("llm provider config & completion", () => {
     expect(resolveProviderBaseURL("ollama")).toBe("http://127.0.0.1:11434/v1");
     expect(resolveProviderBaseURL("ollama_cloud")).toBe("https://custom.ollama.example/v1");
     expect(resolveProviderBaseURL("omniroute")).toBe("https://custom.omniroute.example/v1");
+    expect(resolveOmniRouteCandidates({ includeDefaultLanFallback: true })).toEqual([
+      { horizon: "explicit", baseUrl: "https://custom.omniroute.example/v1" },
+      { horizon: "lan", baseUrl: DEFAULT_OMNIROUTE_LAN_URL },
+      { horizon: "public", baseUrl: DEFAULT_OMNIROUTE_URL },
+    ]);
 
     process.env.OMNIROUTE_URL = "https://custom.omniroute.example/v1/";
     expect(resolveProviderBaseURL("omniroute")).toBe("https://custom.omniroute.example/v1");

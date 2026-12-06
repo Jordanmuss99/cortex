@@ -222,6 +222,22 @@ async function probeOverseerTelemetry(ccUrl = OVERSEER_CC_URL, serviceUrl = OVER
     : null;
   const isAbsoluteConfig = Boolean(configuredExchangeDir && path.isAbsolute(configuredExchangeDir));
 
+  const lastDream = svcMem?.last_dream
+    ? {
+        id: svcMem.last_dream.id ?? null,
+        kind: svcMem.last_dream.kind ?? null,
+        started_at: svcMem.last_dream.started_at ?? null,
+        finished_at: svcMem.last_dream.finished_at ?? null,
+        decayed: svcMem.last_dream.decayed ?? null,
+        pruned: svcMem.last_dream.pruned ?? null,
+        consolidated: svcMem.last_dream.consolidated ?? null,
+        associated: svcMem.last_dream.associated ?? null,
+      }
+    : null;
+  const enrolledProjects = Array.isArray(svcMem?.nodes)
+    ? [...new Set(svcMem.nodes.map((n) => (typeof n?.project === "string" ? n.project.trim() : "")).filter(Boolean))].sort()
+    : [];
+
   return {
     reachable: Boolean(cc?.reachable ?? st?.ok ?? false),
     url: ccUrl,
@@ -234,6 +250,8 @@ async function probeOverseerTelemetry(ccUrl = OVERSEER_CC_URL, serviceUrl = OVER
     strict_all: cb.strict_all ?? null,
     last_sync: cb.last_sync ?? cc?.last_cortex_sync ?? svcLastSync ?? null,
     last_cortex_sync: svcLastSync,
+    last_dream: lastDream,
+    enrolled_projects: enrolledProjects,
     preview_available: Boolean(previewRes.ok && previewRes.data?.preview),
     cortex_preview: previewRes.ok ? (previewRes.data?.preview ?? null) : null,
     index_points: cc?.index?.points ?? svcMem?.index?.points ?? null,
@@ -2355,6 +2373,13 @@ const server = http.createServer(async (req, res) => {
         checkedAt: new Date().toISOString(),
         exchange,
         overseer,
+        projectEnrollmentGap: {
+          validCortexProjectIds: exchange?.validProjectIds || [],
+          overseerEnrolledProjects: overseer.enrolled_projects || [],
+          unEnrolledOutboundProjects: exchange?.outbound?.invalidProjects || [],
+          unEnrolledOutboundCounts: exchange?.outbound?.invalidProjectCounts || {},
+          unEnrolledOutboundTotal: exchange?.outbound?.rejectedProject ?? 0,
+        },
       });
       return;
     }

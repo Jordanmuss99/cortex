@@ -28,7 +28,8 @@
     "dashboard:daemon": "node dashboard/server.mjs --daemon",
     "dashboard:status": "node dashboard/server.mjs --status",
     "dashboard:stop": "node dashboard/server.mjs --stop",
-    "bridge:dry-run": "node scripts/overseer-bridge-cli.mjs --dry-run --json"
+    "bridge:dry-run": "node scripts/overseer-bridge-cli.mjs --dry-run --json",
+    "reconsolidate:dry-run": "node scripts/reconsolidate-dupes.mjs --dry-run"
   },
   "keywords": [
     "ai",

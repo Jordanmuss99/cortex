@@ -411,6 +411,20 @@ test("/api/v1/overseer-bridge integrates mocked :7370 Command Center and :7350 O
           memory: {
             index: { dir: indexDir, points: 42 },
             embedder: "mock-embedder-768",
+            nodes: [
+              { project: "deadlock-ai", status: "active", count: 10 },
+              { project: "tooling", status: "active", count: 32 },
+            ],
+            last_dream: {
+              id: 15,
+              kind: "rem",
+              started_at: "2026-12-03T17:51:35.482Z",
+              finished_at: "2026-12-03T17:51:35.734Z",
+              decayed: 0,
+              pruned: 0,
+              consolidated: 0,
+              associated: 15,
+            },
             last_cortex_sync: {
               at: "2026-12-02T15:00:00Z",
               report: { exported: 1, read: 1, imported: 1, skipped_echo: 0 },
@@ -459,6 +473,10 @@ test("/api/v1/overseer-bridge integrates mocked :7370 Command Center and :7350 O
   assert.equal(json.overseer.cortex_preview, "mock cortex preview payload");
   assert.equal(json.overseer.index_points, 42);
   assert.equal(json.overseer.embedder, "mock-embedder-768");
+  assert.deepEqual(json.overseer.enrolled_projects, ["deadlock-ai", "tooling"]);
+  assert.equal(json.overseer.last_dream.id, 15);
+  assert.equal(json.overseer.last_dream.finished_at, "2026-12-03T17:51:35.734Z");
+  assert.deepEqual(json.projectEnrollmentGap.overseerEnrolledProjects, ["deadlock-ai", "tooling"]);
   assert.equal(json.overseer.exchangeAlignment.aligned, true);
   assert.equal(json.overseer.exchangeAlignment.note, null);
 });

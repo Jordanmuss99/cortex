@@ -236,6 +236,8 @@ test("auto project inference maps OmO agent slugs to canonical Overseer project 
   assert.equal(report.outbound.eligible, 4);
   assert.equal(report.outbound.rejectedProject, 1);
   assert.deepEqual(report.outbound.invalidProjects, ["xcl"]);
+  assert.deepEqual(report.outbound.invalidProjectCounts, { xcl: 1 });
+  assert.deepEqual(report.outbound.invalidProjectByAgent, { "xcl-ee7bd35b": { xcl: 1 } });
   assert.deepEqual(report.outbound.byProject, {
     "deadlock-ai": 1,
     simsonline: 1,

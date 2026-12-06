@@ -19,7 +19,8 @@
  * Env:
  *   CORTEX_REST_URL     default http://127.0.0.1:3100
  *   CORTEX_AGENT_ID     default arlo
- *   OMNIROUTE_URL       default https://omniroute.obsidiannetwork.au/v1 (falls back to OLLAMA_URL)
+ *   OMNIROUTE_URL       default https://omniroute.obsidiannetwork.au/v1 (falls back to OMNIROUTE_LAN_URL / OLLAMA_URL)
+ *   OMNIROUTE_LAN_URL   optional split-horizon LAN URL (e.g. http://192.168.7.5:20128/v1)
  *   OMNIROUTE_API_KEY   bearer token (or CORTEX_LLM_API_KEY / OLLAMA_API_KEY)
  *   REFLECT_MODEL       default ag/gemini-3.8-flash-high (falls back to OMNIROUTE_MODEL)
  */
@@ -31,6 +32,31 @@ import { join, dirname, resolve } from "node:path";
 import { homedir } from "node:os";
 import { pathToFileURL } from "node:url";
 import "dotenv/config";
+import {
+  DEFAULT_OMNIROUTE_LAN_URL,
+  DEFAULT_OMNIROUTE_MODEL,
+  DEFAULT_OMNIROUTE_URL,
+  formatOmniRouteProbeLine,
+  isCloudflareAccessHtml,
+  normalizeOpenAICompatBaseUrl,
+  probeOmniRouteEndpoint,
+  redactSecretText,
+  resolveOmniRouteCandidates,
+  type OmniRouteCandidate,
+  type OmniRouteProbeResult,
+} from "../src/lib/llm.js";
+
+export {
+  DEFAULT_OMNIROUTE_LAN_URL,
+  DEFAULT_OMNIROUTE_MODEL,
+  DEFAULT_OMNIROUTE_URL,
+  formatOmniRouteProbeLine,
+  isCloudflareAccessHtml,
+  probeOmniRouteEndpoint,
+  resolveOmniRouteCandidates,
+  type OmniRouteCandidate,
+  type OmniRouteProbeResult,
+};
 
 export interface ScriptState {
   lastRunMs: number;
@@ -104,9 +130,6 @@ const OPENCLAW_DIR = join(HOME, ".openclaw", "agents", "main", "sessions");
 const MAX_CHARS = 120_000;
 const MIN_CHARS = 400;
 
-export const DEFAULT_OMNIROUTE_URL = "https://omniroute.obsidiannetwork.au/v1";
-export const DEFAULT_OMNIROUTE_MODEL = "ag/gemini-3.8-flash-high";
-
 export const EXTRACT_PROMPT = `You are a memory extraction assistant. Given an AI agent's session transcript, extract durable, reusable memories as a JSON array. Each memory should be a self-contained fact, decision, learning, correction, or insight that would be useful in future sessions. Skip trivial or ephemeral content (greetings, status checks, tool output, file contents). Format: [{"content": "...", "type": "decision|learning|correction|insight", "tags": ["..."]}]. Return ONLY the JSON array, no other text.
 
 Transcript:
@@ -129,10 +152,9 @@ export function parseCliOptions(argv: string[], defaultLimit = 40): CliOptions {
 
 /** Normalize an OmniRoute (or legacy Ollama) OpenAI-compatible base URL with a single trailing /v1. */
 export function normalizeOmniRouteBaseUrl(
-  rawUrl = process.env.OMNIROUTE_URL || process.env.OLLAMA_URL || DEFAULT_OMNIROUTE_URL
+  rawUrl = process.env.OMNIROUTE_URL || process.env.OMNIROUTE_LAN_URL || process.env.OLLAMA_URL || DEFAULT_OMNIROUTE_URL
 ): string {
-  const trimmed = (rawUrl || DEFAULT_OMNIROUTE_URL).replace(/\/+$/, "");
-  return trimmed.endsWith("/v1") ? trimmed : `${trimmed}/v1`;
+  return normalizeOpenAICompatBaseUrl(rawUrl, DEFAULT_OMNIROUTE_URL);
 }
 
 /** @deprecated Use normalizeOmniRouteBaseUrl instead. */
@@ -434,73 +456,6 @@ export interface OmniRouteExtractionParams {
   sleepFn?: (ms: number) => Promise<void>;
 }
 
-function formatConciseError(err: unknown, apiKey: string): string {
-  const raw = err instanceof Error ? err.message || err.name : String(err);
-  const redacted = apiKey ? raw.split(apiKey).join("[REDACTED]") : raw;
-  return redacted.split(/\r?\n/)[0].slice(0, 200) || "unknown error";
-}
-
-export interface OmniRouteProbeResult {
-  url: string;
-  reachable: boolean;
-  status: number | null;
-  modelCount?: number;
-  note: string;
-}
-
-/** Probe an OmniRoute /v1/models endpoint read-only without exposing API keys. */
-export async function probeOmniRouteEndpoint(
-  baseUrl: string,
-  apiKey?: string,
-  fetchFn: typeof fetch = fetch,
-  timeoutMs = 3000
-): Promise<OmniRouteProbeResult> {
-  const url = `${normalizeOmniRouteBaseUrl(baseUrl)}/models`;
-  const headers: Record<string, string> = { Accept: "application/json" };
-  if (apiKey && apiKey.trim()) {
-    headers.Authorization = `Bearer ${apiKey}`;
-  }
-
-  try {
-    const init: RequestInit = { method: "GET", headers };
-    if (typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout === "function" && timeoutMs > 0) {
-      init.signal = AbortSignal.timeout(timeoutMs);
-    }
-    const resp = await fetchFn(url, init);
-    if (resp.ok) {
-      let modelCount: number | undefined;
-      try {
-        const parsed = (await resp.json()) as { data?: unknown };
-        if (Array.isArray(parsed?.data)) {
-          modelCount = parsed.data.length;
-        }
-      } catch {
-        // Non-JSON 2xx response still confirms endpoint reachability.
-      }
-      return modelCount !== undefined
-        ? { url, reachable: true, status: resp.status, modelCount, note: "ok" }
-        : { url, reachable: true, status: resp.status, note: "ok" };
-    }
-    if (resp.status === 401 || resp.status === 403) {
-      return { url, reachable: true, status: resp.status, note: "auth_required" };
-    }
-    return { url, reachable: true, status: resp.status, note: `http_${resp.status}` };
-  } catch (err) {
-    return {
-      url,
-      reachable: false,
-      status: null,
-      note: formatConciseError(err, apiKey ?? ""),
-    };
-  }
-}
-
-export function formatOmniRouteProbeLine(probe: OmniRouteProbeResult): string {
-  const statusText = probe.status === null ? "null" : String(probe.status);
-  const modelsText = probe.modelCount !== undefined ? String(probe.modelCount) : "-";
-  return `[dry-run] omniroute probe ${probe.url} -> reachable=${probe.reachable} status=${statusText} models=${modelsText} (${probe.note})`;
-}
-
 /** Run the read-only OmniRoute probe for --dry-run CLI flows and log a concise status line. */
 export async function probeAndLogOmniRouteDryRun(
   baseUrl: string,
@@ -512,6 +467,51 @@ export async function probeAndLogOmniRouteDryRun(
   const probe = await probeOmniRouteEndpoint(baseUrl, apiKey, fetchFn, timeoutMs);
   logFn(formatOmniRouteProbeLine(probe));
   return probe;
+}
+
+/** Probe primary OmniRoute endpoint plus split-horizon LAN/public fallback diagnostics for --dry-run. */
+export async function probeSplitHorizonOmniRouteDryRun(options: {
+  primaryUrl?: string;
+  apiKey?: string;
+  logFn: (msg: string) => void;
+  fetchFn?: typeof fetch;
+  timeoutMs?: number;
+}): Promise<OmniRouteProbeResult[]> {
+  const fetchFn = options.fetchFn ?? fetch;
+  const timeoutMs = options.timeoutMs ?? 3000;
+  const primaryUrl = normalizeOmniRouteBaseUrl(options.primaryUrl);
+  const results: OmniRouteProbeResult[] = [];
+  const seen = new Set<string>();
+
+  const probeOnce = async (baseUrl: string, perProbeTimeoutMs = timeoutMs) => {
+    const normalized = normalizeOmniRouteBaseUrl(baseUrl);
+    if (seen.has(normalized)) return null;
+    seen.add(normalized);
+    const res = await probeAndLogOmniRouteDryRun(normalized, options.apiKey, options.logFn, fetchFn, perProbeTimeoutMs);
+    results.push(res);
+    return res;
+  };
+
+  const primary = await probeOnce(primaryUrl);
+
+  if (process.env.OMNIROUTE_LAN_URL?.trim()) {
+    await probeOnce(process.env.OMNIROUTE_LAN_URL);
+  }
+
+  if (primary?.note === "cloudflare_access_gate" && !seen.has(DEFAULT_OMNIROUTE_LAN_URL)) {
+    await probeOnce(DEFAULT_OMNIROUTE_LAN_URL, Math.min(timeoutMs, 1500));
+  }
+
+  if (
+    process.env.OMNIROUTE_LAN_URL?.trim() &&
+    !process.env.OMNIROUTE_URL?.trim() &&
+    !primary?.reachable &&
+    !seen.has(DEFAULT_OMNIROUTE_URL)
+  ) {
+    await probeOnce(DEFAULT_OMNIROUTE_URL);
+  }
+
+  return results;
 }
 
 /** Call OmniRoute /chat/completions and parse a JSON array with clean --dry-run degradation. */
@@ -559,7 +559,7 @@ export async function requestOmniRouteJsonArray<T>(params: OmniRouteExtractionPa
       }
     } catch (err) {
       if (dryRun) {
-        logFn(`[dry-run] skipped LLM extraction: ${formatConciseError(err, apiKey)}`);
+        logFn(`[dry-run] skipped LLM extraction: ${redactSecretText(err, apiKey)}`);
         return [];
       }
       throw err;
@@ -957,7 +957,11 @@ export async function main(argv = process.argv.slice(2)): Promise<void> {
   );
 
   if (cli.dryRun) {
-    await probeAndLogOmniRouteDryRun(cfg.omnirouteUrl, cfg.llmApiKey, logFn);
+    await probeSplitHorizonOmniRouteDryRun({
+      primaryUrl: cfg.omnirouteUrl,
+      apiKey: cfg.llmApiKey,
+      logFn,
+    });
   }
 
   let total = 0;

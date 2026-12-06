@@ -14,7 +14,8 @@
  * Env:
  *   CORTEX_REST_URL     default http://127.0.0.1:3100
  *   CORTEX_AGENT_ID     default arlo
- *   OMNIROUTE_URL       default https://omniroute.obsidiannetwork.au/v1 (falls back to OLLAMA_URL)
+ *   OMNIROUTE_URL       default https://omniroute.obsidiannetwork.au/v1 (falls back to OMNIROUTE_LAN_URL / OLLAMA_URL)
+ *   OMNIROUTE_LAN_URL   optional split-horizon LAN URL (e.g. http://192.168.7.5:20128/v1)
  *   OMNIROUTE_API_KEY   bearer token (or CORTEX_LLM_API_KEY / OLLAMA_API_KEY)
  *   REFLECT_MODEL       default ag/gemini-3.8-flash-high (falls back to OMNIROUTE_MODEL)
  */
@@ -35,7 +36,7 @@ import {
   loadState,
   normalizeOmniRouteBaseUrl,
   parseCliOptions,
-  probeAndLogOmniRouteDryRun,
+  probeSplitHorizonOmniRouteDryRun,
   readHermesTranscripts,
   readTranscriptLines,
   requestOmniRouteJsonArray,
@@ -385,7 +386,11 @@ export async function main(argv = process.argv.slice(2)): Promise<void> {
   );
 
   if (cli.dryRun) {
-    await probeAndLogOmniRouteDryRun(cfg.omnirouteUrl, cfg.llmApiKey, logFn);
+    await probeSplitHorizonOmniRouteDryRun({
+      primaryUrl: cfg.omnirouteUrl,
+      apiKey: cfg.llmApiKey,
+      logFn,
+    });
   }
 
   let total = 0;

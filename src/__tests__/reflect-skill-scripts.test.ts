@@ -5,6 +5,7 @@ import { join } from "node:path";
 import {
   buildCortexHeaders,
   computeSinceMs,
+  DEFAULT_OMNIROUTE_LAN_URL,
   extractClaudeText,
   extractCodexText,
   extractCursorText,
@@ -19,6 +20,7 @@ import {
   parseLlmJsonArray,
   probeAndLogOmniRouteDryRun,
   probeOmniRouteEndpoint,
+  probeSplitHorizonOmniRouteDryRun,
   readHermesTranscripts,
   readOpenCodeTranscripts,
   resolveOmniRouteApiKey,
@@ -39,6 +41,7 @@ describe("reflect-multi & skill-harvest helpers", () => {
     delete process.env.CORTEX_MCP_TOKEN;
     delete process.env.CORTEX_API_TOKEN;
     delete process.env.OMNIROUTE_URL;
+    delete process.env.OMNIROUTE_LAN_URL;
     delete process.env.OLLAMA_URL;
     delete process.env.OMNIROUTE_API_KEY;
     delete process.env.OLLAMA_API_KEY;
@@ -85,6 +88,8 @@ describe("reflect-multi & skill-harvest helpers", () => {
 
     process.env.OLLAMA_URL = "http://legacy.example:11434";
     expect(normalizeOmniRouteBaseUrl()).toBe("http://legacy.example:11434/v1");
+    process.env.OMNIROUTE_LAN_URL = "http://192.168.7.5:20128";
+    expect(normalizeOmniRouteBaseUrl()).toBe("http://192.168.7.5:20128/v1");
     process.env.OMNIROUTE_URL = "https://omni.example/";
     expect(normalizeOmniRouteBaseUrl()).toBe("https://omni.example/v1");
   });
@@ -546,5 +551,80 @@ describe("reflect-multi & skill-harvest helpers", () => {
     expect(logsNet).toEqual([
       "[dry-run] omniroute probe http://127.0.0.1:20128/v1/models -> reachable=false status=null models=- (connect ECONNREFUSED using [REDACTED])",
     ]);
+
+    // 5. HTTP 200 Cloudflare Access HTML login page reports cloudflare_access_gate (not ok)
+    const cfHtmlLogs: string[] = [];
+    const fetchCfHtml = jest.fn<typeof fetch>().mockResolvedValueOnce(
+      new Response(
+        '<!DOCTYPE html><html><head><title>Sign in - Cloudflare Access</title></head><body><form action="https://example.cloudflareaccess.com/cdn-cgi/access/login"></form></body></html>',
+        { status: 200, headers: { "content-type": "text/html;charset=UTF-8" } }
+      )
+    );
+    const resCf = await probeAndLogOmniRouteDryRun(
+      "https://omniroute.obsidiannetwork.au/v1",
+      secretKey,
+      (msg) => cfHtmlLogs.push(msg),
+      fetchCfHtml
+    );
+    expect(resCf).toEqual({
+      url: "https://omniroute.obsidiannetwork.au/v1/models",
+      reachable: true,
+      status: 200,
+      note: "cloudflare_access_gate",
+    });
+    expect(cfHtmlLogs).toEqual([
+      "[dry-run] omniroute probe https://omniroute.obsidiannetwork.au/v1/models -> reachable=true status=200 models=- (cloudflare_access_gate)",
+    ]);
+
+    // 6. HTTP 403 also maps to auth_required
+    const fetch403 = jest.fn<typeof fetch>().mockResolvedValueOnce(new Response("forbidden", { status: 403 }));
+    expect(await probeOmniRouteEndpoint("http://192.168.7.5:20128/v1", secretKey, fetch403)).toEqual({
+      url: "http://192.168.7.5:20128/v1/models",
+      reachable: true,
+      status: 403,
+      note: "auth_required",
+    });
+  });
+
+  it("probes split-horizon LAN fallback when public OmniRoute returns Cloudflare Access gate", async () => {
+    const logs: string[] = [];
+    const fetchMock = jest
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(
+        new Response("<!DOCTYPE html><title>Sign in ・ Cloudflare Access</title>", {
+          status: 200,
+          headers: { "content-type": "text/html" },
+        })
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ data: [{ id: "ag/gemini-3.8-flash-high" }] }), {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        })
+      );
+
+    const probes = await probeSplitHorizonOmniRouteDryRun({
+      primaryUrl: "https://omniroute.obsidiannetwork.au/v1",
+      apiKey: "secret-split-key",
+      logFn: (msg) => logs.push(msg),
+      fetchFn: fetchMock,
+    });
+
+    expect(probes).toEqual([
+      {
+        url: "https://omniroute.obsidiannetwork.au/v1/models",
+        reachable: true,
+        status: 200,
+        note: "cloudflare_access_gate",
+      },
+      {
+        url: `${DEFAULT_OMNIROUTE_LAN_URL}/models`,
+        reachable: true,
+        status: 200,
+        modelCount: 1,
+        note: "ok",
+      },
+    ]);
+    expect(logs.join("\n")).not.toContain("secret-split-key");
   });
 });
