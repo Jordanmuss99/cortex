@@ -17,6 +17,8 @@ import {
   normalizeOmniRouteBaseUrl,
   parseCliOptions,
   parseLlmJsonArray,
+  probeAndLogOmniRouteDryRun,
+  probeOmniRouteEndpoint,
   readHermesTranscripts,
   readOpenCodeTranscripts,
   resolveOmniRouteApiKey,
@@ -455,5 +457,94 @@ describe("reflect-multi & skill-harvest helpers", () => {
     });
     expect(stored).toBe(1);
     expect(String(fetchMock.mock.calls[1][0])).toBe("http://127.0.0.1:3100/api/v1/procedural");
+  });
+
+  it("probes OmniRoute /v1/models across HTTP 200, 401/403, other HTTP, and network errors without leaking API keys", async () => {
+    const secretKey = "omni-secret-token-xyz";
+
+    // 1. HTTP 200 with data array and optional Bearer auth
+    const logs200: string[] = [];
+    const fetch200 = jest.fn<typeof fetch>().mockResolvedValueOnce(
+      new Response(JSON.stringify({ data: [{ id: "ag/gemini-3.8-flash-high" }, { id: "gpt-4o" }] }), {
+        status: 200,
+      })
+    );
+    const res200 = await probeAndLogOmniRouteDryRun(
+      "https://omniroute.obsidiannetwork.au",
+      secretKey,
+      (msg) => logs200.push(msg),
+      fetch200
+    );
+    expect(res200).toEqual({
+      url: "https://omniroute.obsidiannetwork.au/v1/models",
+      reachable: true,
+      status: 200,
+      modelCount: 2,
+      note: "ok",
+    });
+    const [url200, init200] = fetch200.mock.calls[0];
+    expect(url200).toBe("https://omniroute.obsidiannetwork.au/v1/models");
+    expect(init200?.method).toBe("GET");
+    expect((init200?.headers as Record<string, string>)?.Accept).toBe("application/json");
+    expect((init200?.headers as Record<string, string>)?.Authorization).toBe(`Bearer ${secretKey}`);
+    expect(logs200).toEqual([
+      "[dry-run] omniroute probe https://omniroute.obsidiannetwork.au/v1/models -> reachable=true status=200 models=2 (ok)",
+    ]);
+    expect(JSON.stringify(res200)).not.toContain(secretKey);
+    expect(logs200.join("\n")).not.toContain(secretKey);
+
+    // 2. HTTP 401 without API key
+    const logs401: string[] = [];
+    const fetch401 = jest.fn<typeof fetch>().mockResolvedValueOnce(new Response("unauthorized", { status: 401 }));
+    const res401 = await probeAndLogOmniRouteDryRun(
+      "http://192.168.7.5:20128/v1/",
+      undefined,
+      (msg) => logs401.push(msg),
+      fetch401
+    );
+    expect(res401).toEqual({
+      url: "http://192.168.7.5:20128/v1/models",
+      reachable: true,
+      status: 401,
+      note: "auth_required",
+    });
+    const [, init401] = fetch401.mock.calls[0];
+    expect((init401?.headers as Record<string, string>)?.Authorization).toBeUndefined();
+    expect(logs401).toEqual([
+      "[dry-run] omniroute probe http://192.168.7.5:20128/v1/models -> reachable=true status=401 models=- (auth_required)",
+    ]);
+
+    // 3. Other HTTP status (502)
+    const fetch502 = jest.fn<typeof fetch>().mockResolvedValueOnce(new Response("bad gateway", { status: 502 }));
+    const res502 = await probeOmniRouteEndpoint("http://127.0.0.1:20128/v1", "", fetch502);
+    expect(res502).toEqual({
+      url: "http://127.0.0.1:20128/v1/models",
+      reachable: true,
+      status: 502,
+      note: "http_502",
+    });
+
+    // 4. Network failure redacts API key if present in error text
+    const logsNet: string[] = [];
+    const fetchNetFail = jest
+      .fn<typeof fetch>()
+      .mockRejectedValueOnce(new TypeError(`connect ECONNREFUSED using ${secretKey}`));
+    const resNet = await probeAndLogOmniRouteDryRun(
+      "http://127.0.0.1:20128/v1",
+      secretKey,
+      (msg) => logsNet.push(msg),
+      fetchNetFail
+    );
+    expect(resNet).toEqual({
+      url: "http://127.0.0.1:20128/v1/models",
+      reachable: false,
+      status: null,
+      note: "connect ECONNREFUSED using [REDACTED]",
+    });
+    expect(JSON.stringify(resNet)).not.toContain(secretKey);
+    expect(logsNet.join("\n")).not.toContain(secretKey);
+    expect(logsNet).toEqual([
+      "[dry-run] omniroute probe http://127.0.0.1:20128/v1/models -> reachable=false status=null models=- (connect ECONNREFUSED using [REDACTED])",
+    ]);
   });
 });

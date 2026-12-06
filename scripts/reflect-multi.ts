@@ -440,6 +440,80 @@ function formatConciseError(err: unknown, apiKey: string): string {
   return redacted.split(/\r?\n/)[0].slice(0, 200) || "unknown error";
 }
 
+export interface OmniRouteProbeResult {
+  url: string;
+  reachable: boolean;
+  status: number | null;
+  modelCount?: number;
+  note: string;
+}
+
+/** Probe an OmniRoute /v1/models endpoint read-only without exposing API keys. */
+export async function probeOmniRouteEndpoint(
+  baseUrl: string,
+  apiKey?: string,
+  fetchFn: typeof fetch = fetch,
+  timeoutMs = 3000
+): Promise<OmniRouteProbeResult> {
+  const url = `${normalizeOmniRouteBaseUrl(baseUrl)}/models`;
+  const headers: Record<string, string> = { Accept: "application/json" };
+  if (apiKey && apiKey.trim()) {
+    headers.Authorization = `Bearer ${apiKey}`;
+  }
+
+  try {
+    const init: RequestInit = { method: "GET", headers };
+    if (typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout === "function" && timeoutMs > 0) {
+      init.signal = AbortSignal.timeout(timeoutMs);
+    }
+    const resp = await fetchFn(url, init);
+    if (resp.ok) {
+      let modelCount: number | undefined;
+      try {
+        const parsed = (await resp.json()) as { data?: unknown };
+        if (Array.isArray(parsed?.data)) {
+          modelCount = parsed.data.length;
+        }
+      } catch {
+        // Non-JSON 2xx response still confirms endpoint reachability.
+      }
+      return modelCount !== undefined
+        ? { url, reachable: true, status: resp.status, modelCount, note: "ok" }
+        : { url, reachable: true, status: resp.status, note: "ok" };
+    }
+    if (resp.status === 401 || resp.status === 403) {
+      return { url, reachable: true, status: resp.status, note: "auth_required" };
+    }
+    return { url, reachable: true, status: resp.status, note: `http_${resp.status}` };
+  } catch (err) {
+    return {
+      url,
+      reachable: false,
+      status: null,
+      note: formatConciseError(err, apiKey ?? ""),
+    };
+  }
+}
+
+export function formatOmniRouteProbeLine(probe: OmniRouteProbeResult): string {
+  const statusText = probe.status === null ? "null" : String(probe.status);
+  const modelsText = probe.modelCount !== undefined ? String(probe.modelCount) : "-";
+  return `[dry-run] omniroute probe ${probe.url} -> reachable=${probe.reachable} status=${statusText} models=${modelsText} (${probe.note})`;
+}
+
+/** Run the read-only OmniRoute probe for --dry-run CLI flows and log a concise status line. */
+export async function probeAndLogOmniRouteDryRun(
+  baseUrl: string,
+  apiKey: string | undefined,
+  logFn: (msg: string) => void,
+  fetchFn: typeof fetch = fetch,
+  timeoutMs = 3000
+): Promise<OmniRouteProbeResult> {
+  const probe = await probeOmniRouteEndpoint(baseUrl, apiKey, fetchFn, timeoutMs);
+  logFn(formatOmniRouteProbeLine(probe));
+  return probe;
+}
+
 /** Call OmniRoute /chat/completions and parse a JSON array with clean --dry-run degradation. */
 export async function requestOmniRouteJsonArray<T>(params: OmniRouteExtractionParams): Promise<T[]> {
   const omnirouteUrl = normalizeOmniRouteBaseUrl(params.omnirouteUrl ?? params.ollamaUrl);
@@ -881,6 +955,10 @@ export async function main(argv = process.argv.slice(2)): Promise<void> {
       cli.source !== "all" ? ` source=${cli.source}` : ""
     }`
   );
+
+  if (cli.dryRun) {
+    await probeAndLogOmniRouteDryRun(cfg.omnirouteUrl, cfg.llmApiKey, logFn);
+  }
 
   let total = 0;
   const perSourceLimit = cli.source === "all" ? Math.ceil(cli.limit / 4) : cli.limit;

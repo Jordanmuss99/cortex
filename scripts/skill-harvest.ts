@@ -35,6 +35,7 @@ import {
   loadState,
   normalizeOmniRouteBaseUrl,
   parseCliOptions,
+  probeAndLogOmniRouteDryRun,
   readHermesTranscripts,
   readTranscriptLines,
   requestOmniRouteJsonArray,
@@ -382,6 +383,10 @@ export async function main(argv = process.argv.slice(2)): Promise<void> {
       cli.source !== "all" ? ` source=${cli.source}` : ""
     }`
   );
+
+  if (cli.dryRun) {
+    await probeAndLogOmniRouteDryRun(cfg.omnirouteUrl, cfg.llmApiKey, logFn);
+  }
 
   let total = 0;
   const perSourceLimit = cli.source === "all" ? Math.ceil(cli.limit / 4) : cli.limit;

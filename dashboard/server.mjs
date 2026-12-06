@@ -38,6 +38,7 @@
  *   POST /api/v1/snapshot        graph + vitals + timeline + capabilities to .omo/evidence/snapshots
  *   POST /api/v1/search          6-factor hybrid recall (qualified hits enter the labile window)
  *   POST /api/v1/ingest          CA1-gated store; POST /api/v1/reconsolidate belief update
+ *   GET  /api/v1/reconsolidate/candidates  read-only metadata preview of near-duplicate engrams
  *
  * Usage:
  *   node dashboard/server.mjs                 # Run in foreground on http://127.0.0.1:3100
@@ -1018,6 +1019,200 @@ function buildGraphPayloadCached(agentIdParam, { limit = 1500, minSynapse = 0.22
   return payload;
 }
 
+function clampThreshold(raw, fallback = 0.88) {
+  if (raw === undefined || raw === null || String(raw).trim() === "") return fallback;
+  const parsed = Number.parseFloat(String(raw));
+  if (!Number.isFinite(parsed)) return fallback;
+  return Number(Math.min(0.99, Math.max(0.5, parsed)).toFixed(4));
+}
+
+function clampCandidatesLimit(raw, fallback = 50) {
+  if (raw === undefined || raw === null || String(raw).trim() === "") return fallback;
+  const parsed = Number.parseInt(String(raw), 10);
+  if (!Number.isFinite(parsed)) return fallback;
+  return Math.min(100, Math.max(1, parsed));
+}
+
+function normalizePriority(value) {
+  if (value === null || value === undefined || value === "") return null;
+  const num = Number(value);
+  if (!Number.isFinite(num)) return null;
+  return Math.min(4, Math.max(0, Math.trunc(num)));
+}
+
+function nodeTimestampMs(node) {
+  const raw = node?.createdMs ?? node?._raw?.createdMs;
+  const num = Number(raw);
+  if (Number.isFinite(num) && num > 0) return num;
+  const parsed = node?.createdAt ? Date.parse(String(node.createdAt)) : NaN;
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
+}
+
+function nodeStrengthScore(node) {
+  const raw = node?.strength ?? node?.resonance ?? node?.resonanceScore ?? node?._raw?.resonance;
+  const num = Number(raw);
+  return Number.isFinite(num) ? num : 0;
+}
+
+function compareNodeIds(a, b) {
+  const na = Number(a);
+  const nb = Number(b);
+  if (Number.isFinite(na) && Number.isFinite(nb)) return na - nb;
+  return String(a).localeCompare(String(b));
+}
+
+function chooseRecommendedKeep(left, right, leftPriority, rightPriority) {
+  if (leftPriority !== null && rightPriority !== null && leftPriority !== rightPriority) {
+    return leftPriority < rightPriority ? left : right;
+  }
+  if (leftPriority !== null && rightPriority === null) return left;
+  if (rightPriority !== null && leftPriority === null) return right;
+
+  const leftTs = nodeTimestampMs(left);
+  const rightTs = nodeTimestampMs(right);
+  if (leftTs !== rightTs) {
+    return leftTs > rightTs ? left : right;
+  }
+
+  const leftStrength = nodeStrengthScore(left);
+  const rightStrength = nodeStrengthScore(right);
+  if (leftStrength !== rightStrength) {
+    return leftStrength > rightStrength ? left : right;
+  }
+
+  return compareNodeIds(left.id, right.id) <= 0 ? left : right;
+}
+
+function collectAgentGraphs(slugs) {
+  const graphs = new Map();
+  for (const slug of slugs) {
+    try {
+      const g = getOrLoadGraph(slug);
+      if (g) graphs.set(slug, g);
+    } catch {
+      // Skip unreadable workspaces so one corrupt directory cannot break vitals or previews.
+    }
+  }
+  return graphs;
+}
+
+function iterateAgentGraphEntries(allAgentGraphs) {
+  if (!allAgentGraphs) return [];
+  if (allAgentGraphs instanceof Map) return [...allAgentGraphs.entries()];
+  if (Array.isArray(allAgentGraphs)) {
+    const out = [];
+    for (const item of allAgentGraphs) {
+      if (Array.isArray(item) && item.length >= 2) {
+        out.push([String(item[0]), item[1]]);
+      } else if (item && typeof item === "object") {
+        const ws = item.workspace ?? item.slug ?? item.agentId ?? item.id;
+        if (ws && item.graph) out.push([String(ws), item.graph]);
+      }
+    }
+    return out;
+  }
+  if (typeof allAgentGraphs === "object") {
+    return Object.entries(allAgentGraphs);
+  }
+  return [];
+}
+
+/**
+ * Bounded intra-agent pairwise Dentate Gyrus near-duplicate scan.
+ * Returns metadata/IDs only (zero memory content/excerpt strings).
+ */
+function findNearDuplicatePairs(allAgentGraphs, options = {}) {
+  const threshold = clampThreshold(options?.threshold, 0.88);
+  const rawMaxNodes = Number(options?.maxNodesPerWorkspace);
+  const maxNodesPerWorkspace =
+    Number.isFinite(rawMaxNodes) && rawMaxNodes > 0 ? Math.min(250, Math.floor(rawMaxNodes)) : 250;
+  const byWorkspace = {};
+  const pairs = [];
+  const reason = `dg_similarity>=${threshold}`;
+
+  if (typeof sparseOverlap !== "function") {
+    return { threshold, totalCandidates: 0, byWorkspace, pairs };
+  }
+
+  for (const [workspace, graph] of iterateAgentGraphEntries(allAgentGraphs)) {
+    if (!graph || !Array.isArray(graph.nodes) || graph.nodes.length < 2) continue;
+    const scanNodes = graph.nodes.slice(0, maxNodesPerWorkspace);
+    for (let i = 0; i < scanNodes.length; i++) {
+      const left = scanNodes[i];
+      const leftSparse = left?.sparse ?? left?._raw?.sparse;
+      if (!leftSparse || left?.id === undefined || left?.id === null) continue;
+      for (let j = i + 1; j < scanNodes.length; j++) {
+        const right = scanNodes[j];
+        const rightSparse = right?.sparse ?? right?._raw?.sparse;
+        if (!rightSparse || right?.id === undefined || right?.id === null) continue;
+        const sim = sparseOverlap(leftSparse, rightSparse);
+        if (!Number.isFinite(sim) || sim < threshold) continue;
+
+        const leftPriority = normalizePriority(left.priority);
+        const rightPriority = normalizePriority(right.priority);
+        const keepNode = chooseRecommendedKeep(left, right, leftPriority, rightPriority);
+        const mergeNode = keepNode === left ? right : left;
+
+        byWorkspace[workspace] = (byWorkspace[workspace] || 0) + 1;
+        pairs.push({
+          workspace,
+          leftId: left.id,
+          rightId: right.id,
+          dgSimilarity: Number(sim.toFixed(3)),
+          leftPriority,
+          rightPriority,
+          recommendedKeepId: keepNode.id,
+          recommendedMergeId: mergeNode.id,
+          reason,
+        });
+      }
+    }
+  }
+
+  pairs.sort(
+    (a, b) =>
+      b.dgSimilarity - a.dgSimilarity ||
+      String(a.workspace).localeCompare(String(b.workspace)) ||
+      compareNodeIds(a.leftId, b.leftId) ||
+      compareNodeIds(a.rightId, b.rightId)
+  );
+
+  return {
+    threshold,
+    totalCandidates: pairs.length,
+    byWorkspace,
+    pairs,
+  };
+}
+
+function buildReconsolidationCandidatesPayload(agentParam, { threshold = 0.88, limit = 50 } = {}) {
+  const allSlugs = discoverAgentSlugs();
+  const trimmedAgent = typeof agentParam === "string" ? agentParam.trim() : "";
+  const isAll = !trimmedAgent || trimmedAgent === "all";
+  const targetSlugs = isAll ? allSlugs : allSlugs.includes(trimmedAgent) ? [trimmedAgent] : [];
+  if (!isAll && targetSlugs.length === 0) return null;
+
+  const clampedThreshold = clampThreshold(threshold, 0.88);
+  const clampedLimit = clampCandidatesLimit(limit, 50);
+  const graphs = collectAgentGraphs(targetSlugs);
+  const result = findNearDuplicatePairs(graphs, {
+    threshold: clampedThreshold,
+    maxNodesPerWorkspace: 250,
+  });
+  const candidates = result.pairs.slice(0, clampedLimit);
+
+  return {
+    readOnly: true,
+    threshold: result.threshold,
+    totalCandidates: result.totalCandidates,
+    shown: candidates.length,
+    agentFilter: isAll ? null : trimmedAgent,
+    byWorkspace: result.byWorkspace,
+    candidates,
+    note: "Metadata only; non-destructive read-only preview.",
+  };
+}
+
 function buildVitalsPayload(agentIdParam, { limit = 1500, minSynapse = 0.22, at = null } = {}) {
   const graphData = buildGraphPayloadCached(agentIdParam, { limit, minSynapse, at });
   if (!graphData) return null;
@@ -1027,24 +1222,14 @@ function buildVitalsPayload(agentIdParam, { limit = 1500, minSynapse = 0.22, at 
   const allSlugs = graphData.agent.includedAgents;
 
   // 1. CA1 Near-Duplicate Scan (dgSim >= 0.88 within same agent)
-  let nearDuplicates = 0;
-  const dupExamples = [];
-  for (const slug of allSlugs) {
-    const g = getOrLoadGraph(slug);
-    if (!g) continue;
-    const scanNodes = g.nodes.slice(0, 250);
-    for (let i = 0; i < scanNodes.length; i++) {
-      for (let j = i + 1; j < scanNodes.length; j++) {
-        const sim = sparseOverlap(scanNodes[i].sparse, scanNodes[j].sparse);
-        if (sim >= 0.88) {
-          nearDuplicates++;
-          if (dupExamples.length < 3) {
-            dupExamples.push(`${slug}#${scanNodes[i].id}<->#${scanNodes[j].id} (dg=${sim.toFixed(2)})`);
-          }
-        }
-      }
-    }
-  }
+  const agentGraphsMap = collectAgentGraphs(allSlugs);
+  const { totalCandidates: nearDuplicates, pairs: nearDuplicatePairs } = findNearDuplicatePairs(agentGraphsMap, {
+    threshold: 0.88,
+    maxNodesPerWorkspace: 250,
+  });
+  const dupExamples = nearDuplicatePairs
+    .slice(0, 3)
+    .map((p) => `${p.workspace}#${p.leftId}<->#${p.rightId} (dg=${p.dgSimilarity.toFixed(2)})`);
   if (nearDuplicates > 3) {
     warnings.push({
       id: "ca1_near_duplicates",
@@ -2287,6 +2472,19 @@ const server = http.createServer(async (req, res) => {
       g.ensureIndexed(g.agentDir);
       graphPayloadCache.clear();
       sendJson(res, 200, { agentId, ...result });
+      return;
+    }
+
+    if (req.method === "GET" && pathname === "/api/v1/reconsolidate/candidates") {
+      const agentParam = urlObj.searchParams.get("agent") || "";
+      const threshold = clampThreshold(urlObj.searchParams.get("threshold"), 0.88);
+      const limit = clampCandidatesLimit(urlObj.searchParams.get("limit"), 50);
+      const payload = buildReconsolidationCandidatesPayload(agentParam, { threshold, limit });
+      if (!payload) {
+        sendJson(res, 404, { error: `Agent '${agentParam.trim()}' not found` });
+        return;
+      }
+      sendJson(res, 200, payload);
       return;
     }
 

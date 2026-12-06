@@ -596,3 +596,289 @@ test("OVERSEER_EXCHANGE_DIR defaults to C:\\Users\\Public\\overseer-cortex-excha
     assert.equal(json.overseer.exchangeAlignment.aligned, true);
   }
 });
+
+test("GET /api/v1/reconsolidate/candidates returns read-only metadata, respects threshold/agent/limit clamping, and handles offline fallback", async (t) => {
+  const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "cortex-dashboard-dedup-"));
+  t.after(() => fs.rmSync(tempRoot, { recursive: true, force: true }));
+
+  const enginePath = path.join(os.homedir(), ".omo", "agent", "extensions", "cortex-memory.js");
+
+  // 1. Offline / missing Cortex engine fallback matches other memory-backed endpoints (503)
+  {
+    const tempHomeOffline = path.join(tempRoot, "home-offline");
+    fs.mkdirSync(path.join(tempHomeOffline, ".omo", "agent", "gateway"), { recursive: true });
+    const { baseUrl } = await startDashboardServer(t, {
+      USERPROFILE: tempHomeOffline,
+      HOME: tempHomeOffline,
+      CORTEX_DASHBOARD_ENGINE: path.join(tempRoot, "missing-cortex-memory.js"),
+    });
+    const { res, json } = await getJson(`${baseUrl}/api/v1/reconsolidate/candidates`);
+    assert.equal(res.status, 503);
+    assert.match(json.error || "", /engine file not found/i);
+    assert.equal(json.loaded, false);
+  }
+
+  // 2. Empty workspace root returns 200 with zero candidates
+  {
+    const tempHomeEmpty = path.join(tempRoot, "home-empty");
+    fs.mkdirSync(path.join(tempHomeEmpty, ".omo", "agent", "gateway"), { recursive: true });
+    const { baseUrl } = await startDashboardServer(t, {
+      USERPROFILE: tempHomeEmpty,
+      HOME: tempHomeEmpty,
+      CORTEX_DASHBOARD_ENGINE: enginePath,
+    });
+    const { res, json } = await getJson(`${baseUrl}/api/v1/reconsolidate/candidates`);
+    assert.equal(res.status, 200);
+    assert.equal(json.readOnly, true);
+    assert.equal(json.threshold, 0.88);
+    assert.equal(json.totalCandidates, 0);
+    assert.equal(json.shown, 0);
+    assert.equal(json.agentFilter, null);
+    assert.deepEqual(json.byWorkspace, {});
+    assert.deepEqual(json.candidates, []);
+    assert.equal(json.note, "Metadata only; non-destructive read-only preview.");
+  }
+
+  // 3. Synthetic multi-workspace memory stores with controlled priorities, timestamps, and canary secrets
+  const tempHome = path.join(tempRoot, "home-populated");
+  const agentsRoot = path.join(tempHome, ".omo", "memory", "agents");
+  fs.mkdirSync(path.join(tempHome, ".omo", "agent", "gateway"), { recursive: true });
+
+  const sharedAlphaA =
+    "hippocampal dentate gyrus sparse pattern separation consolidation pipeline calibration telemetry checkpoint metric vector oscillation manifold resonance retrieval indexing storage embedding threshold alignment verification protocol";
+  const sharedAlphaB =
+    "kuramoto oscillator phase coherence synchronization threshold modulation anchor stability verification protocol calibration drift monitor circuit balance telemetry gatekeeper";
+  const sharedMed =
+    "synaptic pruning decay resistance emotional valence salience recall budget";
+  const sharedBetaA =
+    "overseer memory bridge qdrant vector alignment exchange directory manifest reconciliation ledger snapshot replay pipeline calibration telemetry checkpoint metric vector oscillation manifold resonance";
+  const sharedBetaB =
+    "procedural playbook reliability scoring outcome tracking runtime receipt verification harness catalog boundary provenance audit cluster synapse pathway cortex dendrite axon neuron plasticity";
+
+  const alphaNodes = [
+    {
+      id: 101,
+      source: "cortex-custom",
+      priority: 3,
+      resonance: 6.0,
+      createdMs: 1700000001000,
+      content: `CANARY_SECRET_ALPHA one ${sharedAlphaA}`,
+    },
+    {
+      id: 102,
+      source: "cortex-custom",
+      priority: 1,
+      resonance: 8.5,
+      createdMs: 1700000002000,
+      content: `CANARY_SECRET_ALPHA two ${sharedAlphaA}`,
+    },
+    {
+      id: 201,
+      source: "cortex-custom",
+      priority: 2,
+      resonance: 7.0,
+      createdMs: 1700000010000,
+      content: `CANARY_SECRET_TIE old ${sharedAlphaB}`,
+    },
+    {
+      id: 202,
+      source: "cortex-custom",
+      priority: 2,
+      resonance: 7.0,
+      createdMs: 1700000020000,
+      content: `CANARY_SECRET_TIE new ${sharedAlphaB}`,
+    },
+    {
+      id: 301,
+      source: "cortex-custom",
+      priority: 2,
+      resonance: 6.5,
+      createdMs: 1700000030000,
+      content: `CANARY_SECRET_MED left ${sharedMed} alpha beta gamma`,
+    },
+    {
+      id: 302,
+      source: "cortex-custom",
+      priority: 2,
+      resonance: 6.5,
+      createdMs: 1700000030000,
+      content: `CANARY_SECRET_MED right ${sharedMed} delta epsilon zeta`,
+    },
+  ];
+
+  const betaNodes = [
+    {
+      id: 401,
+      source: "cortex-custom",
+      priority: 1,
+      resonance: 8.2,
+      createdMs: 1700000040000,
+      content: `CANARY_SECRET_BETA one ${sharedBetaA}`,
+    },
+    {
+      id: 402,
+      source: "cortex-custom",
+      priority: 4,
+      resonance: 5.0,
+      createdMs: 1700000050000,
+      content: `CANARY_SECRET_BETA two ${sharedBetaA}`,
+    },
+    {
+      id: 501,
+      source: "cortex-custom",
+      priority: 2,
+      resonance: 7.5,
+      createdMs: 1700000060000,
+      content: `CANARY_SECRET_GAMMA alpha ${sharedBetaB}`,
+    },
+    {
+      id: 502,
+      source: "cortex-custom",
+      priority: 2,
+      resonance: 7.5,
+      createdMs: 1700000070000,
+      content: `CANARY_SECRET_GAMMA beta ${sharedBetaB}`,
+    },
+  ];
+
+  fs.mkdirSync(path.join(agentsRoot, "alpha-ws", "runtime"), { recursive: true });
+  fs.writeFileSync(path.join(agentsRoot, "alpha-ws", "runtime", "cortex-nodes.json"), JSON.stringify(alphaNodes), "utf8");
+  fs.mkdirSync(path.join(agentsRoot, "beta-ws", "runtime"), { recursive: true });
+  fs.writeFileSync(path.join(agentsRoot, "beta-ws", "runtime", "cortex-nodes.json"), JSON.stringify(betaNodes), "utf8");
+
+  const { baseUrl } = await startDashboardServer(t, {
+    USERPROFILE: tempHome,
+    HOME: tempHome,
+    CORTEX_DASHBOARD_ENGINE: enginePath,
+  });
+
+  // Default query: threshold 0.88, limit 50, all workspaces
+  {
+    const { res, json } = await getJson(`${baseUrl}/api/v1/reconsolidate/candidates`);
+    assert.equal(res.status, 200);
+    assert.equal(json.readOnly, true);
+    assert.equal(json.threshold, 0.88);
+    assert.equal(json.agentFilter, null);
+    assert.equal(json.note, "Metadata only; non-destructive read-only preview.");
+    assert.equal(json.totalCandidates, 4);
+    assert.equal(json.shown, 4);
+    assert.equal(json.candidates.length, 4);
+    assert.deepEqual(json.byWorkspace, { "alpha-ws": 2, "beta-ws": 2 });
+
+    const serialized = JSON.stringify(json);
+    assert.doesNotMatch(serialized, /CANARY_SECRET_/);
+    assert.doesNotMatch(serialized, /hippocampal dentate|kuramoto oscillator|overseer memory bridge|procedural playbook/);
+
+    const allowedKeys = new Set([
+      "workspace",
+      "leftId",
+      "rightId",
+      "dgSimilarity",
+      "leftPriority",
+      "rightPriority",
+      "recommendedKeepId",
+      "recommendedMergeId",
+      "reason",
+    ]);
+    for (const c of json.candidates) {
+      assert.deepEqual(Object.keys(c).sort(), [...allowedKeys].sort());
+      assert.equal(typeof c.workspace, "string");
+      assert.equal(typeof c.leftId, "number");
+      assert.equal(typeof c.rightId, "number");
+      assert.equal(typeof c.dgSimilarity, "number");
+      assert.ok(c.dgSimilarity >= 0.88 && c.dgSimilarity <= 1);
+      assert.equal(Number(c.dgSimilarity.toFixed(3)), c.dgSimilarity);
+      assert.equal(c.reason, "dg_similarity>=0.88");
+      assert.ok(c.leftPriority === null || (c.leftPriority >= 0 && c.leftPriority <= 4));
+      assert.ok(c.rightPriority === null || (c.rightPriority >= 0 && c.rightPriority <= 4));
+      assert.notEqual(c.recommendedKeepId, c.recommendedMergeId);
+    }
+
+    const alphaPriorityPair = json.candidates.find((c) => c.workspace === "alpha-ws" && c.leftId === 101 && c.rightId === 102);
+    assert.ok(alphaPriorityPair, "Expected alpha-ws 101/102 pair");
+    assert.equal(alphaPriorityPair.leftPriority, 3);
+    assert.equal(alphaPriorityPair.rightPriority, 1);
+    assert.equal(alphaPriorityPair.recommendedKeepId, 102);
+    assert.equal(alphaPriorityPair.recommendedMergeId, 101);
+
+    const alphaTiePair = json.candidates.find((c) => c.workspace === "alpha-ws" && c.leftId === 201 && c.rightId === 202);
+    assert.ok(alphaTiePair, "Expected alpha-ws 201/202 tie-break pair");
+    assert.equal(alphaTiePair.recommendedKeepId, 202);
+    assert.equal(alphaTiePair.recommendedMergeId, 201);
+
+    const betaPriorityPair = json.candidates.find((c) => c.workspace === "beta-ws" && c.leftId === 401 && c.rightId === 402);
+    assert.ok(betaPriorityPair, "Expected beta-ws 401/402 pair");
+    assert.equal(betaPriorityPair.recommendedKeepId, 401);
+    assert.equal(betaPriorityPair.recommendedMergeId, 402);
+  }
+
+  // Exact agent filter
+  {
+    const { res, json } = await getJson(`${baseUrl}/api/v1/reconsolidate/candidates?agent=alpha-ws`);
+    assert.equal(res.status, 200);
+    assert.equal(json.agentFilter, "alpha-ws");
+    assert.equal(json.totalCandidates, 2);
+    assert.equal(json.shown, 2);
+    assert.deepEqual(json.byWorkspace, { "alpha-ws": 2 });
+    assert.ok(json.candidates.every((c) => c.workspace === "alpha-ws"));
+  }
+
+  // Unknown agent returns 404 matching existing dashboard endpoints
+  {
+    const { res, json } = await getJson(`${baseUrl}/api/v1/reconsolidate/candidates?agent=unknown-ws`);
+    assert.equal(res.status, 404);
+    assert.equal(typeof json.error, "string");
+  }
+
+  // Threshold clamping [0.5, 0.99]
+  {
+    const low = await getJson(`${baseUrl}/api/v1/reconsolidate/candidates?agent=alpha-ws&threshold=0.1`);
+    assert.equal(low.res.status, 200);
+    assert.equal(low.json.threshold, 0.5);
+    assert.equal(low.json.totalCandidates, 3);
+    assert.ok(low.json.candidates.some((c) => c.leftId === 301 && c.rightId === 302));
+    assert.ok(low.json.candidates.every((c) => c.reason === "dg_similarity>=0.5"));
+
+    const high = await getJson(`${baseUrl}/api/v1/reconsolidate/candidates?threshold=1.5`);
+    assert.equal(high.res.status, 200);
+    assert.equal(high.json.threshold, 0.99);
+    assert.equal(high.json.totalCandidates, 0);
+  }
+
+  // Limit clamping [1, 100]
+  {
+    const minClamped = await getJson(`${baseUrl}/api/v1/reconsolidate/candidates?limit=0`);
+    assert.equal(minClamped.res.status, 200);
+    assert.equal(minClamped.json.totalCandidates, 4);
+    assert.equal(minClamped.json.shown, 1);
+    assert.equal(minClamped.json.candidates.length, 1);
+
+    const maxClamped = await getJson(`${baseUrl}/api/v1/reconsolidate/candidates?limit=500`);
+    assert.equal(maxClamped.res.status, 200);
+    assert.equal(maxClamped.json.totalCandidates, 4);
+    assert.equal(maxClamped.json.shown, 4);
+  }
+
+  // Read-only: POST to /api/v1/reconsolidate/candidates is rejected
+  {
+    const postRes = await fetch(`${baseUrl}/api/v1/reconsolidate/candidates`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ agent: "alpha-ws" }),
+      signal: AbortSignal.timeout(5000),
+    });
+    assert.equal(postRes.status, 404);
+    await postRes.arrayBuffer();
+  }
+
+  // Backward compatibility: /api/v1/vitals still produces ca1_near_duplicates warning via shared helper
+  {
+    const { res, json } = await getJson(`${baseUrl}/api/v1/vitals`);
+    assert.equal(res.status, 200);
+    const dupWarn = json.warnings.find((w) => w.id === "ca1_near_duplicates");
+    assert.ok(dupWarn, "Expected ca1_near_duplicates warning in vitals");
+    assert.equal(dupWarn.severity, "warn");
+    assert.equal(dupWarn.title, "4 near-duplicate engrams (DG >= 0.88)");
+    assert.match(dupWarn.detail, /^Candidates for reconsolidation: /);
+  }
+});
