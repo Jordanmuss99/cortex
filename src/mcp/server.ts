@@ -35,6 +35,8 @@ import { writeInnerMonologue, getRecentMonologue, formatMonologue } from "../met
 import { markLabile, reconsolidate, getLabileMemories } from "../reconsolidation/index.js";
 import { storeProcedural, retrieveProcedural, recordExecution, refineProcedural } from "../procedural/index.js";
 import { registerOverseerBridgeTools } from "./tools.js";
+import { resolveImportFile } from "./import-security.js";
+import { scrubEmDashes } from "../lib/scrub.js";
 import { eq, sql, desc, and } from "drizzle-orm";
 import "dotenv/config";
 import { PACKAGE_VERSION } from "../lib/version.js";
@@ -758,7 +760,7 @@ server.tool(
   "cortex_ingest_file",
   "Ingest a file from disk into CORTEX memory. Reads, chunks, embeds, and stores the file. Use this for ingesting markdown files, logs, transcripts, etc.",
   {
-    file_path: z.string().describe("Absolute path to the file to ingest"),
+    file_path: z.string().describe("Path to the file to ingest (resolved inside CORTEX_IMPORT_ROOT)"),
     agent_id: z
       .string()
       .default("arlo")
@@ -769,11 +771,26 @@ server.tool(
       .describe("Source type (markdown, telegram, limitless)"),
   },
   async ({ file_path, agent_id, source_type }) => {
+    let importPath: string;
+    try {
+      importPath = resolveImportFile(file_path);
+    } catch (error) {
+      return {
+        isError: true,
+        content: [
+          {
+            type: "text" as const,
+            text: `Import rejected for ${file_path}: ${(error as Error).message}`,
+          },
+        ],
+      };
+    }
+
     const agentId = await resolveAgent(agent_id);
 
     const count = await ingestFile({
       agentId,
-      sourcePath: file_path,
+      sourcePath: importPath,
       sourceType: source_type,
     });
 
@@ -781,7 +798,7 @@ server.tool(
       content: [
         {
           type: "text" as const,
-          text: `Ingested ${file_path}: ${count} chunks stored and indexed.`,
+          text: `Ingested ${importPath}: ${count} chunks stored and indexed.`,
         },
       ],
     };
@@ -971,7 +988,7 @@ server.tool(
       .values({
         agentId,
         artifactType: artifact_type,
-        content,
+        content: scrubEmDashes(content),
         sessionId: session_id,
         resonanceScore: 5.0,
       })

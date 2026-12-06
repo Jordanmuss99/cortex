@@ -16,6 +16,7 @@
  */
 
 import { db, schema } from "../db/index.js";
+import { scrubEmDashes } from "../lib/scrub.js";
 import { sql } from "drizzle-orm";
 import { embedTexts } from "../ingestion/embeddings.js";
 import {
@@ -391,7 +392,7 @@ export async function reconsolidate(
         .values({
           agentId: memory.agent_id,
           artifactType: "correction",
-          content: {
+          content: scrubEmDashes({
             memoryId: memory.id,
             successorMemoryId: insertedId,
             agentId: memory.agent_id,
@@ -402,7 +403,7 @@ export async function reconsolidate(
             newContent,
             reason,
             reconsolidatedAt: new Date().toISOString(),
-          },
+          }),
           resonanceScore: 3.0,
         })
         .returning({ id: schema.cognitiveArtifacts.id });
