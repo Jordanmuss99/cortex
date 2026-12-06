@@ -109,6 +109,7 @@ export async function patternComplete(
 
     // Expand frontier one associative hop outward per iteration (enables 2-hop graph bridges)
     const nextFrontier: number[] = [];
+    const pendingSpread = new Map<number, number>();
     const hopAttenuation = iter === 0 ? 1.0 : 0.75;
     for (const memId of frontierIds) {
       const sourceScore = activationScores.get(memId) || 0;
@@ -122,21 +123,29 @@ export async function patternComplete(
           RECURRENT_BETA * hopAttenuation * conn.strength * sourceScore;
 
         if (!expandedIds.has(conn.neighborId)) {
-          const neighborOverlap = await computeSingleOverlap(
-            agentId,
-            conn.neighborId,
-            querySparse
-          );
-          newScores.set(conn.neighborId, neighborOverlap + spreadContribution);
           expandedIds.add(conn.neighborId);
           nextFrontier.push(conn.neighborId);
-        } else if (nextFrontier.includes(conn.neighborId)) {
+          pendingSpread.set(conn.neighborId, spreadContribution);
+        } else if (pendingSpread.has(conn.neighborId)) {
           // Multi-path convergence onto the same newly discovered bridge node
-          newScores.set(
+          pendingSpread.set(
             conn.neighborId,
-            (newScores.get(conn.neighborId) || 0) + spreadContribution
+            (pendingSpread.get(conn.neighborId) || 0) + spreadContribution
           );
         }
+      }
+    }
+
+    if (nextFrontier.length > 0) {
+      const overlapMap = await computeBatchOverlap(
+        agentId,
+        nextFrontier,
+        querySparse
+      );
+      for (const neighborId of nextFrontier) {
+        const neighborOverlap = overlapMap.get(neighborId) || 0;
+        const spreadContribution = pendingSpread.get(neighborId) || 0;
+        newScores.set(neighborId, neighborOverlap + spreadContribution);
       }
     }
 
@@ -222,40 +231,51 @@ async function findSparseOverlapMatches(
 }
 
 /**
- * Compute sparse overlap for a single stored memory against a query.
- * Used for pulling in neighbors during recurrent activation.
+ * Compute sparse overlap for a batch of stored memories against a query.
+ * Used for pulling in neighbors during recurrent activation without N+1 queries,
+ * restricting to active, non-superseded memories owned by `agentId`.
  */
-async function computeSingleOverlap(
+async function computeBatchOverlap(
   agentId: number,
-  memoryId: number,
+  memoryIds: number[],
   querySparse: SparseCode
-): Promise<number> {
+): Promise<Map<number, number>> {
+  const overlapMap = new Map<number, number>();
+  const safeIds = Array.from(
+    new Set(
+      memoryIds.filter(
+        (id) => typeof id === "number" && Number.isFinite(id) && Number.isInteger(id)
+      )
+    )
+  );
+  if (safeIds.length === 0) return overlapMap;
+
+  const idsLiteral = `ARRAY[${safeIds.join(",")}]::int[]`;
   const result = await db.execute(sql`
-    SELECT hc.sparse_indices, hc.sparse_values
+    SELECT hc.memory_id, hc.sparse_indices, hc.sparse_values
     FROM hippocampal_codes hc
     JOIN memory_nodes mn ON mn.id = hc.memory_id
-    WHERE hc.memory_id = ${memoryId}
+    WHERE hc.memory_id = ANY(${sql.raw(idsLiteral)})
       AND hc.agent_id = ${agentId}
       AND mn.agent_id = ${agentId}
       AND mn.status = 'active'
       AND mn.valid_until IS NULL
-    LIMIT 1
   `);
 
-  const rows = result.rows as Array<{
+  for (const row of result.rows as Array<{
+    memory_id: number;
     sparse_indices: number[];
     sparse_values: number[];
-  }>;
+  }>) {
+    const stored: SparseCode = {
+      indices: row.sparse_indices,
+      values: row.sparse_values,
+      dim: querySparse.dim,
+    };
+    overlapMap.set(Number(row.memory_id), sparseOverlap(querySparse, stored));
+  }
 
-  if (rows.length === 0) return 0;
-
-  const stored: SparseCode = {
-    indices: rows[0].sparse_indices,
-    values: rows[0].sparse_values,
-    dim: querySparse.dim,
-  };
-
-  return sparseOverlap(querySparse, stored);
+  return overlapMap;
 }
 
 /**

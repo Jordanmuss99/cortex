@@ -11,8 +11,9 @@ import { db, schema } from "../db/index.js";
 import { eq, sql, desc, gte } from "drizzle-orm";
 import { readFile, access } from "fs/promises";
 import { join } from "path";
+import { homedir } from "os";
 
-const OPENCLAW_DIR = join(process.env.HOME || "", ".openclaw");
+const OPENCLAW_DIR = join(homedir(), ".openclaw");
 const SKILLS_DIR = join(OPENCLAW_DIR, "skills");
 const CRON_FILE = join(OPENCLAW_DIR, "cron", "jobs.json");
 const CONFIG_FILE = join(OPENCLAW_DIR, "openclaw.json");
@@ -146,7 +147,6 @@ async function checkDrift(agentId: number): Promise<{
   emDashCount: number;
   unauthorizedActions: number;
 }> {
-  const oneDayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
   const indicators: string[] = [];
   let sycophancyFlags = 0;
   let emDashCount = 0;
@@ -259,14 +259,32 @@ async function checkCognitiveIntegrity(agentId: number): Promise<{
 
   // Learning rate: when was the last procedural memory created?
   const lastProcResult = await db.execute(sql`
-    SELECT MAX(created_at) AS last_created
+    SELECT MAX(created_at) AS last_created,
+           EXTRACT(EPOCH FROM (NOW() - MAX(created_at))) * 1000 AS ms_since_last_proc
     FROM procedural_memories
     WHERE agent_id = ${agentId} AND status = 'active'
   `);
-  const lastProc = (lastProcResult.rows[0] as { last_created: string | null })?.last_created;
-  const lastProceduralLearning = lastProc ? new Date(lastProc).toISOString() : null;
-  const sevenDaysAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
-  const learningStall = !lastProc || new Date(lastProc).getTime() < sevenDaysAgo;
+  const procRow = lastProcResult.rows[0] as
+    | { last_created?: string | Date | null; ms_since_last_proc?: string | number | null }
+    | undefined;
+  const lastProc = procRow?.last_created ?? null;
+  let lastProceduralLearning: string | null = null;
+  if (lastProc) {
+    if (typeof lastProc === "string") {
+      const normalized = /[zZ]|[+-]\d{2}(:?\d{2})?$/.test(lastProc)
+        ? lastProc
+        : `${lastProc}Z`;
+      lastProceduralLearning = new Date(normalized).toISOString();
+    } else {
+      lastProceduralLearning = new Date(lastProc).toISOString();
+    }
+  }
+
+  const rawMs = procRow?.ms_since_last_proc;
+  const parsedMs = rawMs !== null && rawMs !== undefined ? Number(rawMs) : Infinity;
+  const msSinceLastProc = Number.isFinite(parsedMs) ? parsedMs : Infinity;
+  const sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
+  const learningStall = !lastProc || msSinceLastProc > sevenDaysMs;
   if (learningStall) {
     alerts.push("Learning stall: no new procedural memories in 7+ days");
   }
