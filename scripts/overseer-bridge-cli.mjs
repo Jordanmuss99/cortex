@@ -9,6 +9,7 @@
  * schema and boundary guards (P1-P3 only, echo-loop suppression, secret/credential blocking).
  */
 
+import { execFileSync } from "node:child_process";
 import crypto from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
@@ -256,6 +257,66 @@ function isProgramDataOverseerPath(targetPath) {
   return isSubpath(canonicalSvc, targetPath);
 }
 
+function findGitRepoRoot(targetPath) {
+  let current = path.resolve(String(targetPath || ""));
+  while (true) {
+    if (fs.existsSync(path.join(current, ".git"))) {
+      return current;
+    }
+    const parent = path.dirname(current);
+    if (parent === current) return null;
+    current = parent;
+  }
+}
+
+function matchesSimpleGitignore(repoRoot, targetPath) {
+  const gitignorePath = path.join(repoRoot, ".gitignore");
+  if (!fs.existsSync(gitignorePath)) return false;
+  const rel = path.relative(repoRoot, path.resolve(targetPath)).replace(/\\/g, "/").replace(/^\/+|\/+$/g, "");
+  if (!rel || rel.startsWith("..")) return false;
+  const segments = rel.split("/").filter(Boolean);
+  let ignored = false;
+  for (const rawLine of fs.readFileSync(gitignorePath, "utf8").split(/\r?\n/)) {
+    const trimmed = rawLine.trim();
+    if (!trimmed || trimmed.startsWith("#")) continue;
+    const negated = trimmed.startsWith("!");
+    const pattern = (negated ? trimmed.slice(1) : trimmed).trim();
+    if (!pattern) continue;
+    const anchored = pattern.startsWith("/");
+    const clean = pattern.replace(/^\/+|\/+$/g, "");
+    if (!clean) continue;
+    const matched = anchored
+      ? rel === clean || rel.startsWith(`${clean}/`)
+      : rel === clean || rel.startsWith(`${clean}/`) || segments.includes(clean);
+    if (matched) {
+      ignored = !negated;
+    }
+  }
+  return ignored;
+}
+
+function isGitIgnoredPath(repoRoot, targetPath) {
+  const resolved = path.resolve(String(targetPath || ""));
+  if (isSubpath(path.join(repoRoot, ".git"), resolved)) return false;
+  try {
+    execFileSync("git", ["-C", repoRoot, "check-ignore", "-q", resolved], { stdio: "ignore" });
+    return true;
+  } catch (err) {
+    if (err && err.status === 1) {
+      return false;
+    }
+    // Fallback for synthetic test repositories where `.git` is a directory without `git init`.
+    return matchesSimpleGitignore(repoRoot, resolved);
+  }
+}
+
+function isInsideCortexExchangeDir(targetPath) {
+  const resolved = path.resolve(String(targetPath || ""));
+  const base = path.basename(resolved).toLowerCase();
+  if (base === "cortex-exchange") return true;
+  return path.basename(path.dirname(resolved)).toLowerCase() === "cortex-exchange";
+}
+
 export function isCortexOwnedWritePath(targetPath) {
   if (!targetPath || typeof targetPath !== "string") return false;
   const resolved = path.resolve(targetPath);
@@ -267,8 +328,12 @@ export function isCortexOwnedWritePath(targetPath) {
     return false;
   }
 
-  const gitDir = path.join(CORTEX_REPO_ROOT, ".git");
-  if (isSubpath(gitDir, resolved)) return false;
+  const repoRoot = findGitRepoRoot(resolved);
+  if (repoRoot) {
+    if (isSubpath(path.join(repoRoot, ".git"), resolved)) return false;
+    if (!isGitIgnoredPath(repoRoot, resolved)) return false;
+    return isSubpath(CORTEX_REPO_ROOT, resolved);
+  }
 
   if (isSubpath(CORTEX_REPO_ROOT, resolved)) return true;
   if (isSubpath(os.tmpdir(), resolved)) return true;
@@ -284,7 +349,38 @@ export function assertCortexOwnedWritePath(targetPath) {
   }
   if (!isCortexOwnedWritePath(resolved)) {
     throw new Error(
-      `Refusing --apply write outside Cortex-owned paths: "${resolved}". Allowed roots: "${CORTEX_REPO_ROOT}" (e.g. .omo/evidence/overseer-bridge) or temp test directories.`,
+      `Refusing --apply write outside Cortex-owned paths: "${resolved}". Allowed roots: "${CORTEX_REPO_ROOT}" (gitignored e.g. .omo/evidence/overseer-bridge) or temp test directories.`,
+    );
+  }
+  return resolved;
+}
+
+export function isAlignedOutboundWritePath(targetPath) {
+  if (!targetPath || typeof targetPath !== "string") return false;
+  const resolved = path.resolve(targetPath);
+  if (isProgramDataOverseerPath(resolved)) return false;
+
+  const repoRoot = findGitRepoRoot(resolved);
+  if (repoRoot) {
+    if (isSubpath(path.join(repoRoot, ".git"), resolved)) return false;
+    if (!isGitIgnoredPath(repoRoot, resolved)) return false;
+    return isCortexOwnedWritePath(resolved) || isInsideCortexExchangeDir(resolved);
+  }
+
+  if (isSubpath(os.tmpdir(), resolved)) return true;
+  return isInsideCortexExchangeDir(resolved);
+}
+
+export function assertAlignedOutboundWritePath(targetPath) {
+  const resolved = path.resolve(String(targetPath || ""));
+  if (isProgramDataOverseerPath(resolved)) {
+    throw new Error(
+      `Refusing --apply write to forbidden Overseer service path "${resolved}" (C:\\ProgramData\\Overseer is strictly read-only for Cortex CLI). Use --dry-run or omit --exchange-dir to stage under Cortex-owned "${defaultCortexStagingDir()}".`,
+    );
+  }
+  if (!isAlignedOutboundWritePath(resolved)) {
+    throw new Error(
+      `Refusing --apply outbound write to unaligned or tracked path: "${resolved}". Outbound --apply requires a Cortex-owned path (e.g. .omo/evidence/overseer-bridge) or an aligned gitignored "cortex-exchange" directory outside C:\\ProgramData\\Overseer.`,
     );
   }
   return resolved;
@@ -904,7 +1000,15 @@ export function runBridgeDoctor(options = {}) {
     importFileExists: fs.existsSync(path.join(dir, importFile)),
   });
 
-  return {
+  const recommendedExchangeDir = options.sharedExchangeDir
+    ? path.resolve(options.sharedExchangeDir)
+    : exchangeDirRaw && path.isAbsolute(exchangeDirRaw) && !isProgramDataOverseerPath(exchangeDirRaw)
+      ? path.resolve(exchangeDirRaw)
+      : repoLocalStagingDir;
+  const serviceMemoryTomlPath = path.join(serviceDataDir, "memory.toml");
+  const tomlExchangeDir = recommendedExchangeDir.replace(/\\/g, "/");
+
+  const report = {
     mode: "doctor",
     readOnly: true,
     checkedAt: new Date().toISOString(),
@@ -954,6 +1058,112 @@ export function runBridgeDoctor(options = {}) {
     fixes,
     validProjectIds: [...VALID_PROJECT_IDS],
   };
+
+  if (options.fixPlan) {
+    const memoryTomlSnippet = [
+      "[cortex_sync]",
+      `enabled = ${parsed.enabled ?? true}`,
+      `auto_pull_on_session_start = ${parsed.auto_pull_on_session_start ?? true}`,
+      `auto_push_approved = ${parsed.auto_push_approved ?? true}`,
+      `exchange_dir = "${tomlExchangeDir}"`,
+      `export_file = "${exportFile}"`,
+      `import_file = "${importFile}"`,
+      `sync_interval_minutes = ${parsed.sync_interval_minutes ?? 15}`,
+      `bridge_omo_memory = ${parsed.bridge_omo_memory ?? true}`,
+    ].join("\n");
+
+    const powershellSnippet = [
+      `# 1. Ensure shared gitignored exchange directory exists outside C:\\ProgramData\\Overseer`,
+      `New-Item -ItemType Directory -Force -Path "${recommendedExchangeDir}" | Out-Null`,
+      `# 2. Point Cortex CLI and dashboard to the shared exchange_dir`,
+      `$env:CORTEX_OVERSEER_EXCHANGE_DIR = "${recommendedExchangeDir}"`,
+      `[Environment]::SetEnvironmentVariable("CORTEX_OVERSEER_EXCHANGE_DIR", "${recommendedExchangeDir}", "User")`,
+      `# 3. Verify alignment (read-only) and stage outbound cortex-export.jsonl`,
+      `node scripts/overseer-bridge-cli.mjs --doctor --fix-plan`,
+      `node scripts/overseer-bridge-cli.mjs --outbound --apply --exchange-dir "${recommendedExchangeDir}"`,
+    ].join("\n");
+
+    const readOnlyFallbackPowershell = [
+      `# Read-only inspection against live Windows service (never run --apply against ProgramData)`,
+      `$env:CORTEX_OVERSEER_EXCHANGE_DIR = "${serviceResolvedExchangeDir}"`,
+      `node scripts/overseer-bridge-cli.mjs --inbound --dry-run --exchange-dir "${serviceResolvedExchangeDir}"`,
+    ].join("\n");
+
+    report.fixPlan = {
+      status: aligned ? "aligned" : "remediation_required",
+      readOnly: true,
+      requiresManualServiceUpdate: !aligned,
+      recommendedExchangeDir,
+      serviceMemoryTomlPath,
+      repoMemoryTomlPath: memoryTomlPath,
+      steps: aligned
+        ? [
+            {
+              step: 1,
+              id: "verify_alignment",
+              actor: "user_or_cortex",
+              target: recommendedExchangeDir,
+              title: "Verify shared exchange_dir alignment",
+              detail: `Service, memory.toml, and Cortex CLI all resolve to "${recommendedExchangeDir}".`,
+              command: "node scripts/overseer-bridge-cli.mjs --doctor --fix-plan",
+            },
+            {
+              step: 2,
+              id: "stage_outbound",
+              actor: "user_or_cortex",
+              target: path.join(recommendedExchangeDir, importFile),
+              title: "Stage outbound Cortex memories into shared exchange_dir",
+              detail: `Writes ${importFile} atomically into the aligned gitignored exchange directory.`,
+              command: `node scripts/overseer-bridge-cli.mjs --outbound --apply --exchange-dir "${recommendedExchangeDir}"`,
+            },
+          ]
+        : [
+            {
+              step: 1,
+              id: "update_service_memory_toml",
+              actor: "human_or_admin",
+              target: serviceMemoryTomlPath,
+              title: "Set shared absolute exchange_dir in Windows service memory.toml",
+              detail: `Agents must never modify ${serviceDataDir}. A human/admin should set [cortex_sync].exchange_dir = "${tomlExchangeDir}" in "${serviceMemoryTomlPath}" (takes effect without an Inbox tap) and ensure the Overseer service can read/write "${recommendedExchangeDir}".`,
+              command: `notepad "${serviceMemoryTomlPath}"`,
+            },
+            {
+              step: 2,
+              id: "align_repo_memory_toml",
+              actor: "overseer_lead",
+              target: memoryTomlPath,
+              title: "Keep Tools/overseer/config/memory.toml in parity",
+              detail: `Update [cortex_sync].exchange_dir in "${memoryTomlPath}" to "${tomlExchangeDir}" via the Overseer repo workflow.`,
+              command: null,
+            },
+            {
+              step: 3,
+              id: "set_cortex_exchange_env",
+              actor: "user_or_cortex",
+              target: "CORTEX_OVERSEER_EXCHANGE_DIR",
+              title: "Set CORTEX_OVERSEER_EXCHANGE_DIR for Cortex CLI and dashboard",
+              detail: `Point Cortex CLI and dashboard/server.mjs to "${recommendedExchangeDir}" so worktrees and main checkouts agree.`,
+              command: `$env:CORTEX_OVERSEER_EXCHANGE_DIR = "${recommendedExchangeDir}"`,
+            },
+            {
+              step: 4,
+              id: "verify_and_stage_outbound",
+              actor: "user_or_cortex",
+              target: path.join(recommendedExchangeDir, importFile),
+              title: "Re-run doctor and stage outbound Cortex JSONL",
+              detail: `Confirm status=aligned, inspect inbound records with --dry-run, and run --outbound --apply into "${recommendedExchangeDir}".`,
+              command: `node scripts/overseer-bridge-cli.mjs --doctor --fix-plan && node scripts/overseer-bridge-cli.mjs --outbound --apply --exchange-dir "${recommendedExchangeDir}"`,
+            },
+          ],
+      snippets: {
+        memoryToml: memoryTomlSnippet,
+        powershell: powershellSnippet,
+        readOnlyFallbackPowershell,
+      },
+    };
+  }
+
+  return report;
 }
 
 function resolveBridgeMode(options = {}) {
@@ -971,16 +1181,28 @@ function resolveBridgeMode(options = {}) {
 }
 
 export function runBridgeExchange(options = {}) {
-  if (options.doctor) {
+  if (options.doctor || options.fixPlan) {
     return runBridgeDoctor(options);
   }
 
   const direction = resolveBridgeMode(options);
   const apply = Boolean(options.apply);
   const hasExplicitExchangeDir = typeof options.exchangeDir === "string" && options.exchangeDir.trim().length > 0;
+  const envExchangeDir =
+    typeof process.env.CORTEX_OVERSEER_EXCHANGE_DIR === "string" && process.env.CORTEX_OVERSEER_EXCHANGE_DIR.trim().length > 0
+      ? process.env.CORTEX_OVERSEER_EXCHANGE_DIR.trim()
+      : "";
   const exchangeDir = path.resolve(hasExplicitExchangeDir ? options.exchangeDir : defaultExchangeDir());
   const applyDir = path.resolve(
     options.applyDir || (hasExplicitExchangeDir ? exchangeDir : defaultCortexStagingDir()),
+  );
+  const outboundApplyDir = path.resolve(
+    options.applyDir ||
+      (hasExplicitExchangeDir
+        ? exchangeDir
+        : direction === "outbound" && envExchangeDir
+          ? envExchangeDir
+          : defaultCortexStagingDir()),
   );
   const agentsRoot = path.resolve(options.agentsRoot || defaultAgentsRoot());
   const exportFile = options.exportFile || DEFAULT_EXPORT_FILENAME;
@@ -1011,16 +1233,21 @@ export function runBridgeExchange(options = {}) {
   const limit = Number.isInteger(options.limit) && options.limit > 0 ? options.limit : 5000;
   const previewLimit = Number.isInteger(options.previewLimit) && options.previewLimit >= 0 ? options.previewLimit : 10;
 
-  if (apply) {
-    assertCortexOwnedWritePath(applyDir);
-  }
-
   const runInbound = direction === "both" || direction === "inbound";
   const runOutbound = direction === "both" || direction === "outbound";
 
+  if (apply) {
+    if (runInbound) {
+      assertCortexOwnedWritePath(applyDir);
+    }
+    if (runOutbound) {
+      assertAlignedOutboundWritePath(outboundApplyDir);
+    }
+  }
+
   const inboundSourcePath = path.join(exchangeDir, exportFile);
   const inboundTargetPath = path.join(applyDir, inboundStagedFile);
-  const outboundTargetPath = path.join(applyDir, importFile);
+  const outboundTargetPath = path.join(outboundApplyDir, importFile);
 
   let inbound = null;
   let inboundRecords = [];
@@ -1068,7 +1295,7 @@ export function runBridgeExchange(options = {}) {
     let outboundWroteFile = false;
     let outboundWroteBytes = 0;
     if (apply) {
-      assertCortexOwnedWritePath(outboundTargetPath);
+      assertAlignedOutboundWritePath(outboundTargetPath);
       const outboundJsonl = serializeJsonl(outboundRecords);
       writeFileAtomic(outboundTargetPath, outboundJsonl);
       outboundWroteFile = true;
@@ -1091,7 +1318,7 @@ export function runBridgeExchange(options = {}) {
     checkedAt: new Date().toISOString(),
     exchangeDir,
     exchangeDirExists: fs.existsSync(exchangeDir),
-    applyDir,
+    applyDir: direction === "outbound" ? outboundApplyDir : applyDir,
     validProjectIds: [...VALID_PROJECT_IDS],
     inbound,
     outbound,
@@ -1120,6 +1347,7 @@ function parseCliArgs(argv) {
     if (arg === "--apply") opts.apply = true;
     else if (arg === "--dry-run") opts.apply = false;
     else if (arg === "--doctor") opts.doctor = true;
+    else if (arg === "--fix-plan") opts.fixPlan = true;
     else if (arg === "--inbound") opts.inbound = true;
     else if (arg === "--outbound") opts.outbound = true;
     else if (arg === "--mode") {
@@ -1179,6 +1407,24 @@ function printDoctorSummary(report) {
   for (const f of report.fixes) {
     lines.push(`  - [${f.id}] ${f.title}: ${f.detail}`);
   }
+  if (report.fixPlan) {
+    const fp = report.fixPlan;
+    lines.push(
+      `\nFix Plan (status=${fp.status}, shared=${fp.recommendedExchangeDir}, manualServiceUpdate=${fp.requiresManualServiceUpdate}):`,
+    );
+    for (const step of fp.steps) {
+      lines.push(`  ${step.step}. [${step.actor}] ${step.title}: ${step.detail}`);
+      if (step.command) {
+        lines.push(`     Command: ${step.command}`);
+      }
+    }
+    lines.push("\n--- config/memory.toml ([cortex_sync]) snippet ---");
+    lines.push(fp.snippets.memoryToml);
+    lines.push("\n--- PowerShell remediation snippet ---");
+    lines.push(fp.snippets.powershell);
+    lines.push("\n--- Read-only service inspection fallback (PowerShell) ---");
+    lines.push(fp.snippets.readOnlyFallbackPowershell);
+  }
   console.log(lines.join("\n"));
 }
 
@@ -1192,7 +1438,8 @@ function printHumanSummary(report) {
     `Exchange dir : ${report.exchangeDir} (${report.exchangeDirExists ? "present" : "not created yet"})`,
   ];
   if (report.applyDir && report.mode === "apply") {
-    lines.push(`Apply dir    : ${report.applyDir} (Cortex-owned)`);
+    const scopeLabel = isCortexOwnedWritePath(report.applyDir) ? "Cortex-owned" : "aligned shared cortex-exchange";
+    lines.push(`Apply dir    : ${report.applyDir} (${scopeLabel})`);
   }
   if (report.outbound) {
     const out = report.outbound;
@@ -1240,7 +1487,7 @@ if (isDirectRun) {
     const opts = parseCliArgs(process.argv.slice(2));
     if (opts.help) {
       console.log(
-        "Usage: node scripts/overseer-bridge-cli.mjs [--dry-run|--apply] [--mode <outbound|inbound|both>|--inbound|--outbound] [--doctor] [--exchange-dir <path>] [--apply-dir <path>] [--agents-root <path>] [--project <slug>] [--agent <slug>] [--limit <n>] [--preview-limit <n>] [--json]",
+        "Usage: node scripts/overseer-bridge-cli.mjs [--dry-run|--apply] [--mode <outbound|inbound|both>|--inbound|--outbound] [--doctor] [--fix-plan] [--exchange-dir <path>] [--apply-dir <path>] [--agents-root <path>] [--project <slug>] [--agent <slug>] [--limit <n>] [--preview-limit <n>] [--json]",
       );
       process.exit(0);
     }

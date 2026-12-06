@@ -6,11 +6,13 @@ import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 import {
+  assertAlignedOutboundWritePath,
   assertCortexOwnedWritePath,
   DEFAULT_INBOUND_STAGED_FILENAME,
   inferProjectFromAgentSlug,
   inspectBridgeExchange,
   inspectInboundExchange,
+  isAlignedOutboundWritePath,
   isCortexOwnedWritePath,
   parseJsonl,
   parseMemoryTomlCortexSync,
@@ -564,4 +566,217 @@ test("CLI --inbound --dry-run --json and --doctor --json run cleanly as read-onl
   assert.equal(doctorJson.readOnly, true);
   assert.ok(Array.isArray(doctorJson.fixes));
   assert.deepEqual(doctorJson.validProjectIds, [...VALID_PROJECT_IDS]);
+});
+
+test("--doctor --fix-plan emits structured remediation steps, memory.toml snippet, and PowerShell snippet", (t) => {
+  const { root } = makeTempFixture(t);
+  const overseerRepoDir = path.join(root, "overseer-repo");
+  const serviceDataDir = path.join(root, "programdata-overseer");
+  const memTomlPath = path.join(overseerRepoDir, "config", "memory.toml");
+  fs.mkdirSync(path.dirname(memTomlPath), { recursive: true });
+  fs.mkdirSync(path.join(serviceDataDir, "cortex-exchange"), { recursive: true });
+  fs.mkdirSync(path.join(overseerRepoDir, "cortex-exchange"), { recursive: true });
+
+  fs.writeFileSync(
+    memTomlPath,
+    [
+      "[cortex_sync]",
+      "enabled = true",
+      'exchange_dir = "cortex-exchange"',
+      'export_file = "overseer-export.jsonl"',
+      'import_file = "cortex-export.jsonl"',
+      "sync_interval_minutes = 15",
+      "bridge_omo_memory = true",
+    ].join("\n"),
+    "utf8",
+  );
+
+  const divergedPlan = runBridgeDoctor({
+    overseerRepoDir,
+    memoryTomlPath: memTomlPath,
+    serviceDataDir,
+    exchangeDir: path.join(overseerRepoDir, "cortex-exchange"),
+    fixPlan: true,
+  });
+  assert.equal(divergedPlan.status, "diverged");
+  assert.ok(divergedPlan.fixPlan);
+  assert.equal(divergedPlan.fixPlan.status, "remediation_required");
+  assert.equal(divergedPlan.fixPlan.readOnly, true);
+  assert.equal(divergedPlan.fixPlan.requiresManualServiceUpdate, true);
+  const expectedShared = path.join(overseerRepoDir, "cortex-exchange");
+  assert.equal(divergedPlan.fixPlan.recommendedExchangeDir, expectedShared);
+  assert.equal(divergedPlan.fixPlan.serviceMemoryTomlPath, path.join(serviceDataDir, "memory.toml"));
+  assert.ok(divergedPlan.fixPlan.steps.some((s) => s.id === "update_service_memory_toml" && s.actor === "human_or_admin"));
+  assert.ok(divergedPlan.fixPlan.steps.some((s) => s.id === "set_cortex_exchange_env"));
+  assert.match(divergedPlan.fixPlan.snippets.memoryToml, /\[cortex_sync\]/);
+  assert.ok(divergedPlan.fixPlan.snippets.memoryToml.includes(`exchange_dir = "${expectedShared.replace(/\\/g, "/")}"`));
+  assert.match(divergedPlan.fixPlan.snippets.powershell, /CORTEX_OVERSEER_EXCHANGE_DIR/);
+  assert.match(divergedPlan.fixPlan.snippets.powershell, /--outbound --apply/);
+  assert.match(divergedPlan.fixPlan.snippets.readOnlyFallbackPowershell, /--inbound --dry-run/);
+
+  // Aligned state with --fix-plan
+  fs.writeFileSync(
+    memTomlPath,
+    `[cortex_sync]\nenabled = true\nexchange_dir = "${expectedShared.replace(/\\/g, "/")}"\n`,
+    "utf8",
+  );
+  const alignedPlan = runBridgeDoctor({
+    overseerRepoDir,
+    memoryTomlPath: memTomlPath,
+    serviceDataDir,
+    exchangeDir: expectedShared,
+    fixPlan: true,
+  });
+  assert.equal(alignedPlan.aligned, true);
+  assert.equal(alignedPlan.fixPlan.status, "aligned");
+  assert.equal(alignedPlan.fixPlan.requiresManualServiceUpdate, false);
+
+  // CLI subprocess --doctor --fix-plan (JSON and human text)
+  const fixJsonRaw = execFileSync(process.execPath, [CLI_PATH, "--doctor", "--fix-plan", "--json"], { encoding: "utf8" });
+  const fixJson = JSON.parse(fixJsonRaw);
+  assert.equal(fixJson.mode, "doctor");
+  assert.equal(fixJson.readOnly, true);
+  assert.ok(fixJson.fixPlan);
+  assert.ok(Array.isArray(fixJson.fixPlan.steps));
+  assert.match(fixJson.fixPlan.snippets.memoryToml, /\[cortex_sync\]/);
+  assert.match(fixJson.fixPlan.snippets.powershell, /CORTEX_OVERSEER_EXCHANGE_DIR/);
+
+  const fixText = execFileSync(process.execPath, [CLI_PATH, "--doctor", "--fix-plan"], { encoding: "utf8" });
+  assert.match(fixText, /Fix Plan \(/);
+  assert.match(fixText, /config\/memory\.toml \(\[cortex_sync\]\) snippet/);
+  assert.match(fixText, /PowerShell remediation snippet/);
+});
+
+test("outbound --apply stages cortex-export.jsonl into gitignored cortex-exchange or CORTEX_OVERSEER_EXCHANGE_DIR while enforcing safety guards", (t) => {
+  const { root, agentsRoot } = makeTempFixture(t);
+  const runtimeDir = path.join(agentsRoot, "overseer-abc12345", "runtime");
+  fs.mkdirSync(runtimeDir, { recursive: true });
+  fs.writeFileSync(
+    path.join(runtimeDir, "cortex-nodes.json"),
+    JSON.stringify([
+      {
+        id: 201,
+        source: "workspace/bridge.md",
+        content: "Aligned outbound exchange directory test note.",
+        createdMs: 1764600000000,
+        priority: 2,
+        resonance: 7.0,
+        status: "active",
+      },
+    ]),
+    "utf8",
+  );
+
+  // Create a synthetic git repo with gitignored /cortex-exchange/ and an unignored tracked dir
+  const fakeRepo = path.join(root, "fake-overseer-repo");
+  const gitignoredExchange = path.join(fakeRepo, "cortex-exchange");
+  const trackedConfigDir = path.join(fakeRepo, "config");
+  const unignoredExchange = path.join(fakeRepo, "nested", "cortex-exchange");
+  fs.mkdirSync(path.join(fakeRepo, ".git"), { recursive: true });
+  fs.mkdirSync(gitignoredExchange, { recursive: true });
+  fs.mkdirSync(trackedConfigDir, { recursive: true });
+  fs.mkdirSync(unignoredExchange, { recursive: true });
+  fs.writeFileSync(path.join(fakeRepo, ".gitignore"), "/cortex-exchange/\n", "utf8");
+
+  // Guard checks on synthetic repo and real repo paths
+  assert.equal(isAlignedOutboundWritePath(gitignoredExchange), true);
+  assert.equal(isAlignedOutboundWritePath(trackedConfigDir), false);
+  assert.equal(isAlignedOutboundWritePath(unignoredExchange), false);
+  assert.equal(isAlignedOutboundWritePath(path.resolve(__dirname, "..", "src")), false);
+  assert.equal(isAlignedOutboundWritePath("C:\\ProgramData\\Overseer\\cortex-exchange"), false);
+  assert.equal(isAlignedOutboundWritePath("C:/ProgramData/Overseer/cortex-exchange"), false);
+  assert.equal(isCortexOwnedWritePath(path.resolve(__dirname, "..", "src")), false);
+
+  const realOverseerExchange = path.join(os.homedir(), "Workspace", "Tools", "overseer", "cortex-exchange");
+  if (fs.existsSync(path.join(os.homedir(), "Workspace", "Tools", "overseer", ".gitignore"))) {
+    assert.equal(isAlignedOutboundWritePath(realOverseerExchange), true);
+    assert.equal(isCortexOwnedWritePath(realOverseerExchange), false);
+  }
+
+  // Hard refusal for C:\ProgramData\Overseer on outbound --apply
+  assert.throws(
+    () => assertAlignedOutboundWritePath("C:\\ProgramData\\Overseer\\cortex-exchange"),
+    /C:\\ProgramData\\Overseer is strictly read-only/,
+  );
+  assert.throws(
+    () =>
+      runBridgeExchange({
+        mode: "outbound",
+        exchangeDir: "C:\\ProgramData\\Overseer\\cortex-exchange",
+        agentsRoot,
+        apply: true,
+      }),
+    /Refusing --apply/,
+  );
+
+  // Hard refusal for tracked / unignored repo paths on outbound --apply
+  assert.throws(
+    () => runBridgeExchange({ mode: "outbound", exchangeDir: trackedConfigDir, agentsRoot, apply: true }),
+    /Refusing --apply/,
+  );
+  assert.throws(
+    () => runBridgeExchange({ mode: "outbound", exchangeDir: unignoredExchange, agentsRoot, apply: true }),
+    /Refusing --apply/,
+  );
+  assert.throws(
+    () =>
+      runBridgeExchange({
+        mode: "outbound",
+        exchangeDir: path.resolve(__dirname, "..", "src"),
+        agentsRoot,
+        apply: true,
+      }),
+    /Refusing --apply/,
+  );
+
+  // Hard refusal for non-Cortex-owned inbound writes (even into gitignored Overseer cortex-exchange)
+  const nonCortexRepoExchange = path.join(os.homedir(), "Workspace", "Tools", "overseer", "cortex-exchange");
+  assert.throws(
+    () => runBridgeExchange({ mode: "inbound", exchangeDir: nonCortexRepoExchange, agentsRoot, apply: true }),
+    /Refusing --apply write outside Cortex-owned paths/,
+  );
+
+  // Explicit --exchange-dir outbound --apply succeeds for gitignored cortex-exchange
+  const outboundApplied = runBridgeExchange({
+    mode: "outbound",
+    exchangeDir: gitignoredExchange,
+    agentsRoot,
+    project: "tooling",
+    apply: true,
+  });
+  assert.equal(outboundApplied.mode, "apply");
+  assert.equal(outboundApplied.direction, "outbound");
+  assert.equal(outboundApplied.outbound.wroteFile, true);
+  const exportedPath = path.join(gitignoredExchange, "cortex-export.jsonl");
+  assert.equal(fs.existsSync(exportedPath), true);
+  const parsed = parseJsonl(fs.readFileSync(exportedPath, "utf8"));
+  assert.equal(parsed.invalidJson, 0);
+  assert.equal(parsed.records.length, 1);
+  assert.equal(parsed.records[0].cortex_id, "201");
+
+  // CORTEX_OVERSEER_EXCHANGE_DIR env var also works for outbound --apply and still refuses ProgramData
+  fs.rmSync(exportedPath, { force: true });
+  const envApplyRaw = execFileSync(
+    process.execPath,
+    [CLI_PATH, "--outbound", "--apply", "--agents-root", agentsRoot, "--project", "tooling", "--json"],
+    {
+      encoding: "utf8",
+      env: { ...process.env, CORTEX_OVERSEER_EXCHANGE_DIR: gitignoredExchange },
+    },
+  );
+  const envApplyJson = JSON.parse(envApplyRaw);
+  assert.equal(envApplyJson.mode, "apply");
+  assert.equal(envApplyJson.applyDir, gitignoredExchange);
+  assert.equal(envApplyJson.outbound.wroteFile, true);
+  assert.equal(fs.existsSync(exportedPath), true);
+
+  assert.throws(
+    () =>
+      execFileSync(process.execPath, [CLI_PATH, "--outbound", "--apply", "--agents-root", agentsRoot, "--json"], {
+        encoding: "utf8",
+        env: { ...process.env, CORTEX_OVERSEER_EXCHANGE_DIR: "C:\\ProgramData\\Overseer\\cortex-exchange" },
+        stdio: "pipe",
+      }),
+    /Refusing --apply/,
+  );
 });
