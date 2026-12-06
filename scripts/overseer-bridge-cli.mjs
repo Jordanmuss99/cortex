@@ -222,11 +222,22 @@ function defaultServiceDataDir() {
   return path.join(process.env.ProgramData || "C:\\ProgramData", "Overseer");
 }
 
-function defaultExchangeDir() {
-  if (process.env.CORTEX_OVERSEER_EXCHANGE_DIR) {
-    return path.resolve(process.env.CORTEX_OVERSEER_EXCHANGE_DIR);
+export function defaultSharedExchangeDir() {
+  if (process.platform === "win32") {
+    return path.resolve(process.env.PUBLIC || "C:\\Users\\Public", "overseer-cortex-exchange");
   }
   return path.resolve(__dirname, "..", "..", "overseer", "cortex-exchange");
+}
+
+export function defaultExchangeDir() {
+  const envDir =
+    typeof process.env.CORTEX_OVERSEER_EXCHANGE_DIR === "string"
+      ? process.env.CORTEX_OVERSEER_EXCHANGE_DIR.trim()
+      : "";
+  if (envDir) {
+    return path.resolve(envDir);
+  }
+  return defaultSharedExchangeDir();
 }
 
 function defaultAgentsRoot() {
@@ -310,11 +321,31 @@ function isGitIgnoredPath(repoRoot, targetPath) {
   }
 }
 
+function isCanonicalPublicExchangePath(targetPath) {
+  const resolved = path.resolve(String(targetPath || ""));
+  const candidates = [path.resolve("C:\\Users\\Public\\overseer-cortex-exchange")];
+  if (process.env.PUBLIC) {
+    candidates.push(path.resolve(process.env.PUBLIC, "overseer-cortex-exchange"));
+  }
+  const norm = normalizeForCompare(resolved);
+  for (const dir of candidates) {
+    const dirNorm = normalizeForCompare(dir);
+    if (norm === dirNorm) return true;
+    const parentNorm = normalizeForCompare(path.dirname(resolved));
+    if (parentNorm === dirNorm && path.basename(resolved).toLowerCase() === DEFAULT_IMPORT_FILENAME) {
+      return true;
+    }
+  }
+  return false;
+}
+
 function isInsideCortexExchangeDir(targetPath) {
   const resolved = path.resolve(String(targetPath || ""));
   const base = path.basename(resolved).toLowerCase();
-  if (base === "cortex-exchange") return true;
-  return path.basename(path.dirname(resolved)).toLowerCase() === "cortex-exchange";
+  if (base === "cortex-exchange" || base === "overseer-cortex-exchange") return true;
+  const parentBase = path.basename(path.dirname(resolved)).toLowerCase();
+  if (parentBase === "cortex-exchange") return true;
+  return parentBase === "overseer-cortex-exchange" && base === DEFAULT_IMPORT_FILENAME;
 }
 
 export function isCortexOwnedWritePath(targetPath) {
@@ -368,7 +399,7 @@ export function isAlignedOutboundWritePath(targetPath) {
   }
 
   if (isSubpath(os.tmpdir(), resolved)) return true;
-  return isInsideCortexExchangeDir(resolved);
+  return isCanonicalPublicExchangePath(resolved) || isInsideCortexExchangeDir(resolved);
 }
 
 export function assertAlignedOutboundWritePath(targetPath) {
@@ -380,7 +411,7 @@ export function assertAlignedOutboundWritePath(targetPath) {
   }
   if (!isAlignedOutboundWritePath(resolved)) {
     throw new Error(
-      `Refusing --apply outbound write to unaligned or tracked path: "${resolved}". Outbound --apply requires a Cortex-owned path (e.g. .omo/evidence/overseer-bridge) or an aligned gitignored "cortex-exchange" directory outside C:\\ProgramData\\Overseer.`,
+      `Refusing --apply outbound write to unaligned or tracked path: "${resolved}". Outbound --apply requires a Cortex-owned path (e.g. .omo/evidence/overseer-bridge), "${defaultSharedExchangeDir()}", or an aligned external/gitignored "cortex-exchange" directory outside C:\\ProgramData\\Overseer.`,
     );
   }
   return resolved;
@@ -925,6 +956,7 @@ export function runBridgeDoctor(options = {}) {
   const importFile = parsed.import_file || DEFAULT_IMPORT_FILENAME;
   const isRelative = exchangeDirRaw ? !path.isAbsolute(exchangeDirRaw) : null;
 
+  const canonicalSharedDir = defaultSharedExchangeDir();
   const serviceDefaultExchangeDir = path.join(serviceDataDir, "cortex-exchange");
   const serviceResolvedExchangeDir = exchangeDirRaw
     ? (path.isAbsolute(exchangeDirRaw) ? path.resolve(exchangeDirRaw) : path.join(serviceDataDir, exchangeDirRaw))
@@ -938,10 +970,15 @@ export function runBridgeDoctor(options = {}) {
   const repoNorm = normalizeForCompare(repoLocalStagingDir);
   const repoTomlNorm = normalizeForCompare(repoLocalResolvedFromToml);
   const cliNorm = normalizeForCompare(cortexCliDefaultDir);
+  const canonicalNorm = normalizeForCompare(canonicalSharedDir);
   const svcVsRepoDiverge = svcNorm !== repoTomlNorm;
   const svcVsCliDiverge = svcNorm !== cliNorm;
   const repoVsCliDiverge = repoNorm !== cliNorm;
-  const isWorktreeRelativeMismatch = !process.env.CORTEX_OVERSEER_EXCHANGE_DIR && !options.exchangeDir && repoVsCliDiverge;
+  const isWorktreeRelativeMismatch =
+    !process.env.CORTEX_OVERSEER_EXCHANGE_DIR &&
+    !options.exchangeDir &&
+    process.platform !== "win32" &&
+    repoVsCliDiverge;
 
   const divergences = [];
   if (!memoryTomlExists) {
@@ -975,8 +1012,8 @@ export function runBridgeDoctor(options = {}) {
     });
     fixes.push({
       id: "align_memory_toml_shared_dir",
-      title: "Configure a single shared absolute exchange_dir in Overseer memory.toml",
-      detail: `Set an explicit absolute [cortex_sync].exchange_dir in C:\\ProgramData\\Overseer\\memory.toml (and Tools/overseer/config/memory.toml for repo parity) pointing to a shared folder outside ProgramData (for example a dedicated shared exchange path or Cortex staging), and set CORTEX_OVERSEER_EXCHANGE_DIR to that exact same path.`,
+      title: "Configure canonical shared absolute exchange_dir in Overseer memory.toml",
+      detail: `Set [cortex_sync].exchange_dir = "${canonicalSharedDir.replace(/\\/g, "/")}" in C:\\ProgramData\\Overseer\\memory.toml (and Tools/overseer/config/memory.toml for repo parity) pointing to the shared folder outside ProgramData, and align CORTEX_OVERSEER_EXCHANGE_DIR (or unset it to use the default "${canonicalSharedDir}").`,
     });
   }
   if (isWorktreeRelativeMismatch) {
@@ -1004,7 +1041,7 @@ export function runBridgeDoctor(options = {}) {
     ? path.resolve(options.sharedExchangeDir)
     : exchangeDirRaw && path.isAbsolute(exchangeDirRaw) && !isProgramDataOverseerPath(exchangeDirRaw)
       ? path.resolve(exchangeDirRaw)
-      : repoLocalStagingDir;
+      : canonicalSharedDir;
   const serviceMemoryTomlPath = path.join(serviceDataDir, "memory.toml");
   const tomlExchangeDir = recommendedExchangeDir.replace(/\\/g, "/");
 
@@ -1016,7 +1053,9 @@ export function runBridgeDoctor(options = {}) {
     status: aligned ? "aligned" : "diverged",
     reason: isRelative
       ? `Windows service mode resolves relative exchange_dir="${exchangeDirRaw}" against service data_dir (${serviceDataDir} -> ${serviceResolvedExchangeDir}), while repo-local staging resolves relative to the Overseer repo (${repoLocalStagingDir}).`
-      : `Service resolved path (${serviceResolvedExchangeDir}), repo-local staging (${repoLocalStagingDir}), and Cortex CLI default (${cortexCliDefaultDir}) comparison.`,
+      : aligned
+        ? `Windows service memory.toml, Overseer repo config, and Cortex CLI all resolve to shared exchange_dir "${serviceResolvedExchangeDir}".`
+        : `Service resolved path (${serviceResolvedExchangeDir}), repo-local staging (${repoLocalStagingDir}), and Cortex CLI default (${cortexCliDefaultDir}) comparison.`,
     divergences,
     memoryToml: {
       path: memoryTomlPath,
@@ -1072,10 +1111,11 @@ export function runBridgeDoctor(options = {}) {
       `bridge_omo_memory = ${parsed.bridge_omo_memory ?? true}`,
     ].join("\n");
 
+    const isCanonicalDefault = normalizeForCompare(recommendedExchangeDir) === canonicalNorm;
     const powershellSnippet = [
-      `# 1. Ensure shared gitignored exchange directory exists outside C:\\ProgramData\\Overseer`,
+      `# 1. Ensure shared exchange directory exists outside C:\\ProgramData\\Overseer`,
       `New-Item -ItemType Directory -Force -Path "${recommendedExchangeDir}" | Out-Null`,
-      `# 2. Point Cortex CLI and dashboard to the shared exchange_dir`,
+      `# 2. Point Cortex CLI and dashboard to the shared exchange_dir${isCanonicalDefault ? " (matches Windows CLI default)" : ""}`,
       `$env:CORTEX_OVERSEER_EXCHANGE_DIR = "${recommendedExchangeDir}"`,
       `[Environment]::SetEnvironmentVariable("CORTEX_OVERSEER_EXCHANGE_DIR", "${recommendedExchangeDir}", "User")`,
       `# 3. Verify alignment (read-only) and stage outbound cortex-export.jsonl`,
@@ -1113,8 +1153,10 @@ export function runBridgeDoctor(options = {}) {
               actor: "user_or_cortex",
               target: path.join(recommendedExchangeDir, importFile),
               title: "Stage outbound Cortex memories into shared exchange_dir",
-              detail: `Writes ${importFile} atomically into the aligned gitignored exchange directory.`,
-              command: `node scripts/overseer-bridge-cli.mjs --outbound --apply --exchange-dir "${recommendedExchangeDir}"`,
+              detail: `Writes ${importFile} atomically into the aligned shared exchange directory.`,
+              command: isCanonicalDefault
+                ? "node scripts/overseer-bridge-cli.mjs --outbound --apply"
+                : `node scripts/overseer-bridge-cli.mjs --outbound --apply --exchange-dir "${recommendedExchangeDir}"`,
             },
           ]
         : [
@@ -1124,7 +1166,7 @@ export function runBridgeDoctor(options = {}) {
               actor: "human_or_admin",
               target: serviceMemoryTomlPath,
               title: "Set shared absolute exchange_dir in Windows service memory.toml",
-              detail: `Agents must never modify ${serviceDataDir}. A human/admin should set [cortex_sync].exchange_dir = "${tomlExchangeDir}" in "${serviceMemoryTomlPath}" (takes effect without an Inbox tap) and ensure the Overseer service can read/write "${recommendedExchangeDir}".`,
+              detail: `Agents must never modify ${serviceDataDir}. A human/admin should set [cortex_sync].exchange_dir = "${tomlExchangeDir}" in "${serviceMemoryTomlPath}" (takes effect without an Inbox tap) and ensure both NT AUTHORITY\\INTERACTIVE and NT SERVICE\\Overseer have modify permissions on "${recommendedExchangeDir}".`,
               command: `notepad "${serviceMemoryTomlPath}"`,
             },
             {
@@ -1142,7 +1184,7 @@ export function runBridgeDoctor(options = {}) {
               actor: "user_or_cortex",
               target: "CORTEX_OVERSEER_EXCHANGE_DIR",
               title: "Set CORTEX_OVERSEER_EXCHANGE_DIR for Cortex CLI and dashboard",
-              detail: `Point Cortex CLI and dashboard/server.mjs to "${recommendedExchangeDir}" so worktrees and main checkouts agree.`,
+              detail: `Point Cortex CLI and dashboard/server.mjs to "${recommendedExchangeDir}" (Cortex CLI defaults to "${canonicalSharedDir}" when unset).`,
               command: `$env:CORTEX_OVERSEER_EXCHANGE_DIR = "${recommendedExchangeDir}"`,
             },
             {
@@ -1188,10 +1230,6 @@ export function runBridgeExchange(options = {}) {
   const direction = resolveBridgeMode(options);
   const apply = Boolean(options.apply);
   const hasExplicitExchangeDir = typeof options.exchangeDir === "string" && options.exchangeDir.trim().length > 0;
-  const envExchangeDir =
-    typeof process.env.CORTEX_OVERSEER_EXCHANGE_DIR === "string" && process.env.CORTEX_OVERSEER_EXCHANGE_DIR.trim().length > 0
-      ? process.env.CORTEX_OVERSEER_EXCHANGE_DIR.trim()
-      : "";
   const exchangeDir = path.resolve(hasExplicitExchangeDir ? options.exchangeDir : defaultExchangeDir());
   const applyDir = path.resolve(
     options.applyDir || (hasExplicitExchangeDir ? exchangeDir : defaultCortexStagingDir()),
@@ -1200,8 +1238,8 @@ export function runBridgeExchange(options = {}) {
     options.applyDir ||
       (hasExplicitExchangeDir
         ? exchangeDir
-        : direction === "outbound" && envExchangeDir
-          ? envExchangeDir
+        : direction === "outbound"
+          ? exchangeDir
           : defaultCortexStagingDir()),
   );
   const agentsRoot = path.resolve(options.agentsRoot || defaultAgentsRoot());

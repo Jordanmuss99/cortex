@@ -53,7 +53,7 @@ import os from "node:os";
 import path from "node:path";
 import { spawn } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { inspectBridgeExchange } from "../scripts/overseer-bridge-cli.mjs";
+import { inspectBridgeExchange, parseMemoryTomlCortexSync } from "../scripts/overseer-bridge-cli.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -117,7 +117,7 @@ const API_PROBE_TTL_MS = 10000;
 const OVERSEER_CC_URL = process.env.CORTEX_OVERSEER_CC_URL || "http://127.0.0.1:7370";
 const OVERSEER_SERVICE_URL = process.env.CORTEX_OVERSEER_URL || "http://127.0.0.1:7350";
 const OVERSEER_EXCHANGE_DIR =
-  process.env.CORTEX_OVERSEER_EXCHANGE_DIR || path.resolve(__dirname, "..", "..", "overseer", "cortex-exchange");
+  process.env.CORTEX_OVERSEER_EXCHANGE_DIR || "C:\\Users\\Public\\overseer-cortex-exchange";
 
 async function probeJsonGet(url, timeoutMs = 1500) {
   try {
@@ -139,6 +139,65 @@ function deriveOverseerDataDir(indexDir) {
   return null;
 }
 
+/** Locate Overseer's config/memory.toml without falling back across explicit env overrides. */
+function resolveOverseerMemoryTomlPath(explicitPath = process.env.CORTEX_OVERSEER_MEMORY_TOML) {
+  if (explicitPath) {
+    return path.resolve(explicitPath);
+  }
+  if (process.env.CORTEX_OVERSEER_REPO_DIR) {
+    return path.join(path.resolve(process.env.CORTEX_OVERSEER_REPO_DIR), "config", "memory.toml");
+  }
+  const sibling = path.resolve(__dirname, "..", "..", "overseer", "config", "memory.toml");
+  if (fs.existsSync(sibling)) {
+    return sibling;
+  }
+  const workspaceFallback = path.join(HOME, "Workspace", "Tools", "overseer", "config", "memory.toml");
+  if (fs.existsSync(workspaceFallback)) {
+    return workspaceFallback;
+  }
+  return sibling;
+}
+
+/** Read [cortex_sync].exchange_dir from Overseer's config/memory.toml if accessible. */
+function readOverseerConfigExchangeDir(memoryTomlPath = resolveOverseerMemoryTomlPath()) {
+  try {
+    if (!memoryTomlPath || !fs.existsSync(memoryTomlPath)) return null;
+    const parsed = parseMemoryTomlCortexSync(fs.readFileSync(memoryTomlPath, "utf8"));
+    const raw = typeof parsed?.exchange_dir === "string" ? parsed.exchange_dir.trim() : "";
+    return raw || null;
+  } catch {
+    return null;
+  }
+}
+
+/** Extract an explicit exchange_dir reported in :7350/api/status telemetry, if present. */
+function extractTelemetryExchangeDir(statusData) {
+  const candidates = [
+    statusData?.memory?.cortex_sync?.exchange_dir,
+    statusData?.memory?.exchange_dir,
+    statusData?.cortex_sync?.exchange_dir,
+    statusData?.memory?.last_cortex_sync?.exchange_dir,
+  ];
+  for (const raw of candidates) {
+    if (typeof raw === "string" && raw.trim().length > 0) {
+      return raw.trim();
+    }
+  }
+  return null;
+}
+
+/** Resolve the service's effective exchange directory, honoring absolute paths directly. */
+function resolveServiceExchangeDir(dataDir, configuredExchangeDir) {
+  const raw = typeof configuredExchangeDir === "string" ? configuredExchangeDir.trim() : "";
+  if (raw) {
+    if (path.isAbsolute(raw)) {
+      return path.resolve(raw);
+    }
+    return dataDir ? path.join(dataDir, raw) : null;
+  }
+  return dataDir ? path.join(dataDir, "cortex-exchange") : null;
+}
+
 async function probeOverseerTelemetry(ccUrl = OVERSEER_CC_URL, serviceUrl = OVERSEER_SERVICE_URL, exchangeDir = OVERSEER_EXCHANGE_DIR) {
   const ccBase = ccUrl.replace(/\/+$/, "");
   const svcBase = serviceUrl.replace(/\/+$/, "");
@@ -154,11 +213,13 @@ async function probeOverseerTelemetry(ccUrl = OVERSEER_CC_URL, serviceUrl = OVER
   const svcMem = st?.memory || null;
   const svcLastSync = svcMem?.last_cortex_sync || null;
   const dataDir = deriveOverseerDataDir(svcMem?.index?.dir);
-  const serviceExchangeDir = dataDir ? path.join(dataDir, "cortex-exchange") : null;
+  const configuredExchangeDir = extractTelemetryExchangeDir(st) ?? readOverseerConfigExchangeDir();
+  const serviceExchangeDir = resolveServiceExchangeDir(dataDir, configuredExchangeDir);
   const resolvedCortexDir = path.resolve(exchangeDir);
   const aligned = serviceExchangeDir
     ? path.resolve(serviceExchangeDir).toLowerCase() === resolvedCortexDir.toLowerCase()
     : null;
+  const isAbsoluteConfig = Boolean(configuredExchangeDir && path.isAbsolute(configuredExchangeDir));
 
   return {
     reachable: Boolean(cc?.reachable ?? st?.ok ?? false),
@@ -182,7 +243,9 @@ async function probeOverseerTelemetry(ccUrl = OVERSEER_CC_URL, serviceUrl = OVER
       overseerServiceExchangeDir: serviceExchangeDir,
       note:
         aligned === false
-          ? `Relative exchange_dir resolves inside Overseer data_dir (${serviceExchangeDir}), whereas Cortex staged at ${resolvedCortexDir}.`
+          ? isAbsoluteConfig
+            ? `Overseer exchange_dir resolves to ${serviceExchangeDir}, whereas Cortex is configured for ${resolvedCortexDir}.`
+            : `Relative exchange_dir resolves inside Overseer data_dir (${serviceExchangeDir}), whereas Cortex staged at ${resolvedCortexDir}.`
           : null,
     },
     ...(ccRes.ok ? {} : { ccError: ccRes.error || `HTTP ${ccRes.statusCode}` }),

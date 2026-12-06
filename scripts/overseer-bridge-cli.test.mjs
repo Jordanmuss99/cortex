@@ -9,6 +9,8 @@ import {
   assertAlignedOutboundWritePath,
   assertCortexOwnedWritePath,
   DEFAULT_INBOUND_STAGED_FILENAME,
+  defaultExchangeDir,
+  defaultSharedExchangeDir,
   inferProjectFromAgentSlug,
   inspectBridgeExchange,
   inspectInboundExchange,
@@ -603,7 +605,7 @@ test("--doctor --fix-plan emits structured remediation steps, memory.toml snippe
   assert.equal(divergedPlan.fixPlan.status, "remediation_required");
   assert.equal(divergedPlan.fixPlan.readOnly, true);
   assert.equal(divergedPlan.fixPlan.requiresManualServiceUpdate, true);
-  const expectedShared = path.join(overseerRepoDir, "cortex-exchange");
+  const expectedShared = defaultSharedExchangeDir();
   assert.equal(divergedPlan.fixPlan.recommendedExchangeDir, expectedShared);
   assert.equal(divergedPlan.fixPlan.serviceMemoryTomlPath, path.join(serviceDataDir, "memory.toml"));
   assert.ok(divergedPlan.fixPlan.steps.some((s) => s.id === "update_service_memory_toml" && s.actor === "human_or_admin"));
@@ -614,7 +616,7 @@ test("--doctor --fix-plan emits structured remediation steps, memory.toml snippe
   assert.match(divergedPlan.fixPlan.snippets.powershell, /--outbound --apply/);
   assert.match(divergedPlan.fixPlan.snippets.readOnlyFallbackPowershell, /--inbound --dry-run/);
 
-  // Aligned state with --fix-plan
+  // Aligned state with --fix-plan using canonical shared dir
   fs.writeFileSync(
     memTomlPath,
     `[cortex_sync]\nenabled = true\nexchange_dir = "${expectedShared.replace(/\\/g, "/")}"\n`,
@@ -631,20 +633,80 @@ test("--doctor --fix-plan emits structured remediation steps, memory.toml snippe
   assert.equal(alignedPlan.fixPlan.status, "aligned");
   assert.equal(alignedPlan.fixPlan.requiresManualServiceUpdate, false);
 
-  // CLI subprocess --doctor --fix-plan (JSON and human text)
-  const fixJsonRaw = execFileSync(process.execPath, [CLI_PATH, "--doctor", "--fix-plan", "--json"], { encoding: "utf8" });
+  // CLI subprocess --doctor --fix-plan (JSON and human text) with CORTEX_OVERSEER_EXCHANGE_DIR unset
+  const cleanEnv = { ...process.env };
+  delete cleanEnv.CORTEX_OVERSEER_EXCHANGE_DIR;
+  const fixJsonRaw = execFileSync(process.execPath, [CLI_PATH, "--doctor", "--fix-plan", "--json"], {
+    encoding: "utf8",
+    env: cleanEnv,
+  });
   const fixJson = JSON.parse(fixJsonRaw);
   assert.equal(fixJson.mode, "doctor");
   assert.equal(fixJson.readOnly, true);
+  assert.equal(fixJson.paths.cortexCliDefault.exchangeDir, expectedShared);
+  assert.equal(fixJson.fixPlan.recommendedExchangeDir, expectedShared);
   assert.ok(fixJson.fixPlan);
   assert.ok(Array.isArray(fixJson.fixPlan.steps));
   assert.match(fixJson.fixPlan.snippets.memoryToml, /\[cortex_sync\]/);
   assert.match(fixJson.fixPlan.snippets.powershell, /CORTEX_OVERSEER_EXCHANGE_DIR/);
 
-  const fixText = execFileSync(process.execPath, [CLI_PATH, "--doctor", "--fix-plan"], { encoding: "utf8" });
+  const fixText = execFileSync(process.execPath, [CLI_PATH, "--doctor", "--fix-plan"], {
+    encoding: "utf8",
+    env: cleanEnv,
+  });
   assert.match(fixText, /Fix Plan \(/);
   assert.match(fixText, /config\/memory\.toml \(\[cortex_sync\]\) snippet/);
   assert.match(fixText, /PowerShell remediation snippet/);
+});
+
+test("defaultExchangeDir() and outbound/inbound path guards align on C:\\Users\\Public\\overseer-cortex-exchange", (t) => {
+  const { agentsRoot } = makeTempFixture(t);
+  const prevEnv = process.env.CORTEX_OVERSEER_EXCHANGE_DIR;
+  t.after(() => {
+    if (prevEnv === undefined) delete process.env.CORTEX_OVERSEER_EXCHANGE_DIR;
+    else process.env.CORTEX_OVERSEER_EXCHANGE_DIR = prevEnv;
+  });
+
+  delete process.env.CORTEX_OVERSEER_EXCHANGE_DIR;
+  if (process.platform === "win32") {
+    assert.equal(
+      defaultExchangeDir().toLowerCase(),
+      path.resolve("C:\\Users\\Public\\overseer-cortex-exchange").toLowerCase(),
+    );
+  } else {
+    assert.equal(defaultExchangeDir(), defaultSharedExchangeDir());
+  }
+
+  const externalCustom = path.resolve("D:\\ExternalShared\\cortex-exchange");
+  process.env.CORTEX_OVERSEER_EXCHANGE_DIR = externalCustom;
+  assert.equal(defaultExchangeDir(), externalCustom);
+
+  // Outbound --apply explicitly permits C:\Users\Public\overseer-cortex-exchange (+ cortex-export.jsonl)
+  // and external user-writable cortex-exchange dirs outside ProgramData and tracked repo files
+  const publicDir = "C:\\Users\\Public\\overseer-cortex-exchange";
+  assert.equal(isAlignedOutboundWritePath(publicDir), true);
+  assert.equal(isAlignedOutboundWritePath("C:/Users/Public/overseer-cortex-exchange"), true);
+  assert.equal(isAlignedOutboundWritePath(path.join(publicDir, "cortex-export.jsonl")), true);
+  assert.equal(isAlignedOutboundWritePath(path.join(publicDir, "overseer-export.jsonl")), false);
+  assert.equal(isAlignedOutboundWritePath(externalCustom), true);
+  assert.equal(isAlignedOutboundWritePath(path.join(externalCustom, "cortex-export.jsonl")), true);
+  assert.equal(isAlignedOutboundWritePath(path.join(os.homedir(), "some-unrelated-dir")), false);
+
+  // Hard refusal for C:\ProgramData\Overseer (even with cortex-exchange or overseer-cortex-exchange basename)
+  assert.equal(isAlignedOutboundWritePath("C:\\ProgramData\\Overseer\\overseer-cortex-exchange"), false);
+  assert.equal(isAlignedOutboundWritePath("C:\\ProgramData\\Overseer\\overseer-cortex-exchange\\cortex-export.jsonl"), false);
+  assert.throws(
+    () => assertAlignedOutboundWritePath("C:\\ProgramData\\Overseer\\overseer-cortex-exchange"),
+    /C:\\ProgramData\\Overseer is strictly read-only/,
+  );
+
+  // Inbound --apply stays strictly inside Cortex-owned paths (never C:\Users\Public\overseer-cortex-exchange)
+  assert.equal(isCortexOwnedWritePath(publicDir), false);
+  assert.equal(isCortexOwnedWritePath(externalCustom), false);
+  assert.throws(
+    () => runBridgeExchange({ mode: "inbound", exchangeDir: publicDir, agentsRoot, apply: true }),
+    /Refusing --apply write outside Cortex-owned paths/,
+  );
 });
 
 test("outbound --apply stages cortex-export.jsonl into gitignored cortex-exchange or CORTEX_OVERSEER_EXCHANGE_DIR while enforcing safety guards", (t) => {
@@ -779,4 +841,26 @@ test("outbound --apply stages cortex-export.jsonl into gitignored cortex-exchang
       }),
     /Refusing --apply/,
   );
+
+  // When CORTEX_OVERSEER_EXCHANGE_DIR is unset on Windows, --outbound --apply writes to defaultExchangeDir()
+  if (process.platform === "win32") {
+    const publicOverrideEnv = { ...process.env, PUBLIC: root };
+    delete publicOverrideEnv.CORTEX_OVERSEER_EXCHANGE_DIR;
+    const defaultApplyRaw = execFileSync(
+      process.execPath,
+      [CLI_PATH, "--outbound", "--apply", "--agents-root", agentsRoot, "--project", "tooling", "--json"],
+      {
+        encoding: "utf8",
+        env: publicOverrideEnv,
+      },
+    );
+    const defaultApplyJson = JSON.parse(defaultApplyRaw);
+    const expectedDefaultDir = path.join(root, "overseer-cortex-exchange");
+    const expectedDefaultExport = path.join(expectedDefaultDir, "cortex-export.jsonl");
+    assert.equal(defaultApplyJson.mode, "apply");
+    assert.equal(defaultApplyJson.applyDir, expectedDefaultDir);
+    assert.equal(defaultApplyJson.outbound.targetPath, expectedDefaultExport);
+    assert.equal(defaultApplyJson.outbound.wroteFile, true);
+    assert.equal(fs.existsSync(expectedDefaultExport), true);
+  }
 });

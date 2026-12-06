@@ -75,17 +75,22 @@ async function startDashboardServer(t, envOverrides = {}) {
   const port = await getFreeLoopbackPort();
   assert.notEqual(port, 3100, "Test must never bind the live :3100 port");
 
+  const childEnv = {
+    ...process.env,
+    ...envOverrides,
+    CORTEX_DASHBOARD_PORT: String(port),
+    CORTEX_DASHBOARD_HOST: "127.0.0.1",
+  };
+  for (const [key, val] of Object.entries(envOverrides)) {
+    if (val === undefined) delete childEnv[key];
+  }
+
   const logs = [];
   const child = spawn(process.execPath, [SERVER_PATH, "--port", String(port), "--host", "127.0.0.1"], {
     cwd: path.resolve(__dirname, ".."),
     stdio: ["ignore", "pipe", "pipe"],
     windowsHide: true,
-    env: {
-      ...process.env,
-      ...envOverrides,
-      CORTEX_DASHBOARD_PORT: String(port),
-      CORTEX_DASHBOARD_HOST: "127.0.0.1",
-    },
+    env: childEnv,
   });
 
   child.stdout?.on("data", (chunk) => logs.push(chunk.toString("utf8")));
@@ -191,6 +196,7 @@ test("loopback dashboard server serves /, REST v1 contracts, and degrades gracef
     CORTEX_OVERSEER_CC_URL: `http://127.0.0.1:${deadCcPort}`,
     CORTEX_OVERSEER_URL: `http://127.0.0.1:${deadSvcPort}`,
     CORTEX_OVERSEER_EXCHANGE_DIR: exchangeDir,
+    CORTEX_OVERSEER_REPO_DIR: path.join(tempRoot, "missing-overseer-repo"),
   });
 
   // Static HTML + bundled JS asset
@@ -326,6 +332,9 @@ test("loopback dashboard server serves /, REST v1 contracts, and degrades gracef
     assert.equal(typeof json.overseer.ccError, "string");
     assert.equal(typeof json.overseer.serviceError, "string");
     assert.equal(typeof json.overseer.exchangeAlignment, "object");
+    assert.equal(json.overseer.exchangeAlignment.aligned, null);
+    assert.equal(json.overseer.exchangeAlignment.overseerServiceExchangeDir, null);
+    assert.equal(json.overseer.exchangeAlignment.cortexExchangeDir, path.resolve(exchangeDir));
   }
 
   // Unknown route returns 404 JSON
@@ -341,8 +350,15 @@ test("/api/v1/overseer-bridge integrates mocked :7370 Command Center and :7350 O
   t.after(() => fs.rmSync(tempRoot, { recursive: true, force: true }));
 
   const ovDataDir = path.join(tempRoot, "overseer-data");
+  const ovRepoDir = path.join(tempRoot, "overseer-repo");
   const indexDir = path.join(ovDataDir, "memory", "qdrant");
   const exchangeDir = path.join(ovDataDir, "cortex-exchange");
+  fs.mkdirSync(path.join(ovRepoDir, "config"), { recursive: true });
+  fs.writeFileSync(
+    path.join(ovRepoDir, "config", "memory.toml"),
+    '[cortex_sync]\nenabled = true\nexchange_dir = "cortex-exchange"\n',
+    "utf8",
+  );
   fs.mkdirSync(indexDir, { recursive: true });
   fs.mkdirSync(exchangeDir, { recursive: true });
   fs.writeFileSync(
@@ -417,6 +433,7 @@ test("/api/v1/overseer-bridge integrates mocked :7370 Command Center and :7350 O
     CORTEX_OVERSEER_CC_URL: mockCc.baseUrl,
     CORTEX_OVERSEER_URL: mockSvc.baseUrl,
     CORTEX_OVERSEER_EXCHANGE_DIR: exchangeDir,
+    CORTEX_OVERSEER_REPO_DIR: ovRepoDir,
   });
 
   const { res, json } = await getJson(`${baseUrl}/api/v1/overseer-bridge`);
@@ -444,4 +461,138 @@ test("/api/v1/overseer-bridge integrates mocked :7370 Command Center and :7350 O
   assert.equal(json.overseer.embedder, "mock-embedder-768");
   assert.equal(json.overseer.exchangeAlignment.aligned, true);
   assert.equal(json.overseer.exchangeAlignment.note, null);
+});
+
+test("OVERSEER_EXCHANGE_DIR defaults to C:\\Users\\Public\\overseer-cortex-exchange and resolves absolute exchange_dir without dataDir fallback", async (t) => {
+  const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "cortex-dashboard-smoke-abs-"));
+  t.after(() => fs.rmSync(tempRoot, { recursive: true, force: true }));
+
+  const expectedDefaultDir = "C:\\Users\\Public\\overseer-cortex-exchange";
+  const ovRepoPublic = path.join(tempRoot, "overseer-repo-public");
+  fs.mkdirSync(path.join(ovRepoPublic, "config"), { recursive: true });
+  fs.writeFileSync(
+    path.join(ovRepoPublic, "config", "memory.toml"),
+    '[cortex_sync]\nenabled = true\nexchange_dir = "C:/Users/Public/overseer-cortex-exchange"\n',
+    "utf8",
+  );
+
+  // 1. Default OVERSEER_EXCHANGE_DIR when CORTEX_OVERSEER_EXCHANGE_DIR is unset + offline :7350/:7370
+  {
+    const deadCcPort = await getFreeLoopbackPort();
+    const deadSvcPort = await getFreeLoopbackPort();
+    const { baseUrl } = await startDashboardServer(t, {
+      CORTEX_OVERSEER_CC_URL: `http://127.0.0.1:${deadCcPort}`,
+      CORTEX_OVERSEER_URL: `http://127.0.0.1:${deadSvcPort}`,
+      CORTEX_OVERSEER_EXCHANGE_DIR: undefined,
+      CORTEX_OVERSEER_REPO_DIR: ovRepoPublic,
+    });
+
+    const { res, json } = await getJson(`${baseUrl}/api/v1/overseer-bridge`);
+    assert.equal(res.status, 200);
+    assert.equal(json.status, "overseer_unreachable");
+    assert.equal(json.exchange.exchangeDir, expectedDefaultDir);
+    assert.equal(json.overseer.exchangeAlignment.cortexExchangeDir, expectedDefaultDir);
+    assert.equal(json.overseer.exchangeAlignment.overseerServiceExchangeDir, expectedDefaultDir);
+    assert.equal(json.overseer.exchangeAlignment.aligned, true);
+    assert.equal(json.overseer.exchangeAlignment.note, null);
+  }
+
+  // 2. Mocked :7350 with index.dir + absolute config/memory.toml exchange_dir (not dataDir/cortex-exchange)
+  const ovDataDir = path.join(tempRoot, "overseer-data");
+  const indexDir = path.join(ovDataDir, "memory", "qdrant");
+  const absExchangeDir = path.join(tempRoot, "shared-public-exchange");
+  const otherExchangeDir = path.join(tempRoot, "other-exchange");
+  const ovRepoAbs = path.join(tempRoot, "overseer-repo-abs");
+  fs.mkdirSync(indexDir, { recursive: true });
+  fs.mkdirSync(absExchangeDir, { recursive: true });
+  fs.mkdirSync(otherExchangeDir, { recursive: true });
+  fs.mkdirSync(path.join(ovRepoAbs, "config"), { recursive: true });
+  fs.writeFileSync(
+    path.join(ovRepoAbs, "config", "memory.toml"),
+    `[cortex_sync]\nenabled = true\nexchange_dir = "${absExchangeDir.replace(/\\/g, "/")}"\n`,
+    "utf8",
+  );
+
+  let telemetryExchangeDir = null;
+  const mockCc = await startMockHttpServer(t, (req, res) => {
+    if (req.url === "/api/overseer/memory") {
+      res.writeHead(200, { "Content-Type": "application/json" });
+      res.end(
+        JSON.stringify({
+          reachable: true,
+          cortex_bridge: { bridge_status: "synced", module_count: 1, modules: ["ui_widget/cortex_bridge_card"] },
+          index: { points: 10 },
+        }),
+      );
+      return;
+    }
+    res.writeHead(404);
+    res.end();
+  });
+
+  const mockSvc = await startMockHttpServer(t, (req, res) => {
+    if (req.url === "/api/status") {
+      res.writeHead(200, { "Content-Type": "application/json" });
+      res.end(
+        JSON.stringify({
+          ok: true,
+          version_id: "v-mock-abs",
+          memory: {
+            index: { dir: indexDir, points: 10 },
+            ...(telemetryExchangeDir ? { cortex_sync: { exchange_dir: telemetryExchangeDir } } : {}),
+          },
+        }),
+      );
+      return;
+    }
+    if (req.url === "/api/memory/cortex-preview") {
+      res.writeHead(200, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({ preview: null }));
+      return;
+    }
+    res.writeHead(404);
+    res.end();
+  });
+
+  const { baseUrl } = await startDashboardServer(t, {
+    CORTEX_OVERSEER_CC_URL: mockCc.baseUrl,
+    CORTEX_OVERSEER_URL: mockSvc.baseUrl,
+    CORTEX_OVERSEER_EXCHANGE_DIR: absExchangeDir,
+    CORTEX_OVERSEER_REPO_DIR: ovRepoAbs,
+  });
+
+  {
+    const { res, json } = await getJson(`${baseUrl}/api/v1/overseer-bridge`);
+    assert.equal(res.status, 200);
+    assert.equal(json.overseer.exchangeAlignment.overseerServiceExchangeDir, path.resolve(absExchangeDir));
+    assert.notEqual(
+      json.overseer.exchangeAlignment.overseerServiceExchangeDir,
+      path.join(ovDataDir, "cortex-exchange"),
+    );
+    assert.equal(json.overseer.exchangeAlignment.aligned, true);
+    assert.equal(json.overseer.exchangeAlignment.note, null);
+  }
+
+  // Mismatch via ?exchangeDir= reports aligned=false with absolute-path note
+  {
+    const { res, json } = await getJson(
+      `${baseUrl}/api/v1/overseer-bridge?exchangeDir=${encodeURIComponent(otherExchangeDir)}`,
+    );
+    assert.equal(res.status, 200);
+    assert.equal(json.overseer.exchangeAlignment.aligned, false);
+    assert.match(json.overseer.exchangeAlignment.note || "", /Overseer exchange_dir resolves to/);
+  }
+
+  // 3. :7350/api/status telemetry exchange_dir takes precedence when present
+  const telemetryDir = path.join(tempRoot, "telemetry-exchange");
+  fs.mkdirSync(telemetryDir, { recursive: true });
+  telemetryExchangeDir = telemetryDir.replace(/\\/g, "/");
+  {
+    const { res, json } = await getJson(
+      `${baseUrl}/api/v1/overseer-bridge?exchangeDir=${encodeURIComponent(telemetryDir)}`,
+    );
+    assert.equal(res.status, 200);
+    assert.equal(json.overseer.exchangeAlignment.overseerServiceExchangeDir, path.resolve(telemetryDir));
+    assert.equal(json.overseer.exchangeAlignment.aligned, true);
+  }
 });
