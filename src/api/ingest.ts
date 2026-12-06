@@ -23,10 +23,12 @@ router.post("/", async (req: Request, res: Response) => {
       content,
       source,
       sourceType = "api",
-      priority = 2,
+      priority: reqPriority = 2,
       entities: providedEntities,
       semanticTags: providedTags,
     } = req.body;
+
+    let priority = reqPriority;
 
     if (!agentId || !content) {
       res.status(400).json({ error: "agentId and content required" });
@@ -47,8 +49,57 @@ router.post("/", async (req: Request, res: Response) => {
     // Chunk content
     const chunks = chunkText(content);
 
+    // ── Priority floor for ephemeral content ──
+    // Observations and other ephemeral context should age out quickly.
+    // Force them to P3 minimum so the 7-day observation prune catches them
+    // and the dream cycle's resonance decay keeps them low.
+    if (sourceType === "observation" && priority < 3) {
+      priority = 3;
+    }
+
     // Embed all chunks
     const embeddings = await embedTexts(chunks.map((c) => c.text));
+
+    // ── Near-duplicate SKIP gate (machine path: skip, don't refuse) ──
+    // Checks ALL chunk embeddings against existing memories. If ANY chunk
+    // is a near-duplicate (cosine >= DUP_THRESHOLD), skip the entire ingest.
+    // This prevents the gateway capture path from creating near-duplicates
+    // when different captures of the same conversation overlap partially.
+    const DUP_THRESHOLD = Number(process.env.CORTEX_DUP_THRESHOLD || "0.88");
+    if (!req.body.force) {
+      let foundDup: { id: number; similarity: number } | null = null;
+      // Check each chunk's embedding (limit to first 5 chunks for performance)
+      const chunksToCheck = Math.min(embeddings.length, 5);
+      for (let ci = 0; ci < chunksToCheck && !foundDup; ci++) {
+        const embLiteral = `[${embeddings[ci].join(",")}]`;
+        const dup = await db.execute(sql`
+          SELECT id, 1 - (embedding <=> ${embLiteral}::vector) AS similarity
+          FROM memory_nodes
+          WHERE agent_id = ${agent.id} AND status = 'active' AND valid_until IS NULL AND embedding IS NOT NULL
+          ORDER BY embedding <=> ${embLiteral}::vector
+          LIMIT 1
+        `);
+        const top = dup.rows[0] as { id: number; similarity: number } | undefined;
+        if (top && Number(top.similarity) >= DUP_THRESHOLD) {
+          foundDup = { id: Number(top.id), similarity: Number(top.similarity) };
+        }
+      }
+      if (foundDup) {
+        console.error(
+          `[ingest] skipped near-duplicate of #${foundDup.id} (sim ${foundDup.similarity.toFixed(3)}) from ${sourceType}:${source || "?"}`
+        );
+        res.json({
+          agentId,
+          chunksStored: 0,
+          nodeIds: [],
+          synapsesFormed: 0,
+          skipped: true,
+          duplicateOf: foundDup.id,
+          similarity: foundDup.similarity,
+        });
+        return;
+      }
+    }
 
     // Store chunks with surprise-gated resonance
     const insertedIds: number[] = [];
